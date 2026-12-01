@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dasar-Dasar Logika Matematika - Brain Academy</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Quicksand:wght@500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" id="MathJax-script" async></script>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header class="hero">
+        <div class="decor-icon decor-1"><i class="fa-solid fa-book-open"></i></div>
+        <div class="decor-icon decor-2"><i class="fa-solid fa-square-root-variable"></i></div>
+        <div class="decor-icon decor-3"><i class="fa-solid fa-graduation-cap"></i></div>
+
+        <div class="logo-container">
+            <div class="logo-text">BRAIN <span>ACADEMY</span> </div>
+            <p class="sub-logo">By Ruangguru</p>
+        </div>
+
+        <div class="badge-materi">PENALARAN UMUM</div>
+        <h1>Dasar-Dasar Logika Matematika</h1>
+        <div class="sub-tagline">
+            Media Pembelajaran | <span>Yuk, Mulai Eksplorasi!</span>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <div id="materi-container"></div>
+
+        <section class="quiz-section">
+            <div class="quiz-header">
+                <div class="timer-badge"><i class="fa-regular fa-clock"></i> <span id="timer">02:00</span></div>
+                <div class="quiz-title-badge"><i class="fa-solid fa-lightbulb"></i> Kuis Interaktif UTBK</div>
+            </div>
+
+            <div class="quiz-body">
+                <div class="question-container">
+                    <p class="sub-info">Penalaran Matematika | Logika Kedokteran & Hewan</p>
+                    <p id="question-text" class="question-text">Memuat pertanyaan...</p>
+                </div>
+
+                <div id="options-container" class="options-container"></div>
+            </div>
+
+            <div class="quiz-footer">
+                <p id="score-tracking">Soal 1 dari 2</p>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Brain Academy by Ruangguru.<br>Tim Pembuat Bahan Ajar.</p>
+    </footer>
+
+    <script src="script.js" defer></script>
+</body>
+
+</html>

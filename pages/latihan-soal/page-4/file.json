@@ -1,0 +1,24 @@
+{
+  "title": "page 4",
+  "eyebrow": "LATIHAN SOAL",
+  "description": "Konten dummy untuk latihan soal halaman 4.",
+  "category": "latihan-soal",
+  "number": 4,
+  "settings": {
+    "showAnswerReview": false
+  },
+  "questions": [
+    {
+      "topic": "Latihan page 4",
+      "prompt": "Ini adalah pertanyaan dummy untuk Latihan Soal page 4.",
+      "options": [
+        "Pilihan jawaban A",
+        "Pilihan jawaban B",
+        "Pilihan jawaban C",
+        "Pilihan jawaban D"
+      ],
+      "answer": null,
+      "explanation": null
+    }
+  ]
+}

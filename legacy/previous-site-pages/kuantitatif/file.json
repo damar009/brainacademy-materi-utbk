@@ -1,0 +1,11 @@
+{
+  "title": "Penalaran Kuantitatif", "eyebrow": "MATERI 03", "description": "Memahami hubungan angka dan memilih cara hitung yang efisien.", "readingMinutes": 10,
+  "objectives": ["Membaca pola perubahan", "Menggunakan rasio dan persentase", "Menafsirkan tabel tanpa salah konteks"],
+  "sections": [
+    {"heading": "Baca hubungan, bukan angka saja", "body": "Sebelum menghitung, tentukan apa yang dibandingkan: selisih, kelipatan, bagian dari keseluruhan, atau perubahan dari waktu ke waktu. Catat satuan agar jawaban tetap masuk akal."},
+    {"heading": "Deret dan pola", "body": "Periksa selisih antarterm terlebih dahulu. Jika tidak tetap, periksa rasio, selisih tingkat dua, atau pola bergantian. Uji pola pada seluruh suku yang tersedia.", "example": {"label": "Contoh", "prompt": "3, 7, 11, 15, ... Berapa suku berikutnya?", "answer": "19. Setiap suku bertambah 4."}},
+    {"heading": "Rasio dan proporsi", "body": "Jika perbandingan kopi : susu = 2 : 5 dan susu 80 ml, satu bagian bernilai 16 ml. Jadi kopi yang diperlukan 2 × 16 = 32 ml. Tulis rasio sesuai urutan benda yang ditanyakan."},
+    {"heading": "Tabel dan data", "body": "Baca judul, label baris, kolom, dan satuannya. Untuk pertumbuhan persentase, gunakan (nilai baru − nilai lama) ÷ nilai lama × 100%, bukan membagi dengan nilai baru."}
+  ],
+  "takeaways": ["Tentukan jenis hubungan sebelum menghitung.", "Periksa satuan dan kewajaran hasil.", "Gunakan nilai awal sebagai dasar persentase perubahan."]
+}

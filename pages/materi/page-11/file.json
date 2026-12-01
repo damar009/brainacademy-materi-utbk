@@ -1,0 +1,36 @@
+{
+  "title": "page 11",
+  "eyebrow": "MATERI",
+  "description": "Konten dummy untuk materi halaman 11.",
+  "category": "materi",
+  "number": 11,
+  "sections": [
+    {
+      "heading": "Pengenalan Topik",
+      "content": [
+        {
+          "type": "paragraph",
+          "text": "Ini adalah paragraf dummy pada Materi page 11. Admin dapat mengganti teks ini melalui file.json."
+        }
+      ]
+    },
+    {
+      "heading": "Poin Penting",
+      "content": [
+        {
+          "type": "paragraph",
+          "text": "Tambahkan konsep, penjelasan, rumus, ilustrasi, atau contoh di bagian ini."
+        }
+      ]
+    },
+    {
+      "heading": "Ringkasan",
+      "content": [
+        {
+          "type": "paragraph",
+          "text": "Tuliskan rangkuman materi yang ingin diingat siswa di sini."
+        }
+      ]
+    }
+  ]
+}

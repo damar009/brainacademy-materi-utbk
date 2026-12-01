@@ -1,0 +1,10 @@
+{
+  "title": "Latihan Penalaran Umum", "eyebrow": "UJI PEMAHAMAN", "description": "Lima soal singkat untuk menguji cara berpikirmu. Kerjakan dulu, lalu lihat alasan di balik jawabannya.",
+  "questions": [
+    {"topic": "Induktif", "prompt": "Selama empat pekan, jumlah pengunjung taman pada hari Minggu lebih tinggi daripada hari Senin. Pernyataan mana yang paling didukung data?", "options": ["Setiap hari Minggu sepanjang tahun selalu lebih ramai", "Pada empat pekan tersebut, Minggu lebih ramai daripada Senin", "Senin adalah hari paling sepi setiap pekan", "Cuaca adalah satu-satunya penyebab perbedaan"], "answer": 1, "explanation": "Data hanya membandingkan Minggu dan Senin pada empat pekan yang diamati. Klaim sepanjang tahun atau penyebabnya membutuhkan bukti tambahan."},
+    {"topic": "Deduktif", "prompt": "Jika peserta menyelesaikan semua latihan, ia memperoleh lencana. Rani menyelesaikan semua latihan. Apa simpulan yang sah?", "options": ["Rani memperoleh lencana", "Semua pemilik lencana adalah Rani", "Rani tidak memperoleh lencana", "Semua peserta telah menyelesaikan latihan"], "answer": 0, "explanation": "Bentuknya modus ponens: jika P maka Q; P terjadi; jadi Q terjadi."},
+    {"topic": "Deduktif", "prompt": "Negasi yang tepat dari ‘Semua siswa membawa pensil’ adalah ...", "options": ["Semua siswa tidak membawa pensil", "Tidak ada siswa yang membawa pensil", "Ada setidaknya satu siswa yang tidak membawa pensil", "Ada siswa yang membawa pensil"], "answer": 2, "explanation": "Untuk menyangkal pernyataan ‘semua’, cukup ada satu contoh yang tidak memenuhi."},
+    {"topic": "Kuantitatif", "prompt": "Deret 5, 9, 13, 17, ... dilanjutkan dengan bilangan ...", "options": ["19", "20", "21", "22"], "answer": 2, "explanation": "Selisih tiap suku adalah 4, sehingga 17 + 4 = 21."},
+    {"topic": "Kuantitatif", "prompt": "Perbandingan buku fiksi dan nonfiksi adalah 3 : 2. Jika ada 18 buku fiksi, berapa buku nonfiksi?", "options": ["9", "12", "15", "27"], "answer": 1, "explanation": "Tiga bagian bernilai 18, jadi satu bagian bernilai 6. Buku nonfiksi ada dua bagian: 2 × 6 = 12."}
+  ]
+}

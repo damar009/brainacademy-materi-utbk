@@ -1,0 +1,24 @@
+{
+  "title": "page 11",
+  "eyebrow": "LATIHAN SOAL",
+  "description": "Konten dummy untuk latihan soal halaman 11.",
+  "category": "latihan-soal",
+  "number": 11,
+  "settings": {
+    "showAnswerReview": false
+  },
+  "questions": [
+    {
+      "topic": "Latihan page 11",
+      "prompt": "Ini adalah pertanyaan dummy untuk Latihan Soal page 11.",
+      "options": [
+        "Pilihan jawaban A",
+        "Pilihan jawaban B",
+        "Pilihan jawaban C",
+        "Pilihan jawaban D"
+      ],
+      "answer": null,
+      "explanation": null
+    }
+  ]
+}

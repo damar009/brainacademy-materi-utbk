@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="id">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <base href="../../">
+    <title>Profil admin · Nalar UTBK</title>
+    <link rel="stylesheet" href="assets/css/site.css">
+    <link rel="stylesheet" href="pages/admin/style.css">
+</head>
+
+<body>
+    <header class="site-header"><a class="brand" href="pages/admin/index.html"><span class="brand-mark">✦</span><span
+                class="brand-name">BRAIN <span>ACADEMY</span><small>By Ruangguru · PANEL KONTEN</small></span></a><a
+            class="admin-back" href="pages/admin/index.html">← Kembali ke editor</a></header>
+    <main class="admin-wrap">
+        <div class="admin-heading">
+            <p class="section-kicker">AKUN ADMIN</p>
+            <h1>Profil admin</h1>
+            <p>Kelola email dan sandi akun Anda. Super admin juga dapat mengelola akun admin lain.</p>
+        </div>
+        <section class="admin-panel" id="profile-panel" hidden>
+            <div class="profile-identity">
+                <div><strong id="profile-email"></strong><span id="profile-role"></span></div><button
+                    id="profile-logout" type="button">Keluar</button>
+            </div>
+            <div class="profile-grid">
+                <section class="profile-card">
+                    <h2>Ganti email</h2>
+                    <p>Masukkan sandi saat ini untuk mengonfirmasi perubahan.</p>
+                    <form id="email-form" class="account-form"><label>Email baru<input name="email" type="email"
+                                autocomplete="email" required></label><label>Sandi saat ini<input name="password"
+                                type="password" autocomplete="current-password" required></label><button
+                            class="button button-dark" type="submit">Simpan email</button></form>
+                </section>
+                <section class="profile-card">
+                    <h2>Ganti sandi</h2>
+                    <p>Gunakan sandi baru minimal 10 karakter.</p>
+                    <form id="password-form" class="account-form"><label>Sandi saat ini<input name="currentPassword"
+                                type="password" autocomplete="current-password" required></label><label>Sandi baru<input
+                                name="newPassword" type="password" autocomplete="new-password" minlength="10"
+                                required></label><button class="button button-dark" type="submit">Simpan sandi</button>
+                    </form>
+                </section>
+            </div>
+            <section id="superadmin-panel" class="profile-card" hidden>
+                <h2>Kelola admin</h2>
+                <p>Tambah admin, reset sandinya, atau hapus akunnya. Akun super admin tidak dapat dihapus dari sini.</p>
+                <div id="admin-list"></div>
+                <details class="add-admin">
+                    <summary>+ Tambah admin</summary>
+                    <form id="add-admin-form" class="account-form"><label>Email admin<input name="email" type="email"
+                                required></label><label>Sandi awal<input name="password" type="password" minlength="10"
+                                required></label><button class="button button-dark" type="submit">Tambah admin</button>
+                    </form>
+                </details>
+            </section>
+        </section>
+        <section id="profile-login-note" class="admin-panel" hidden>
+            <h2>Masuk diperlukan</h2>
+            <p>Masuk melalui halaman admin untuk membuka profil.</p><a class="button button-dark"
+                href="pages/admin/index.html">Ke halaman masuk</a>
+        </section>
+        <div id="toast" class="admin-toast" role="status" aria-live="polite" hidden></div>
+    </main>
+    <script defer src="pages/admin/profile.js"></script>
+</body>
+
+</html>

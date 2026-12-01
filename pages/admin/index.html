@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="id">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <base href="../../">
+    <title>Kelola Konten · Nalar UTBK</title>
+    <link rel="stylesheet" href="assets/css/site.css">
+    <link rel="stylesheet" href="pages/admin/style.css">
+</head>
+
+<body>
+    <header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">✦</span><span
+                class="brand-name">BRAIN <span>ACADEMY</span><small>By Ruangguru · PANEL KONTEN</small></span></a><a
+            class="admin-back" href="index.html">Lihat situs</a></header>
+    <main class="admin-wrap">
+        <div class="admin-heading">
+            <p class="section-kicker">PENGELOLAAN KONTEN</p>
+            <h1>Ruang admin</h1>
+            <p>Pilih halaman, ubah judul dan isinya, lalu simpan. Konten halaman tersimpan dalam <code>file.json</code>.</p>
+        </div>
+        <section id="login-panel" class="admin-panel">
+            <h2>Masuk sebagai admin</h2>
+            <p>Masuk menggunakan email dan sandi akun admin.</p>
+            <form id="login-form"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required><label for="password">Sandi</label><input id="password" type="password"
+                    autocomplete="current-password" required><button class="button button-dark"
+                    type="submit">Masuk</button></form>
+        </section>
+        <section id="editor-panel" class="admin-panel" hidden>
+            <div class="admin-toolbar">
+                <div class="page-picker-summary"><span>Halaman yang diedit</span><strong id="selected-page-name">Memuat...</strong><button id="toggle-page-picker" type="button" aria-expanded="false" aria-controls="page-picker">Ganti halaman <span class="picker-chevron" aria-hidden="true"></span></button><select id="page-select" hidden aria-label="Halaman aktif"></select></div>
+                <div class="admin-toolbar-actions"><span id="current-account"></span><a href="pages/admin/profile.html">Profil admin</a><a id="preview-link" target="_blank" rel="noopener"
+                        href="index.html">Pratinjau halaman</a><button id="logout-button" type="button">Keluar</button>
+                </div>
+            </div>
+            <section id="page-picker" class="page-picker" aria-label="Pilih halaman untuk diedit" hidden><div class="page-picker-tabs" id="page-picker-tabs"></div><label class="page-picker-search" for="page-search">Cari halaman<input id="page-search" type="search" placeholder="Cari judul atau nomor halaman..."></label><div id="page-picker-results" class="page-picker-results"></div></section>
+            <div class="fold-toolbar"><strong>Isi halaman</strong><div><button id="expand-all" type="button">Buka semua</button><button id="collapse-all" type="button">Tutup semua</button></div></div>
+            <div id="visual-editor"></div>
+            <details class="json-advanced" id="json-advanced"><summary>Editor JSON lanjutan</summary><p>Gunakan untuk struktur yang belum tersedia dalam formulir. Perubahan di sini akan dipakai saat disimpan.</p><textarea id="json-editor" spellcheck="false" aria-label="Data JSON halaman"></textarea></details>
+            <div class="editor-bottom"><span id="editor-status" role="status"></span><button id="save-button"
+                    class="button button-dark" type="button">Simpan perubahan</button></div>
+        </section>
+        <div id="toast" class="admin-toast" role="status" aria-live="polite" hidden></div>
+    </main>
+    <script defer src="pages/admin/script.js"></script>
+</body>
+
+</html>

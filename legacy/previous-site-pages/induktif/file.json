@@ -1,0 +1,40 @@
+{
+  "title": "Penalaran Induktif",
+  "eyebrow": "MATERI 01",
+  "description": "Menarik simpulan yang paling didukung oleh contoh, data, atau kecenderungan.",
+  "readingMinutes": 8,
+  "objectives": [
+    "Membedakan fakta, dugaan, dan simpulan",
+    "Menilai seberapa kuat bukti mendukung suatu klaim",
+    "Mengenali asumsi yang tersembunyi"
+  ],
+  "sections": [
+    {
+      "heading": "Dari pengamatan ke simpulan",
+      "body": "Penalaran induktif bergerak dari beberapa pengamatan menuju dugaan umum. Hasilnya dapat sangat kuat, tetapi tetap perlu dinilai berdasarkan mutu dan jumlah bukti.",
+      "example": {
+        "label": "Contoh",
+        "prompt": "Dalam empat pekan terakhir, pengunjung perpustakaan meningkat setiap Sabtu. Apa simpulan yang paling aman?",
+        "answer": "Pengunjung cenderung lebih banyak pada Sabtu dalam empat pekan yang diamati. Data itu belum cukup untuk menyatakan bahwa setiap Sabtu sepanjang tahun selalu ramai."
+      }
+    },
+    {
+      "heading": "Uji kualitas bukti",
+      "body": "Tanyakan: apakah sampelnya cukup, apakah ada penjelasan lain, dan apakah simpulan melampaui informasi yang tersedia? Perhatikan kata mutlak seperti ‘selalu’ atau ‘semua’."
+    },
+    {
+      "heading": "Asumsi dan penguatan",
+      "body": "Asumsi adalah jembatan yang tidak ditulis antara alasan dan simpulan. Informasi penguat membuat jembatan itu lebih kokoh; informasi pelemah menunjukkan kemungkinan lain.",
+      "example": {
+        "label": "Coba pikirkan",
+        "prompt": "Kantin memperpanjang jam buka dan penjualan naik. Apakah jam buka pasti penyebabnya?",
+        "answer": "Belum tentu. Jumlah pengunjung sekolah, harga, atau promosi juga bisa berubah. Bandingkan faktor lain sebelum menyimpulkan sebab-akibat."
+      }
+    }
+  ],
+  "takeaways": [
+    "Pilih simpulan yang paling sesuai dengan bukti yang tersedia.",
+    "Hindari klaim yang lebih luas dari data.",
+    "Cari kemungkinan penjelasan lain sebelum menetapkan sebab-akibat."
+  ]
+}

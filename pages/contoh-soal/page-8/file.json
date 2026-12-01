@@ -1,0 +1,20 @@
+{
+  "title": "page 8",
+  "eyebrow": "CONTOH SOAL",
+  "description": "Konten dummy untuk contoh soal halaman 8.",
+  "category": "contoh-soal",
+  "number": 8,
+  "questions": [
+    {
+      "prompt": "Ini adalah pertanyaan dummy untuk Contoh Soal page 8. Pilih jawaban yang sesuai.",
+      "options": [
+        "Pilihan jawaban A",
+        "Pilihan jawaban B",
+        "Pilihan jawaban C",
+        "Pilihan jawaban D"
+      ],
+      "answer": "A",
+      "explanation": "Ini adalah pembahasan dummy. Ganti dengan langkah penyelesaian soal yang benar."
+    }
+  ]
+}

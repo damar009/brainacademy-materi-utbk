@@ -1,0 +1,1127 @@
+{
+  "title": "Silogisme Kategoris & Kualitas Simpulan",
+  "eyebrow": "MATERI",
+  "description": "Materi Penalaran Deduktif yang membahas review logika dasar, kaidah penarikan simpulan silogisme kategoris, serta penilaian enam label kualitas simpulan pada UTBK-SNBT.",
+  "category": "materi",
+  "number": 2,
+  "sections": [
+    {
+      "heading": "Tujuan Pembelajaran",
+      "navTitle": "Tujuan Pembelajaran",
+      "navGroup": "Mulai",
+      "content": [
+        {
+          "type": "definition",
+          "label": "Topik:",
+          "text": "Penalaran Deduktif"
+        },
+        {
+          "type": "definition",
+          "label": "Subtopik:",
+          "text": "Silogisme Kategoris & Kualitas Simpulan (Kelas 12 SMA SNBT, Pertemuan ke-11)"
+        },
+        {
+          "type": "subheading",
+          "text": "Belajar Apa Hari Ini"
+        },
+        {
+          "type": "list",
+          "style": "number",
+          "items": [
+            {
+              "text": "Silogisme kategoris."
+            },
+            {
+              "text": "Kualitas sebuah simpulan."
+            }
+          ]
+        },
+        {
+          "type": "subheading",
+          "text": "Tujuan Pembelajaran"
+        },
+        {
+          "type": "list",
+          "style": "bullet",
+          "items": [
+            {
+              "label": "LO 1:",
+              "text": "Siswa mampu menerapkan kaidah silogisme kategoris untuk menarik kesimpulan yang valid dan mengenali falasi logika yang menyebabkan ketidakabsahan sebuah kesimpulan atau pernyataan."
+            },
+            {
+              "label": "LO 2:",
+              "text": "Siswa mampu menilai kualitas sebuah simpulan berdasarkan informasi atau teks yang diberikan."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Review Materi Dasar: 1. Pernyataan dan Negasinya",
+      "navTitle": "Pernyataan & Negasi",
+      "navGroup": "Review Logika",
+      "content": [
+        {
+          "type": "paragraph",
+          "text": "Pernyataan adalah kalimat yang dapat diberi satu nilai kebenaran: benar atau salah. Negasi mengingkari pernyataan tanpa mengganti seluruh kemungkinan lain menjadi satu pilihan baru."
+        },
+        {
+          "type": "subheading",
+          "text": "Contoh"
+        },
+        {
+          "type": "list",
+          "style": "bullet",
+          "items": [
+            {
+              "label": "$P$:",
+              "text": "\"Hari ini listrik padam.\""
+            },
+            {
+              "label": "$\\neg P$:",
+              "text": "\"Hari ini listrik tidak padam.\""
+            },
+            {
+              "text": "Negasi dari \"Mobil berwarna merah\" adalah \"Mobil bukan berwarna merah\", bukan \"Mobil berwarna biru\"."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Review Materi Dasar: 2. Konjungsi dan Disjungsi",
+      "navTitle": "Konjungsi & Disjungsi",
+      "navGroup": "Review Logika",
+      "content": [
+        {
+          "type": "subheading",
+          "text": "1. Konjungsi ($P \\land Q$)"
+        },
+        {
+          "type": "list",
+          "style": "bullet",
+          "items": [
+            {
+              "label": "Syarat benar:",
+              "text": "$P$ dan $Q$ harus sama-sama benar."
+            },
+            {
+              "label": "Contoh:",
+              "text": "Membawa kartu dan surat."
+            }
+          ]
+        },
+        {
+          "type": "subheading",
+          "text": "2. Disjungsi ($P \\lor Q$)"
+        },
+        {
+          "type": "list",
+          "style": "bullet",
+          "items": [
+            {
+              "label": "Syarat benar:",
+              "text": "Minimal salah satu benar; keduanya juga boleh benar."
+            },
+            {
+              "label": "Contoh:",
+              "text": "Membawa kartu atau surat."
+            }
+          ]
+        },
+        {
+          "type": "note",
+          "label": "Catatan:",
+          "text": "Dalam soal logika, kata \"atau\" biasanya bersifat inklusif. Jadi, jika $P$ dan $Q$ sama-sama benar, $P \\lor Q$ tetap benar."
+        }
+      ]
+    },
+    {
+      "heading": "Review Materi Dasar: 3. Implikasi, Kontraposisi, dan Bentuk Ekuivalensi Lainnya",
+      "navTitle": "Implikasi & Ekuivalensi",
+      "navGroup": "Review Logika",
+      "content": [
+        {
+          "type": "paragraph",
+          "text": "Implikasi berbentuk \"Jika $P$, maka $Q$\" dan ditulis $P \\to Q$. Implikasi hanya salah ketika $P$ benar tetapi $Q$ salah."
+        },
+        {
+          "type": "subheading",
+          "text": "Ekuivalensi Implikasi"
+        },
+        {
+          "type": "formula",
+          "text": "P \\to Q \\equiv \\neg Q \\to \\neg P \\equiv \\neg P \\lor Q"
+        },
+        {
+          "type": "list",
+          "style": "bullet",
+          "items": [
+            {
+              "label": "Kontraposisi sah:",
+              "text": "$P \\to Q \\equiv \\neg Q \\to \\neg P$."
+            },
+            {
+              "label": "Konvers:",
+              "text": "Konvers dari $P \\to Q$ adalah $Q \\to P$. Jika $P \\to Q$ benar, maka tidak menjamin $Q \\to P$ juga benar."
+            },
+            {
+              "label": "Negasi implikasi:",
+              "text": "$\\neg(P \\to Q) \\equiv P \\land \\neg Q$."
+            }
+          ]
+        },
+        {
+          "type": "subheading",
+          "text": "Bikondisional"
+        },
+        {
+          "type": "paragraph",
+          "text": "Bikondisional berbentuk \"$P$ jika dan hanya jika $Q$\" dan ditulis $P \\leftrightarrow Q$. Nilainya benar jika kedua sisi memiliki nilai kebenaran yang sama."
+        },
+        {
+          "type": "list",
+          "style": "bullet",
+          "items": [
+            {
+              "label": "Ekuivalensi:",
+              "text": "$P \\leftrightarrow Q \\equiv (P \\to Q) \\land (Q \\to P)$."
+            },
+            {
+              "label": "Negasi bikondisional:",
+              "text": "$\\neg(P \\leftrightarrow Q) \\equiv (P \\land \\neg Q) \\lor (\\neg P \\land Q)$."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Review Materi Dasar: 4. Metode Penarikan Simpulan",
+      "navTitle": "Metode Penarikan Simpulan",
+      "navGroup": "Review Logika",
+      "content": [
+        {
+          "type": "subheading",
+          "text": "1. Modus Ponens"
+        },
+        {
+          "type": "list",
+          "style": "bullet",
+          "items": [
+            {
+              "label": "Pola:",
+              "text": "",
+              "details": [
+                {
+                  "label": "Premis 1:",
+                  "text": "$P \\to Q$"
+                },
+                {
+                  "label": "Premis 2:",
+                  "text": "$P$"
+                },
+                {
+                  "label": "Simpulan:",
+                  "text": "$Q$"
+                }
+              ]
+            },
+            {
+              "label": "Makna:",
+              "text": "Syarat terjadi, akibat mengikuti."
+            }
+          ]
+        },
+        {
+          "type": "subheading",
+          "text": "2. Modus Tollens"
+        },
+        {
+          "type": "list",
+          "style": "bullet",
+          "items": [
+            {
+              "label": "Pola:",
+              "text": "",
+              "details": [
+                {
+                  "label": "Premis 1:",
+                  "text": "$P \\to Q$"
+                },
+                {
+                  "label": "Premis 2:",
+                  "text": "$\\neg Q$"
+                },
+                {
+                  "label": "Simpulan:",
+                  "text": "$\\neg P$"
+                }
+              ]
+            },
+            {
+              "label": "Makna:",
+              "text": "Akibat gagal, syarat tidak terjadi."
+            }
+          ]
+        },
+        {
+          "type": "subheading",
+          "text": "3. Silogisme Transitif"
+        },
+        {
+          "type": "list",
+          "style": "bullet",
+          "items": [
+            {
+              "label": "Pola:",
+              "text": "",
+              "details": [
+                {
+                  "label": "Premis 1:",
+                  "text": "$P \\to Q$"
+                },
+                {
+                  "label": "Premis 2:",
+                  "text": "$Q \\to R$"
+                },
+                {
+                  "label": "Simpulan:",
+                  "text": "$P \\to R$"
+                }
+              ]
+            },
+            {
+              "label": "Makna:",
+              "text": "Dua hubungan dirangkai."
+            }
+          ]
+        },
+        {
+          "type": "note",
+          "label": "Waspada:",
+          "text": "Dari $P \\to Q$ dan $Q$, kita tidak boleh menyimpulkan $P$. Ini adalah affirming the consequent karena $Q$ dapat memiliki sebab lain."
+        }
+      ]
+    },
+    {
+      "heading": "A. Silogisme Kategoris: Pengantar dan Strategi Utama",
+      "navTitle": "Pengantar Silogisme",
+      "navGroup": "Silogisme Kategoris",
+      "content": [
+        {
+          "type": "paragraph",
+          "text": "Silogisme kategoris adalah proses menarik simpulan dari hubungan antarkelompok atau kategori."
+        },
+        {
+          "type": "list",
+          "style": "bullet",
+          "items": [
+            {
+              "label": "Contoh:",
+              "text": "",
+              "details": [
+                {
+                  "label": "Premis 1:",
+                  "text": "Semua mahasiswa Universitas A wajib mengikuti orientasi."
+                },
+                {
+                  "label": "Premis 2:",
+                  "text": "Budi adalah mahasiswa Universitas A."
+                },
+                {
+                  "label": "Simpulan:",
+                  "text": "Budi wajib mengikuti orientasi."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "note",
+          "label": "Strategi utama:",
+          "text": "Tidak perlu menghafal banyak bentuk Latin. Ubah pernyataan universal menjadi implikasi, tandai pernyataan partikular sebagai keberadaan, lalu susun rantai yang tersambung."
+        }
+      ]
+    },
+    {
+      "heading": "A.1. Empat Tipe Pernyataan Kategoris",
+      "navTitle": "Empat Tipe Pernyataan",
+      "navGroup": "Silogisme Kategoris",
+      "content": [
+        {
+          "type": "table",
+          "headers": [
+            "Tipe & pernyataan",
+            "Makna logis",
+            "Kuantitas / kualitas"
+          ],
+          "rows": [
+            [
+              "Tipe A — \"Semua $S$ adalah $P$\"",
+              "$S \\to P$",
+              "Universal / Afirmatif"
+            ],
+            [
+              "Tipe E — \"Tidak ada $S$ yang $P$\"",
+              "$S \\to \\neg P$",
+              "Universal / Negatif"
+            ],
+            [
+              "Tipe I — \"Beberapa $S$ adalah $P$\"",
+              "Ada $x$ yang merupakan anggota $S$ dan $P$",
+              "Partikular / Afirmatif"
+            ],
+            [
+              "Tipe O — \"Beberapa $S$ bukan $P$\"",
+              "Ada $x$ yang merupakan anggota $S$ dan $\\neg P$",
+              "Partikular / Negatif"
+            ]
+          ]
+        },
+        {
+          "type": "note",
+          "label": "Catatan:",
+          "text": "Kuantor universal kadang tersirat. Kalimat seperti \"Mahasiswa Universitas A wajib mengikuti orientasi\" dibaca sebagai \"Semua mahasiswa Universitas A ...\"."
+        }
+      ]
+    },
+    {
+      "heading": "A.2. Ekuivalensi yang Penting",
+      "navTitle": "Ekuivalensi Kategoris",
+      "navGroup": "Silogisme Kategoris",
+      "content": [
+        {
+          "type": "list",
+          "style": "bullet",
+          "items": [
+            {
+              "label": "Semua $S$ adalah $P$:",
+              "text": "Ekuivalen dengan \"Tidak ada $S$ yang bukan $P$\" dan \"Semua yang bukan $P$ adalah bukan $S$\"."
+            },
+            {
+              "label": "Tidak ada $S$ yang $P$:",
+              "text": "Ekuivalen dengan \"Tidak ada $P$ yang merupakan $S$\" dan \"Semua $S$ bukan $P$\"."
+            },
+            {
+              "label": "Beberapa $S$ adalah $P$:",
+              "text": "Ekuivalen dengan \"Beberapa $P$ adalah $S$\"."
+            },
+            {
+              "label": "Beberapa $S$ bukan $P$:",
+              "text": "Ekuivalen dengan \"Beberapa yang bukan $P$ adalah $S$\"."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "A.3. Mengubah Premis Menjadi Implikasi",
+      "navTitle": "Mengubah Premis",
+      "navGroup": "Silogisme Kategoris",
+      "content": [
+        {
+          "type": "subheading",
+          "text": "Pernyataan Universal"
+        },
+        {
+          "type": "paragraph",
+          "text": "Pernyataan universal diubah menjadi aturan satu arah:"
+        },
+        {
+          "type": "list",
+          "style": "bullet",
+          "items": [
+            {
+              "text": "Semua $S$ adalah $P \\equiv S \\to P$"
+            },
+            {
+              "text": "Tidak ada $S$ yang $P \\equiv S \\to \\neg P$"
+            }
+          ]
+        },
+        {
+          "type": "subheading",
+          "text": "Pernyataan Partikular"
+        },
+        {
+          "type": "paragraph",
+          "text": "Pernyataan partikular tidak diubah menjadi implikasi universal. Ia dibaca sebagai adanya sekurang-kurangnya satu anggota yang berada pada irisan kategori:"
+        },
+        {
+          "type": "list",
+          "style": "bullet",
+          "items": [
+            {
+              "text": "Beberapa $S$ adalah $P \\equiv$ ada $x$ yang merupakan $S$ dan $P$"
+            },
+            {
+              "text": "Beberapa $S$ bukan $P \\equiv$ ada $x$ yang merupakan $S$ dan $\\neg P$"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "A.4. Pola Dasar Penarikan Simpulan",
+      "navTitle": "Pola Dasar Simpulan",
+      "navGroup": "Silogisme Kategoris",
+      "content": [
+        {
+          "type": "paragraph",
+          "text": "Jika ada anggota $x$ yang termasuk $S$ dan diketahui $S \\to P$, maka anggota $x$ tersebut juga termasuk $P$."
+        },
+        {
+          "type": "subheading",
+          "text": "Penjabaran Logika"
+        },
+        {
+          "type": "list",
+          "style": "bullet",
+          "items": [
+            {
+              "label": "Premis 1:",
+              "text": "Beberapa $M$ adalah $S$ (ada $x$ yang merupakan anggota $M$ dan $S$)."
+            },
+            {
+              "label": "Premis 2:",
+              "text": "$M \\to P$ (karena $x$ anggota $M$, maka $x$ juga anggota $P$)."
+            },
+            {
+              "label": "Hasil:",
+              "text": "Ada anggota $S$ (yaitu $x$) yang juga anggota $P$, sehingga beberapa $S$ adalah $P$."
+            }
+          ]
+        },
+        {
+          "type": "subheading",
+          "text": "Penulisan yang Disederhanakan"
+        },
+        {
+          "type": "list",
+          "style": "bullet",
+          "items": [
+            {
+              "label": "Premis 1:",
+              "text": "Beberapa $M$ adalah $S$, diubah menjadi beberapa $S$ adalah $M$."
+            },
+            {
+              "label": "Premis 2:",
+              "text": "$M \\to P$."
+            },
+            {
+              "label": "Simpulan:",
+              "text": "$\therefore$ Beberapa $S$ adalah $P$."
+            }
+          ]
+        },
+        {
+          "type": "subheading",
+          "text": "Contoh"
+        },
+        {
+          "type": "list",
+          "style": "bullet",
+          "items": [
+            {
+              "label": "Premis 1:",
+              "text": "Semua peserta workshop fotografi mendapat sertifikat."
+            },
+            {
+              "label": "Premis 2:",
+              "text": "Beberapa mahasiswa komunikasi adalah peserta workshop."
+            },
+            {
+              "label": "Simpulan:",
+              "text": "Beberapa mahasiswa komunikasi mendapat sertifikat."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "A.5. Term Tengah dan Distribusi",
+      "navTitle": "Term Tengah & Distribusi",
+      "navGroup": "Silogisme Kategoris",
+      "content": [
+        {
+          "type": "paragraph",
+          "text": "Term tengah adalah term yang muncul dalam kedua premis tetapi tidak muncul dalam simpulan. Ia harus benar-benar menjadi jembatan."
+        },
+        {
+          "type": "subheading",
+          "text": "Daftar Term yang Terdistribusi pada Tiap Tipe Pernyataan"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Tipe pernyataan",
+            "Term yang terdistribusi"
+          ],
+          "rows": [
+            [
+              "A (Semua $S$ adalah $P$)",
+              "$S$"
+            ],
+            [
+              "E (Tidak ada $S$ yang $P$)",
+              "$S$ dan $P$"
+            ],
+            [
+              "I (Beberapa $S$ adalah $P$)",
+              "Tidak ada"
+            ],
+            [
+              "O (Beberapa $S$ bukan $P$)",
+              "$P$"
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Metode rantai implikasi biasanya sudah cukup untuk mendeteksi kegagalan distribusi. Jika dua implikasi hanya berakhir pada term yang sama, tetapi tidak saling tersambung, simpulan belum sah."
+        }
+      ]
+    },
+    {
+      "heading": "A.6. Kombinasi Premis yang Valid (Konsep Kilat)",
+      "navTitle": "Kombinasi Premis",
+      "navGroup": "Silogisme Kategoris",
+      "content": [
+        {
+          "type": "paragraph",
+          "text": "Ringkasan berikut membantu memperkirakan bentuk simpulan sebelum memeriksa rantai logikanya secara rinci. Trik ini adalah penyaring awal, bukan pengganti pemeriksaan hubungan antarterm."
+        },
+        {
+          "type": "subheading",
+          "text": "6.1 Perhatikan Kuantitas Premis"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Kombinasi kuantitas premis",
+            "Bentuk simpulan"
+          ],
+          "rows": [
+            [
+              "Semua + Sebagian",
+              "Sebagian"
+            ],
+            [
+              "Tidak ada + Sebagian",
+              "Sebagian"
+            ],
+            [
+              "Semua + Semua",
+              "Semua atau Sebagian"
+            ],
+            [
+              "Semua + Tidak ada",
+              "Tidak ada atau Beberapa Bukan"
+            ],
+            [
+              "Tidak ada + Tidak ada",
+              "Tidak ada simpulan"
+            ],
+            [
+              "Sebagian + Sebagian",
+              "Tidak ada simpulan"
+            ]
+          ]
+        },
+        {
+          "type": "subheading",
+          "text": "6.2 Perhatikan Kualitas Premis"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Kombinasi kualitas premis",
+            "Kualitas simpulan"
+          ],
+          "rows": [
+            [
+              "Positif + Positif",
+              "Positif"
+            ],
+            [
+              "Positif + Negatif",
+              "Negatif"
+            ],
+            [
+              "Negatif + Negatif",
+              "Tidak ada simpulan"
+            ]
+          ]
+        },
+        {
+          "type": "subheading",
+          "text": "Kombinasi Tipe Pernyataan dengan Bentuk Simpulan yang Valid"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Kombinasi tipe pernyataan",
+            "Bentuk simpulan valid"
+          ],
+          "rows": [
+            [
+              "A + I",
+              "I"
+            ],
+            [
+              "A + O",
+              "O"
+            ],
+            [
+              "E + I",
+              "O"
+            ],
+            [
+              "A + A",
+              "A atau I"
+            ],
+            [
+              "A + E",
+              "E atau O"
+            ]
+          ]
+        },
+        {
+          "type": "subheading",
+          "text": "6.3 Perhatikan Term Tengah (Middle-Term)"
+        },
+        {
+          "type": "paragraph",
+          "text": "Term tengah (middle-term) adalah term yang menghubungkan dua atau lebih premis, tidak muncul dalam simpulan, dan harus terdistribusi setidaknya satu kali agar benar-benar berfungsi sebagai penghubung."
+        },
+        {
+          "type": "definition",
+          "label": "Mengenali term terdistribusi:",
+          "text": "Perhatikan apakah pernyataan berbicara tentang seluruh anggota kelas. Pada pernyataan tipe A, subjek terdistribusi; pada pernyataan tipe E, subjek dan predikat terdistribusi; pada pernyataan tipe I, tidak ada term yang terdistribusi; pada pernyataan tipe O, predikat terdistribusi."
+        },
+        {
+          "type": "paragraph",
+          "text": "Sebuah pernyataan kategoris memiliki simpulan yang valid jika dan hanya jika term tengah minimal terdistribusi di salah satu premis yang diberikan. Jika tidak, maka pernyataan kategoris tersebut tidak memiliki simpulan yang valid."
+        },
+        {
+          "type": "subheading",
+          "text": "Contoh Ringkas"
+        },
+        {
+          "type": "list",
+          "style": "bullet",
+          "items": [
+            {
+              "label": "A + A:",
+              "text": "",
+              "details": [
+                {
+                  "label": "Premis 1:",
+                  "text": "Semua dokter bedah adalah dokter spesialis."
+                },
+                {
+                  "label": "Premis 2:",
+                  "text": "Semua dokter spesialis adalah dokter yang telah menyelesaikan PPDS."
+                },
+                {
+                  "label": "Simpulan:",
+                  "text": "Semua dokter bedah telah menyelesaikan PPDS."
+                }
+              ]
+            },
+            {
+              "label": "A + I:",
+              "text": "",
+              "details": [
+                {
+                  "label": "Premis 1:",
+                  "text": "Semua peserta workshop akan mendapat sertifikat."
+                },
+                {
+                  "label": "Premis 2:",
+                  "text": "Beberapa mahasiswa komunikasi peserta workshop."
+                },
+                {
+                  "label": "Simpulan:",
+                  "text": "Beberapa mahasiswa komunikasi akan mendapat sertifikat."
+                }
+              ]
+            },
+            {
+              "label": "A + O:",
+              "text": "",
+              "details": [
+                {
+                  "label": "Premis 1:",
+                  "text": "Semua produk impor memiliki barcode."
+                },
+                {
+                  "label": "Premis 2:",
+                  "text": "Beberapa barang toko tidak memiliki barcode."
+                },
+                {
+                  "label": "Simpulan:",
+                  "text": "Beberapa barang toko bukan produk impor."
+                }
+              ]
+            },
+            {
+              "label": "E + I:",
+              "text": "",
+              "details": [
+                {
+                  "label": "Premis 1:",
+                  "text": "Tidak ada vegan yang mengonsumsi daging."
+                },
+                {
+                  "label": "Premis 2:",
+                  "text": "Beberapa peserta seminar adalah vegan."
+                },
+                {
+                  "label": "Simpulan:",
+                  "text": "Beberapa peserta seminar tidak mengonsumsi daging."
+                }
+              ]
+            },
+            {
+              "label": "A + A (tidak valid):",
+              "text": "",
+              "details": [
+                {
+                  "label": "Premis 1:",
+                  "text": "Semua dokter bedah adalah dokter spesialis."
+                },
+                {
+                  "label": "Premis 2:",
+                  "text": "Semua dokter anak adalah dokter spesialis."
+                },
+                {
+                  "label": "Simpulan:",
+                  "text": "Tidak ada simpulan yang valid."
+                },
+                {
+                  "label": "Alasan:",
+                  "text": "Term tengah (dokter spesialis) tidak pernah terdistribusi di salah satu premis."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "B. Kualitas Simpulan: Pengantar dan Format Opsi UTBK",
+      "navTitle": "Pengantar Kualitas Simpulan",
+      "navGroup": "Kualitas Simpulan",
+      "content": [
+        {
+          "type": "paragraph",
+          "text": "Soal kualitas simpulan tidak selalu meminta kita menarik simpulan baru. Sering kali, simpulan sudah disediakan dan tugas kita adalah menilai seberapa kuat dukungan informasi terhadap simpulan tersebut."
+        },
+        {
+          "type": "subheading",
+          "text": "Pilihan Jawaban Kualitas Simpulan Berdasarkan UTBK 2022–2024"
+        },
+        {
+          "type": "list",
+          "style": "letter",
+          "items": [
+            {
+              "text": "Simpulan tersebut pasti benar"
+            },
+            {
+              "text": "Simpulan tersebut pasti salah"
+            },
+            {
+              "text": "Simpulan tersebut mungkin benar"
+            },
+            {
+              "text": "Simpulan tidak relevan dengan informasi yang diberikan"
+            },
+            {
+              "text": "Simpulan tidak dapat dinilai karena informasi tidak cukup"
+            }
+          ]
+        },
+        {
+          "type": "subheading",
+          "text": "Pilihan Jawaban Kualitas Simpulan Berdasarkan UTBK 2025"
+        },
+        {
+          "type": "list",
+          "style": "letter",
+          "items": [
+            {
+              "text": "Kesimpulan tidak relevan dengan informasi yang diberikan."
+            },
+            {
+              "text": "Kesimpulan tersebut memiliki kemungkinan salah."
+            },
+            {
+              "text": "Kesimpulan tersebut dapat dipastikan benar."
+            },
+            {
+              "text": "Kesimpulan tersebut memiliki kemungkinan benar."
+            },
+            {
+              "text": "Kesimpulan tersebut dapat dipastikan salah."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "B.1. Enam Label Kualitas Simpulan dan Pemetaan Dimensi Kualitas",
+      "navTitle": "Enam Label Kualitas",
+      "navGroup": "Kualitas Simpulan",
+      "content": [
+        {
+          "type": "table",
+          "headers": [
+            "Label kualitas simpulan",
+            "Kelompok",
+            "Keterangan",
+            "Karakteristik logis",
+            "Dimensi kualitas"
+          ],
+          "rows": [
+            [
+              "Pasti benar / Dipastikan benar",
+              "Deduktif",
+              "Premis dan fakta memastikan simpulan benar.",
+              "Semua syarat utama terpenuhi; tidak ada keraguan.",
+              "Validitas dan kepastian."
+            ],
+            [
+              "Pasti salah / Dipastikan salah",
+              "Deduktif",
+              "Ada kontradiksi atau syarat yang dipastikan gagal.",
+              "Ada syarat utama gagal atau simpulan berlawanan dengan premis.",
+              "Kontradiksi."
+            ],
+            [
+              "Mungkin benar / Memiliki kemungkinan benar",
+              "Induktif",
+              "Ada kecenderungan ke arah mendukung, tetapi belum mutlak (belum bisa disimpulkan secara pasti).",
+              "Hampir semua syarat terpenuhi; satu syarat belum jelas.",
+              "Kekurangan data."
+            ],
+            [
+              "Mungkin salah / Memiliki kemungkinan salah",
+              "Induktif",
+              "Ada kecenderungan ke arah penolakan, tetapi belum mutlak (belum bisa disimpulkan secara pasti).",
+              "Hampir semua syarat tidak terpenuhi; belum mutlak salah.",
+              "Kekurangan data."
+            ],
+            [
+              "Tidak relevan",
+              "Induktif",
+              "Simpulan keluar dari domain aturan yang dibahas.",
+              "Simpulan keluar dari domain premis.",
+              "Relevansi."
+            ],
+            [
+              "Tidak cukup informasi / Informasi tidak cukup",
+              "Induktif",
+              "Variabel penting tidak dibahas atau tidak punya kecenderungan data (terpenuhi atau tidak).",
+              "Ada syarat utama yang tidak diketahui.",
+              "Ketidakpastian, termasuk anggota atau bukan."
+            ]
+          ]
+        },
+        {
+          "type": "note",
+          "label": "Pembeda utama:",
+          "text": "Mungkin benar berarti teks masih memberi arah dukungan. Tidak cukup informasi berarti teks tidak memberi dasar yang memadai untuk menilai, bahkan secara kecenderungan."
+        }
+      ]
+    },
+    {
+      "heading": "B.2. Tiga Komponen yang Harus Dipisahkan",
+      "navTitle": "Tiga Komponen",
+      "navGroup": "Kualitas Simpulan",
+      "content": [
+        {
+          "type": "list",
+          "style": "number",
+          "items": [
+            {
+              "label": "Aturan umum:",
+              "text": "Syarat, definisi, formula, atau prinsip."
+            },
+            {
+              "label": "Fakta spesifik:",
+              "text": "Kondisi entitas tertentu."
+            },
+            {
+              "label": "Simpulan:",
+              "text": "Klaim yang harus dinilai kualitasnya."
+            }
+          ]
+        },
+        {
+          "type": "note",
+          "label": "Catatan:",
+          "text": "Kesalahan paling umum adalah langsung membaca simpulan tanpa terlebih dahulu membongkar aturan dan fakta."
+        }
+      ]
+    },
+    {
+      "heading": "B.3. Cara Membedakan Enam Label Kualitas Simpulan",
+      "navTitle": "Membedakan Enam Label",
+      "navGroup": "Kualitas Simpulan",
+      "content": [
+        {
+          "type": "table",
+          "headers": [
+            "Label kualitas simpulan",
+            "Uji cepat",
+            "Ciri pembeda"
+          ],
+          "rows": [
+            [
+              "Pasti benar",
+              "Apakah semua syarat terverifikasi presisi?",
+              "Tidak ada syarat yang ambigu atau hilang."
+            ],
+            [
+              "Pasti salah",
+              "Apakah ada negasi atau kegagalan mutlak?",
+              "Harus ada bukti positif, bukan sekadar diam."
+            ],
+            [
+              "Mungkin benar",
+              "Apakah sebagian besar syarat mendukung?",
+              "Ada predikat kualitatif atau ambang batas belum pasti."
+            ],
+            [
+              "Mungkin salah",
+              "Apakah fakta cenderung melemahkan?",
+              "Belum ada kontradiksi mutlak."
+            ],
+            [
+              "Tidak relevan",
+              "Apakah simpulan membahas domain lain?",
+              "Tidak ada hubungan logis dengan teks."
+            ],
+            [
+              "Tidak cukup informasi",
+              "Apakah variabel utama absen?",
+              "Topiknya masih relevan, tetapi data kunci tidak diketahui."
+            ]
+          ]
+        },
+        {
+          "type": "note",
+          "label": "Catatan penting:",
+          "text": "Predikat kualitatif seperti cukup besar, sangat tinggi, ekonomis, memuaskan, atau jauh dari pemborosan tidak otomatis memenuhi ambang angka seperti nilai minimal 85, usia sekurang-kurangnya 40 tahun, atau anggaran paling banyak Rp50 juta."
+        }
+      ]
+    },
+    {
+      "heading": "B.4. Contoh Klasifikasi Kualitas Simpulan",
+      "navTitle": "Contoh Klasifikasi",
+      "navGroup": "Kualitas Simpulan",
+      "content": [
+        {
+          "type": "subheading",
+          "text": "Kasus 1"
+        },
+        {
+          "type": "definition",
+          "label": "Aturan:",
+          "text": "Syarat seorang karyawan mendapatkan bonus bulanan adalah minimal memiliki 3 mitra dan omzet penjualan bulanan minimal Rp50 juta."
+        },
+        {
+          "type": "definition",
+          "label": "Simpulan yang dinilai:",
+          "text": "Seorang karyawan perusahaan tersebut mendapat bonus bulan berjalan."
+        },
+        {
+          "type": "list",
+          "style": "bullet",
+          "items": [
+            {
+              "label": "Pasti benar:",
+              "text": "",
+              "details": [
+                {
+                  "label": "Fakta:",
+                  "text": "Karyawan tersebut memiliki 4 mitra dan omzet penjualan bulan ini sudah lebih dari Rp60 juta."
+                }
+              ]
+            },
+            {
+              "label": "Mungkin benar:",
+              "text": "",
+              "details": [
+                {
+                  "label": "Fakta:",
+                  "text": "Jumlah mitra yang dimiliki dipastikan cukup, tetapi hanya disebutkan bahwa omzet penjualan karyawan tersebut di bulan-bulan sebelumnya selalu lebih dari Rp50 juta."
+                },
+                {
+                  "label": "Catatan:",
+                  "text": "Walaupun pada bulan-bulan sebelumnya karyawan ini selalu berhasil memperoleh omzet di atas Rp50 juta, tidak ada kepastian bahwa bulan ini ia akan mencapai omzet yang sama. Namun demikian, informasi yang tersedia menunjukkan adanya kecenderungan bahwa karyawan tersebut berpeluang memperoleh omzet lebih dari Rp50 juta pada bulan ini."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "subheading",
+          "text": "Kasus 2"
+        },
+        {
+          "type": "definition",
+          "label": "Aturan:",
+          "text": "Syarat kelulusan mata kuliah seorang mahasiswa adalah mengumpulkan semua tugas yang diberikan."
+        },
+        {
+          "type": "definition",
+          "label": "Simpulan yang dinilai:",
+          "text": "Seorang mahasiswa dinyatakan lulus."
+        },
+        {
+          "type": "list",
+          "style": "bullet",
+          "items": [
+            {
+              "label": "Pasti salah:",
+              "text": "",
+              "details": [
+                {
+                  "label": "Fakta:",
+                  "text": "Dua tugas wajib tidak dikumpulkan."
+                }
+              ]
+            },
+            {
+              "label": "Mungkin salah:",
+              "text": "",
+              "details": [
+                {
+                  "label": "Fakta:",
+                  "text": "Mahasiswa tersebut terkenal sangat aktif dalam organisasi kampus sehingga sering kali tidak masuk mata kuliah."
+                },
+                {
+                  "label": "Catatan:",
+                  "text": "Seorang mahasiswa yang sering absen cenderung tidak mengumpulkan tugas. Walaupun hal ini tidak dapat dipastikan sepenuhnya, informasi yang tersedia menunjukkan adanya kecenderungan bahwa mahasiswa tersebut tidak akan dinyatakan lulus."
+                }
+              ]
+            },
+            {
+              "label": "Tidak cukup informasi:",
+              "text": "",
+              "details": [
+                {
+                  "label": "Fakta:",
+                  "text": "Nilai ujian mahasiswa tersebut bagus, tetapi informasi mengenai tugas yang diperlukan dalam syarat kelulusan sama sekali tidak disebutkan."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

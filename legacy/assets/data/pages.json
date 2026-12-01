@@ -1,0 +1,20 @@
+{
+    "app": {
+
+        "title": "Media Pembelajaran",
+
+        "startPage": "cover"
+
+    },
+
+    "pages": [
+
+        "cover",
+
+        "bab01",
+
+        "bookmark"
+
+    ]
+
+}
