@@ -46,13 +46,13 @@
             </div>
             <section id="superadmin-panel" class="profile-card" hidden>
                 <h2>Kelola admin</h2>
-                <p>Tambah admin, reset sandinya, atau hapus akunnya. Akun super admin tidak dapat dihapus dari sini.</p>
+                <p id="superadmin-description">Tambah admin, reset sandinya, atau hapus akunnya. Akun super admin tidak dapat dihapus dari sini.</p>
                 <div id="admin-list"></div>
                 <details class="add-admin">
                     <summary>+ Tambah admin</summary>
                     <form id="add-admin-form" class="account-form"><label>Email admin<input name="email" type="email"
-                                required></label><label>Sandi awal<input name="password" type="password" minlength="10"
-                                required></label><button class="button button-dark" type="submit">Tambah admin</button>
+                                required></label><label id="initial-password-label">Sandi awal<input name="password" type="password" minlength="10"
+                                required></label><button class="button button-dark" type="submit" id="add-admin-button">Tambah admin</button>
                     </form>
                 </details>
             </section>
