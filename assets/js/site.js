@@ -195,22 +195,38 @@ function showAccess(message){
     catch(error){document.getElementById('site-login-status').textContent=error.message;button.disabled=false}
   });
 }
+// Ubah angka dan font di sini untuk mengatur tampilan pola watermark.
+const WATERMARK_STYLE = {
+  fontSize: 28,             // ukuran teks dalam piksel
+  fontFamily: 'Arial, sans-serif',
+  fontWeight: 600,
+  letterSpacing: 1,        // jarak antarhuruf dalam piksel
+  color: '#46576a',
+  opacity: 0.18,           // 0 = transparan, 1 = pekat
+  angle: -42,             // derajat; negatif berarti miring naik ke kanan
+  lineSpacing: 37,        // jarak antara nama dan email dalam piksel
+  tileHeight: 340,        // jarak pengulangan pola secara vertikal
+  minTileWidth: 440,      // jarak minimum pengulangan pola secara horizontal
+  maxTileWidth: 760,
+  horizontalPadding: 160 // ruang tambahan di kanan dan kiri teks
+};
 function mountWatermark(account){
   if(current==='beranda'||!account||account.editorStatus!=='active')return;
+  const content=document.getElementById('main-content');
+  if(!content)return;
   const email=String(account.email||'').trim();
   const emailOnly=['teacher_admin','teacher'].includes(account.editorRole);
   const name=String(account.fullName||email.split('@')[0]).trim();
   const lines=emailOnly?[email]:[name,email];
-  const fontSize=28;
-  const tileWidth=Math.max(440,Math.min(760,Math.ceil(Math.max(...lines.map(line=>line.length))*fontSize*.58+160)));
-  const tileHeight=340;
+  const style=WATERMARK_STYLE;
+  const tileWidth=Math.max(style.minTileWidth,Math.min(style.maxTileWidth,Math.ceil(Math.max(...lines.map(line=>line.length))*style.fontSize*.58+style.horizontalPadding)));
+  const tileHeight=style.tileHeight;
   const centerX=tileWidth/2;
-  const text=lines.map((line,index)=>`<text x="0" y="${(index-(lines.length-1)/2)*37}" text-anchor="middle">${esc(line)}</text>`).join('');
-  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${tileWidth}" height="${tileHeight}" viewBox="0 0 ${tileWidth} ${tileHeight}"><g transform="translate(${centerX} ${tileHeight/2}) rotate(-42)" fill="#46576a" fill-opacity=".18" font-family="Arial, sans-serif" font-size="${fontSize}" font-weight="600" letter-spacing="1">${text}</g></svg>`;
+  const text=lines.map((line,index)=>`<text x="0" y="${(index-(lines.length-1)/2)*style.lineSpacing}" text-anchor="middle">${esc(line)}</text>`).join('');
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${tileWidth}" height="${tileHeight}" viewBox="0 0 ${tileWidth} ${tileHeight}"><g transform="translate(${centerX} ${tileHeight/2}) rotate(${style.angle})" fill="${esc(style.color)}" fill-opacity="${style.opacity}" font-family="${esc(style.fontFamily)}" font-size="${style.fontSize}" font-weight="${style.fontWeight}" letter-spacing="${style.letterSpacing}">${text}</g></svg>`;
   const layer=document.createElement('div');layer.className='confidential-watermark';layer.setAttribute('aria-hidden','true');
   layer.style.backgroundImage=`url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
-  document.body.classList.add('has-watermark');
-  document.body.appendChild(layer);
+  content.appendChild(layer);
 }
 async function start(){try{const online=await window.contentStore.ready;const account=current==='beranda'?await window.contentStore.editor().catch(()=>null):online?await window.contentStore.editor():null;if(current!=='beranda'&&online&&(!account||account.editorStatus!=='active'))throw new Error('Masuk dengan akun aktif untuk mengakses materi.');const id=number?`${current}/page-${number}`:current;const data=await window.contentStore.page(id);document.title=number?`${data.title} · ${sectionName(current)} · Brain Academy`:`${data.title} · Brain Academy`;app.innerHTML=current==='beranda'?renderHome(data):!number?renderHub(data):current==='materi'?renderMaterial(data):current==='contoh-soal'?renderExample(data):renderPractice(data);await renderMath(app);const toggle=document.querySelector('.nav-toggle');toggle.addEventListener('click',()=>{const open=toggle.getAttribute('aria-expanded')!=='true';toggle.setAttribute('aria-expanded',String(open));document.querySelector('.nav-links').classList.toggle('is-open',open)});document.querySelector('#material-jump-select')?.addEventListener('change',event=>{const target=document.getElementById(event.target.value);target?.scrollIntoView({behavior:'smooth',block:'start'})});if(current==='materi'&&number)initMaterialTOC();if(current!=='beranda'&&!number)loadHubTitles();if(current==='contoh-soal'&&number)initExampleToggle();if(current==='latihan-soal'&&number)initQuiz(data);if(account){mountWatermark(account);const logout=document.getElementById('site-logout');logout.hidden=false;logout.addEventListener('click',async()=>{await window.contentStore.logout();location.href='index.html'})}}catch(error){if(current!=='beranda'&&await window.contentStore.config()){showAccess(error.message);return}app.innerHTML=`<main class="error-state"><h1>Konten belum dapat dimuat</h1><p>Periksa koneksi dan konfigurasi Supabase, lalu coba lagi.</p><a href="index.html">Coba lagi</a></main>`;console.error(error)}}
 start();

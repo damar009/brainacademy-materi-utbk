@@ -23,7 +23,27 @@ Pada login online, tautan **Lupa sandi?** mengirim email pemulihan melalui Supab
 
 Perubahan editor online **tidak otomatis menjadi commit GitHub**. Simpan cadangan database dan Storage di Supabase sesuai kebutuhan. Untuk mengelola editor dari panel online, deploy Edge Function [editor-management](supabase/functions/editor-management/index.ts) di proyek Supabase. Fungsi ini memverifikasi sesi dan hierarki peran pada setiap permintaan, lalu menggunakan secret key yang hanya tersedia di server. Jangan salin secret key ke situs GitHub Pages. Peran pengelola membuat akun di bawah perannya melalui **Profil admin** dengan email sebagai username dan sandi sementara. Pembuatan akun ini tidak mengirim email Supabase. Akun baru berstatus `pending`; setelah masuk dengan sandi sementara, pemilik akun harus membuat sandi pribadi di `/pages/admin/activate.html` sebelum dapat mengedit halaman atau mengunggah gambar. Bagikan sandi sementara secara privat. Email akun langsung ditandai terkonfirmasi oleh admin, jadi pastikan alamat dan penerima benar. Peran pengelola juga dapat mencabut akses akun di bawahnya; tindakan ini menghapus keanggotaan editor, bukan akun Supabase Auth. Jika akses akun lama dibuat ulang, sandi lamanya diganti oleh sandi sementara baru. Panel manajemen admin lama tetap berlaku untuk server lokal.
 
-Akun `user` baru wajib memiliki **nama lengkap**, email, dan sandi sementara (minimal 10 karakter). Watermark berulang pada halaman materi, contoh soal, dan latihan soal menampilkan nama lengkap serta email untuk `user`, dan hanya email untuk `teacher_admin` serta `teacher`. Polanya melekat pada dokumen sehingga ikut bergerak ketika halaman di-scroll; beranda tidak menampilkan watermark. Watermark membantu mengidentifikasi tangkapan layar, tetapi tidak mencegah penyalinan konten.
+Akun `user` baru wajib memiliki **nama lengkap**, email, dan sandi sementara (minimal 10 karakter). Watermark berulang pada halaman materi, contoh soal, dan latihan soal menampilkan nama lengkap serta email untuk `user`, dan hanya email untuk `teacher_admin` serta `teacher`. Polanya melekat pada area konten utama sehingga ikut bergerak ketika halaman di-scroll; header, navbar, dan beranda tidak menampilkan watermark. Watermark membantu mengidentifikasi tangkapan layar, tetapi tidak mencegah penyalinan konten.
+
+#### Mengubah tampilan watermark secara manual
+
+Buka [assets/js/site.js](assets/js/site.js), lalu cari `const WATERMARK_STYLE` tepat sebelum fungsi `mountWatermark`. Semua nilai berikut bisa diubah langsung pada objek itu:
+
+| Pengaturan | Nilai awal | Efek perubahan |
+| --- | --- | --- |
+| `fontSize` | `28` | Ukuran huruf dalam piksel. Misalnya `34` membuat teks lebih besar. Lebar pola ikut menyesuaikan panjang teks. |
+| `fontFamily` | `'Arial, sans-serif'` | Jenis huruf. Gunakan font sistem yang tersedia di perangkat pengguna agar pola SVG tampil konsisten. |
+| `fontWeight` | `600` | Ketebalan huruf; `400` lebih tipis, `700` lebih tebal. |
+| `letterSpacing` | `1` | Jarak antarhuruf dalam piksel. |
+| `color` | `'#46576a'` | Warna teks dalam kode hex CSS. |
+| `opacity` | `0.18` | Kepekatan watermark dari `0` (tidak terlihat) sampai `1` (penuh). Misalnya `0.12` lebih samar. |
+| `angle` | `-42` | Kemiringan dalam derajat. Nilai negatif membuat teks naik ke kanan; `0` mendatar. |
+| `lineSpacing` | `37` | Jarak vertikal antara nama dan email. Berlaku saat dua baris ditampilkan. |
+| `tileHeight` | `340` | Jarak pengulangan pola ke bawah. Kecilkan agar watermark lebih rapat. |
+| `minTileWidth`, `maxTileWidth` | `440`, `760` | Batas jarak pengulangan pola ke samping. Lebar aktual dihitung dari panjang nama/email agar teks tidak mudah bertumpuk. |
+| `horizontalPadding` | `160` | Ruang tambahan dalam perhitungan lebar pola; naikkan jika teks antarpola terlalu dekat. |
+
+Untuk menggeser **titik awal pola** di dalam area konten, buka [assets/css/style.css](assets/css/style.css), cari `.confidential-watermark`, lalu ubah `background-position: 0 0` menjadi misalnya `background-position: 80px 40px` (80 px ke kanan, 40 px ke bawah). Lapisan tersebut dipasang oleh `mountWatermark` ke `#main-content`, sehingga header dan navbar tidak terkena pola. Setelah mengubah kode, commit dan push ke GitHub, lalu tunggu GitHub Pages selesai menerbitkan versi baru. Jika browser masih menampilkan tampilan lama, naikkan parameter versi `site.js?v=` atau `style.css?v=` pada berkas HTML.
 
 ### Hierarki akses online
 
