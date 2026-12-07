@@ -1,7 +1,8 @@
 (function () {
   const base = document.querySelector('base')?.href || location.href;
   const root = new URL('./', base);
-  const destinationPattern = /^(?:index\.html|pages\/(?:materi|contoh-soal|latihan-soal)(?:\/page-(?:[1-9]|1\d|20))?\/index\.html|pages\/admin\/(?:index|profile|roles)\.html)$/;
+  const catalog = globalThis.learningCatalog;
+  const destinationPattern = /^(?:index\.html|pages\/(?:materi|contoh-soal|latihan-soal)(?:\/page-(?:[1-9]|1\d|20))?\/index\.html|pages\/belajar\/index\.html|pages\/admin\/(?:index|profile|roles)\.html)$/;
   function safeDestination(value) {
     if (!value) return null;
     try {
@@ -49,29 +50,37 @@
   }
   const localPage = async id => {
     const response = await fetch(new URL(`pages/${id}/file.json`, base), {cache:'no-store'});
-    if (!response.ok) throw new Error(`Konten ${id} tidak ditemukan.`);
+    if (!response.ok) { if(response.status===404) { const fallback=catalog.starter(id, id.endsWith('/pengenalan')?await localPage('beranda'):{}); if(fallback)return fallback; } throw new Error(`Konten ${id} tidak ditemukan.`); }
     return response.json();
   };
   async function page(id) {
-    if (!/^(beranda|materi|contoh-soal|latihan-soal)(\/page-([1-9]|1\d|20))?$/.test(id)) throw new Error('Halaman tidak valid.');
+    if (id!=='beranda' && !catalog.parse(id)) throw new Error('Halaman tidak valid.');
     if (await config()) {
-      const publicPage = !id.includes('/');
+      const publicPage = id==='beranda' || !catalog.parse(id)?.slot;
       const token = publicPage ? null : await accessToken();
       if (!publicPage && !token) throw new Error('Masuk untuk mengakses materi.');
       const rows = await request(`/rest/v1/pages?id=eq.${encodeURIComponent(id)}&select=content`, {token});
       if (rows.length) return rows[0].content;
+      const fallback=catalog.starter(id,id.endsWith('/pengenalan')?await page('beranda'):{});
+      if(fallback)return fallback;
       throw new Error('Konten belum tersedia di Supabase.');
     }
     return localPage(id);
   }
-  async function summaries(section) {
-    if (!['materi', 'contoh-soal', 'latihan-soal'].includes(section)) throw new Error('Kategori tidak valid.');
-    if (await config()) return request(`/rest/v1/rpc/page_summaries?section_id=${encodeURIComponent(section)}`);
-    return Promise.all(Array.from({length:20}, async (_,i) => {
-      const id = `${section}/page-${i+1}`;
-      const {title, description} = await localPage(id);
-      return {id, title, description};
-    }));
+  async function summaries(section, subtest='pu') {
+    if (!catalog.categories.includes(section) || !catalog.get(subtest)) throw new Error('Kategori atau subtes tidak valid.');
+    let rows;
+    if (await config()) rows=await request(`/rest/v1/rpc/page_summaries?section_id=${section}&subtest_id=${subtest}`);
+    else {
+      const response=await fetch(new URL(`api/summaries?section=${section}&subtest=${subtest}`,root),{cache:'no-store'});
+      if(!response.ok)throw new Error('Daftar konten belum dapat dimuat.');
+      rows=await response.json();
+    }
+    if(section==='materi') {
+      const id=catalog.pageId(subtest,section,'pengenalan');
+      if(!rows.some(item=>item.id===id))rows.unshift({id,title:'Pengenalan Subtes '+catalog.get(subtest).title,description:catalog.get(subtest).description});
+    }
+    return rows.sort((a,b)=>a.id.endsWith('/pengenalan')?-1:b.id.endsWith('/pengenalan')?1:Number(a.id.match(/page-(\d+)$/)?.[1]||0)-Number(b.id.match(/page-(\d+)$/)?.[1]||0));
   }
   async function editor() {
     const token = await accessToken();

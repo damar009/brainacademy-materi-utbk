@@ -11,3 +11,11 @@ node_modules/
 /pages/contoh-soal/**/file.json
 /pages/latihan-soal/**/file.json
 /supabase/seed-missing-pages.sql
+
+# Konten subtes lain juga disimpan di Supabase, bukan repo publik.
+/pages/ppu/**/file.json
+/pages/pbm/**/file.json
+/pages/pk/**/file.json
+/pages/lbi/**/file.json
+/pages/lbe/**/file.json
+/pages/pm/**/file.json

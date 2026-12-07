@@ -3,7 +3,7 @@ create table if not exists public.pages (
   id text primary key,
   content jsonb not null,
   updated_at timestamptz not null default now(),
-  constraint valid_page_id check (id ~ '^(beranda|materi|contoh-soal|latihan-soal)(/page-([1-9]|1[0-9]|20))?$')
+  constraint valid_page_id check (id ~ '^(beranda|((ppu|pbm|pk|lbi|lbe|pm)/)?(materi|contoh-soal|latihan-soal)(/page-[1-9][0-9]{0,8})?|((ppu|pbm|pk|lbi|lbe|pm)/)?materi/pengenalan)$')
 );
 
 create table if not exists public.editors (
@@ -48,20 +48,21 @@ grant execute on function public.role_rank() to anon, authenticated;
 -- Beranda dan daftar setiap kategori dapat dibaca semua pengunjung.
 create policy "Members can read pages" on public.pages
   for select to anon, authenticated using (
-    id in ('beranda', 'materi', 'contoh-soal', 'latihan-soal')
+    id = 'beranda' or id ~ '^((ppu|pbm|pk|lbi|lbe|pm)/)?(materi|contoh-soal|latihan-soal)$'
     or (select public.role_rank()) >= 1
   );
 -- Hanya judul dan deskripsi halaman isi yang dibuka untuk daftar publik.
-create or replace function public.page_summaries(section_id text)
+create or replace function public.page_summaries(section_id text, subtest_id text default 'pu')
 returns table (id text, title text, description text)
 language sql stable security definer set search_path = '' as $$
   select p.id, p.content->>'title', p.content->>'description'
   from public.pages as p
   where section_id in ('materi', 'contoh-soal', 'latihan-soal')
-    and p.id ~ ('^' || section_id || '/page-([1-9]|1[0-9]|20)$');
+    and subtest_id in ('pu','ppu','pbm','pk','lbi','lbe','pm')
+    and p.id ~ ('^' || case when subtest_id='pu' then '' else subtest_id || '/' end || section_id || '/(page-[1-9][0-9]{0,8}|pengenalan)$');
 $$;
-revoke all on function public.page_summaries(text) from public;
-grant execute on function public.page_summaries(text) to anon, authenticated;
+revoke all on function public.page_summaries(text,text) from public;
+grant execute on function public.page_summaries(text,text) to anon, authenticated;
 create policy "Editors can create pages" on public.pages
   for insert to authenticated with check ((select public.role_rank()) >= 3);
 create policy "Editors can update pages" on public.pages

@@ -563,3 +563,9 @@ body[data-section="materi"][data-number] .hero__subtitle{margin-top:15px;padding
 #site-login-link[hidden],#site-profile-link[hidden],#site-editor-link[hidden],#site-logout[hidden]{display:none!important}
 /* Lapisan watermark hanya menutupi #main-content; header dan navbar tetap bersih. */
 .confidential-watermark{position:absolute;inset:0;z-index:1000;background-repeat:repeat;background-position:0 0;pointer-events:none;user-select:none;-webkit-user-select:none}
+
+/* Subtest navigation stays available in every learning section. */
+.subtest-switch { display:flex; align-items:center; gap:.5rem; padding:.5rem; font-size:.85rem; }
+.subtest-switch select { max-width:240px; padding:.55rem; border:1px solid #cbd5e1; border-radius:8px; background:white; color:#24354b; font:inherit; }
+.site-nav .nav-links { flex-wrap:wrap; }
+@media(max-width:640px) { .subtest-switch { flex-direction:column; align-items:stretch; } .subtest-switch select { max-width:100%; width:100%; } }

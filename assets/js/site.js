@@ -4,8 +4,14 @@ const sections = [
   ['contoh-soal', 'Contoh Soal', 'pages/contoh-soal/index.html'],
   ['latihan-soal', 'Latihan Soal', 'pages/latihan-soal/index.html']
 ];
-const current = document.body.dataset.section || 'beranda';
-const number = Number(document.body.dataset.number || 0);
+const catalog = globalThis.learningCatalog;
+const params = new URLSearchParams(location.search);
+const isLearning = document.body.dataset.learning === 'true';
+const subtestId = isLearning ? params.get('subtes') || 'pu' : 'pu';
+const subtest = catalog.get(subtestId);
+const current = isLearning ? params.get('kategori') || 'materi' : document.body.dataset.section || 'beranda';
+const slot = isLearning ? params.get('halaman') || '' : document.body.dataset.number ? 'page-'+document.body.dataset.number : '';
+const number = slot === 'pengenalan' ? -1 : Number(slot.replace('page-','') || 0);
 const app = document.getElementById('app');
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 let mathReady;
@@ -22,51 +28,35 @@ async function renderMath(root){
   try{await loadMath();window.renderMathInElement(root,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false},{left:'$',right:'$',display:false}],throwOnError:false,trust:false})}catch(error){console.warn('Rumus belum dapat dirender:',error)}
 }
 const sectionName = id => sections.find(item => item[0] === id)?.[1] || 'Beranda';
-const sectionURL = id => sections.find(item => item[0] === id)?.[2] || 'index.html';
-const pageURL = (id,n) => `pages/${id}/page-${n}/index.html`;
+const sectionURL = id => id==='beranda'?'index.html':catalog.url(subtestId,id);
+const pageURL = (id,n) => catalog.url(subtestId,id,n===-1?'pengenalan':'page-'+n);
 const icons = {'materi':'✦','contoh-soal':'◈','latihan-soal':'✎'};
 function hero(data, badge) {
   return `<header class="hero"><div class="hero__decor hero__decor--one" aria-hidden="true">✧</div><div class="hero__decor hero__decor--two" aria-hidden="true">∑</div><div class="hero__decor hero__decor--three" aria-hidden="true">✦</div><div class="hero__inner"><a class="brand" href="index.html" aria-label="Brain Academy, kembali ke beranda"><strong>BRAIN <span>ACADEMY</span></strong><small>By Ruangguru</small></a><p class="hero__eyebrow">${esc(badge)}</p><h1>${esc(data.title)}</h1><p class="hero__subtitle">Media Pembelajaran <span aria-hidden="true">|</span> <strong>Yuk, Belajar!</strong></p></div></header>`;
 }
 function navigation() {
-  return `<nav class="site-nav" aria-label="Navigasi utama"><button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Daftar halaman <span aria-hidden="true">☰</span></button><div class="nav-links" id="nav-links">${sections.map(([id,label,href])=>`<a href="${href}" ${id===current?'aria-current="page"':''}>${esc(label)}</a>`).join('')}<a id="site-login-link" href="pages/login/index.html">Masuk</a><a id="site-profile-link" href="pages/admin/profile.html" hidden>Profil</a></div></nav>`;
+  return `<nav class="site-nav" aria-label="Navigasi utama"><button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Daftar halaman <span aria-hidden="true">☰</span></button><div class="nav-links" id="nav-links">${current!=='beranda'?`<label class="subtest-switch">Subtes <select id="subtest-switch" aria-label="Pilih subtes">${catalog.subtests.map(item=>`<option value="${item.id}" ${item.id===subtestId?'selected':''}>${esc(item.title)}</option>`).join('')}</select></label>`:''}${sections.filter(([id])=>current!=='beranda'||id==='beranda').map(([id,label,href])=>`<a href="${sectionURL(id)}" ${id===current?'aria-current="page"':''}>${esc(label)}</a>`).join('')}<a id="site-login-link" href="pages/login/index.html">Masuk</a><a id="site-profile-link" href="pages/admin/profile.html" hidden>Profil</a></div></nav>`;
 }
 function footer() {return `<footer class="site-footer"><p>Brain Academy by Ruangguru · Tim Pembuat Bahan Ajar</p><a id="site-editor-link" href="pages/admin/index.html" hidden>Editor halaman</a><button type="button" id="site-logout" hidden>Keluar</button></footer>`;}
 function card(title, icon, body, id='') {return `<section class="card-materi"${id ? ` id="${id}"` : ''}><div class="card-materi__header"><span class="card-materi__icon" aria-hidden="true">${icon}</span><h2>${esc(title)}</h2></div>${body}</section>`;}
-function breadcrumb(title) {return `<div class="breadcrumb"><a href="index.html">Beranda</a><span aria-hidden="true">/</span><a href="${sectionURL(current)}">${esc(sectionName(current))}</a>${number ? `<span aria-hidden="true">/</span><span aria-current="page">${esc(title || `page ${number}`)}</span>` : ''}</div>`;}
+function breadcrumb(title) {return `<div class="breadcrumb"><a href="index.html">Beranda</a><span aria-hidden="true">/</span><a href="${catalog.url(subtestId)}">${esc(subtest?.title)}</a><span aria-hidden="true">/</span><a href="${sectionURL(current)}">${esc(sectionName(current))}</a>${number ? `<span aria-hidden="true">/</span><span aria-current="page">${esc(title || `page ${number}`)}</span>` : ''}</div>`;}
 function renderImage(item){const src=window.contentStore?.imageUrl(String(item?.src||''))||'';if(!src)return '';return `<figure class="content-image"><img src="${esc(src)}" alt="${esc(item.alt||'')}" loading="lazy">${item.caption?`<figcaption>${esc(item.caption)}</figcaption>`:''}</figure>`}
 function renderImages(items){return (items||[]).map(renderImage).join('')}
 function homeImagesAt(data,place){return renderImages((data.images||[]).filter(item=>(item.placement||'overview')===place))}
 function renderHome(data) {
   const copy=data.homeCopy||{};
   const framework = data.framework || {};
-  const reasoning = data.generalReasoning || {};
-  const components = reasoning.components || [];
   const intro = card(copy.overviewTitle||'Gambaran UTBK-SNBT 2026', '✦', `<p class="content-block">${esc(framework.description || data.description)}</p><div class="stat-grid"><div class="stat-box"><strong>${Number(framework.durationMinutes) || 195}</strong><span>${esc(copy.overviewMetricQuestions||'menit total tes')}</span></div><div class="stat-box"><strong>${(framework.groups || []).length || 2}</strong><span>${esc(copy.overviewMetricGroups||'kelompok tes')}</span></div><div class="stat-box"><strong>${esc(copy.overviewBreakValue||'Tanpa')}</strong><span>${esc(copy.overviewMetricBreaks||'waktu istirahat')}</span></div></div>`);
-  const position = card(copy.reasoningTitle||'Penalaran Umum dalam TPS', '◈', `<p class="content-block">${esc(reasoning.description)}</p><div class="note-box"><strong>${Number(reasoning.totalQuestions) || 30} soal · ${Number(reasoning.totalMinutes) || 30} menit</strong> ${esc(copy.reasoningSummarySuffix||'untuk tiga bagian Penalaran Umum.')}</div>`);
-  const componentCards = components.map(component => card(component.title, '✦', `<div class="component-meta"><span>${Number(component.questions) || 0} soal</span><span>${Number(component.minutes) || 0} menit</span></div><p class="content-block">${esc(component.description)}</p>`)).join('');
   const groups = (data.testGroups || []).map(group => `<div class="test-group"><h3>${esc(group.title)}</h3><p>${esc(group.description)}</p><div class="table-container"><table><thead><tr><th>Subtes</th><th>Soal</th><th>Waktu</th></tr></thead><tbody>${(group.subtests || []).map(item => `<tr><td class="text-left">${esc(item.title)}</td><td>${Number(item.questions)} soal</td><td>${String(item.minutes).replace('.', ',')} menit</td></tr>`).join('')}</tbody></table></div></div>`).join('');
-  const structure = card(copy.testMapTitle||'Peta Tes UTBK-SNBT 2026', '☰', `<p class="content-block">${esc(copy.testMapDescription||'Penalaran Umum berada di kelompok Tes Potensi Skolastik. Berikut subtes dalam masing-masing kelompok.')}</p><div class="test-groups">${groups}</div>`);
-  const categories = (data.categories || []).map(item => card(item.title, icons[item.id] || '✦', `<p class="content-block">${esc(item.description)}</p><a class="materi-link" href="${sectionURL(item.id)}">Buka ${esc(item.title)}</a>`)).join('');
+  const structure = card(copy.testMapTitle||'Peta Tes UTBK-SNBT 2026', '☰', `<p class="content-block">${esc('Kenali tujuh subtes dalam Tes Potensi Skolastik dan Tes Literasi.')}</p><div class="test-groups">${groups}</div>`);
+  const categories = catalog.subtests.map(item => card(item.title, '✦', `<p class="content-block">${esc(item.description)}</p><a class="materi-link" href="${catalog.url(item.id)}">Pelajari ${esc(item.title)}</a>`)).join('');
   const source = data.source?.url ? `<p class="source-note">${esc(copy.sourcePrefix||'Sumber informasi tes')}: <a href="${esc(data.source.url)}" target="_blank" rel="noopener noreferrer">${esc(data.source.label)}</a>.</p>` : '';
-  return `${hero(data, copy.heroBadge||'PENALARAN UMUM')}${navigation()}<main id="main-content">${intro}${homeImagesAt(data,'overview')}${position}${homeImagesAt(data,'reasoning')}<div class="section-label"><span class="section-label__icon">☰</span><h2>${esc(copy.componentsTitle||'Tiga Bagian Penalaran Umum')}</h2></div>${componentCards}${homeImagesAt(data,'components')}${structure}${homeImagesAt(data,'map')}<div class="section-label"><span class="section-label__icon">☰</span><h2>${esc(copy.startTitle||'Mulai Belajar')}</h2></div>${categories}${homeImagesAt(data,'categories')}${source}</main>${footer()}`;
+  return `${hero({...data,title:data.title.includes('Penalaran Umum')?'Bahan Ajar UTBK-SNBT':data.title}, 'TUJUH SUBTES UTBK')}${navigation()}<main id="main-content">${intro}${homeImagesAt(data,'overview')}<div class="section-label"><span class="section-label__icon">☰</span><h2>${esc(copy.startTitle||'Mulai Belajar')}</h2></div>${categories}${homeImagesAt(data,'categories')}${structure}${homeImagesAt(data,'map')}${source}</main>${footer()}`;
 }
 function renderHub(data) {
-  const count=Math.min(20,Math.max(0,Number(data.pageCount)||20));
-  const list=Array.from({length:count},(_,i)=>i+1).map(n=>`<a class="page-tile" data-slot="${n}" href="${pageURL(current,n)}"><span class="page-tile__icon" aria-hidden="true">${icons[current]}</span><span><strong>page ${n}</strong><small>Konten dummy ${esc(sectionName(current))}</small></span><span class="page-tile__action" aria-hidden="true">Buka</span></a>`).join('');
-  return `${hero(data,sectionName(current).toUpperCase())}${navigation()}<main id="main-content">${breadcrumb()}${card(`Daftar ${sectionName(current)}`,icons[current],`<p class="content-block">${esc(data.description)}</p><div class="page-grid">${list}</div>`)}</main>${footer()}`;
-}
-async function loadHubTitles() {
-  try {
-    const summaries=await window.contentStore.summaries(current);
-    for(const data of summaries){
-      const slot=Number(data.id?.match(/\/page-(\d+)$/)?.[1]);
-      const tile=document.querySelector(`.page-tile[data-slot="${slot}"]`);
-      if(!tile)continue;
-      if(typeof data.title==='string')tile.querySelector('strong').textContent=data.title;
-      if(typeof data.description==='string')tile.querySelector('small').textContent=data.description;
-    }
-  } catch(error) {console.warn('Daftar judul halaman tidak dapat dimuat:',error)}
+  const items=data.items||[];
+  const list=items.map(item=>{const route=catalog.parse(item.id);return `<a class="page-tile" href="${catalog.url(subtestId,current,route.slot)}"><span class="page-tile__icon" aria-hidden="true">${icons[current]}</span><span><strong>${esc(item.title)}</strong><small>${esc(item.description)}</small></span><span class="page-tile__action" aria-hidden="true">Buka</span></a>`}).join('');
+  return `${hero({...data,title:sectionName(current)+' '+subtest.title},subtest.title.toUpperCase())}${navigation()}<main id="main-content">${breadcrumb()}${card(`Daftar ${sectionName(current)}`,icons[current],`<p class="content-block">${esc(data.description)}</p><div class="page-grid">${list||'<p>Konten sedang disiapkan. Silakan pelajari materi pengenalan atau pilih kategori lain.</p>'}</div>`)}</main>${footer()}`;
 }
 function pageNavigation(){return `<div class="page-navigation"><a class="materi-link" href="${sectionURL(current)}">Semua halaman</a></div>`;}
 function materialText(item) {
@@ -101,7 +91,7 @@ function renderMaterial(data){
   const outline=groups.map((group,i)=>`<details class="material-toc-group" ${i===0?'open':''}><summary><span>${esc(group.name)}</span><small>${group.items.length} bagian</small></summary><div class="material-sidebar__links">${group.items.map(({part,index})=>`<a href="${pageURL(current,number)}#bagian-${index}" title="${esc(part.heading)}" ${index===1?'aria-current="location"':''}><span>${String(index).padStart(2,'0')}</span>${esc(part.navTitle||part.heading)}</a>`).join('')}</div></details>`).join('');
   const items=sections.map((part,i)=>`<section class="material-section" id="bagian-${i+1}"><div class="material-section__heading"><span class="material-section__index">${String(i+1).padStart(2,'0')}</span><h2>${esc(part.heading)}</h2></div><div class="material-section__body">${(part.content||[]).map(renderMaterialBlock).join('')}</div></section>`).join('');
   const jump=`<div class="material-jump"><label for="material-jump-select">Langsung ke bagian</label><select id="material-jump-select"><option value="">Pilih bagian materi</option>${sections.map((part,i)=>`<option value="bagian-${i+1}">${esc(part.navTitle||part.heading)}</option>`).join('')}</select></div>`;
-  return `${hero(data,sectionName(current).toUpperCase())}${navigation()}<main id="main-content" class="material-page">${breadcrumb(data.title)}<div class="material-intro"><div><span class="material-intro__eyebrow">MODUL PENALARAN UMUM</span><h2>Mulai belajar</h2><p>${esc(data.description)}</p></div><span class="material-intro__count">${sections.length}<small>bagian materi</small></span></div>${jump}<div class="material-layout"><aside class="material-sidebar"><nav aria-label="Daftar isi materi"><strong>Daftar isi</strong><p>${groups.length} bab · ${sections.length} bagian</p>${outline}</nav></aside><div class="material-article">${items}${pageNavigation()}</div></div></main>${footer()}`;
+  return `${hero(data,sectionName(current).toUpperCase())}${navigation()}<main id="main-content" class="material-page">${breadcrumb(data.title)}<div class="material-intro"><div><span class="material-intro__eyebrow">MODUL ${esc(subtest.title.toUpperCase())}</span><h2>Mulai belajar</h2><p>${esc(data.description)}</p></div><span class="material-intro__count">${sections.length}<small>bagian materi</small></span></div>${jump}<div class="material-layout"><aside class="material-sidebar"><nav aria-label="Daftar isi materi"><strong>Daftar isi</strong><p>${groups.length} bab · ${sections.length} bagian</p>${outline}</nav></aside><div class="material-article">${items}${pageNavigation()}</div></div></main>${footer()}`;
 }
 function initMaterialTOC(){
   const links=[...document.querySelectorAll('.material-sidebar__links a')];
@@ -225,6 +215,7 @@ function mountWatermark(account){
 }
 async function start(){
   try{
+    if(current!=='beranda' && (!subtest || !catalog.parse(catalog.pageId(subtestId,current,slot))))throw new Error('Tujuan belajar tidak valid.');
     const online=await window.contentStore.ready;
     let account=online?await window.contentStore.editor().catch(()=>null):null;
     if(!online){
@@ -236,16 +227,17 @@ async function start(){
       location.replace(window.contentStore.loginUrl(location.href));
       return;
     }
-    const id=number?`${current}/page-${number}`:current;
+    const id=current==='beranda'?'beranda':catalog.pageId(subtestId,current,slot);
     const data=await window.contentStore.page(id);
-    document.title=number?`${data.title} · ${sectionName(current)} · Brain Academy`:`${data.title} · Brain Academy`;
+    if(current!=='beranda'&&!slot)data.items=await window.contentStore.summaries(current,subtestId);
+    document.title=current==='beranda'?'Bahan Ajar UTBK-SNBT · Brain Academy':number?`${data.title} · ${sectionName(current)} · Brain Academy`:`${data.title} · Brain Academy`;
     app.innerHTML=current==='beranda'?renderHome(data):!number?renderHub(data):current==='materi'?renderMaterial(data):current==='contoh-soal'?renderExample(data):renderPractice(data);
     await renderMath(app);
     const toggle=document.querySelector('.nav-toggle');
     toggle.addEventListener('click',()=>{const open=toggle.getAttribute('aria-expanded')!=='true';toggle.setAttribute('aria-expanded',String(open));document.querySelector('.nav-links').classList.toggle('is-open',open)});
     document.querySelector('#material-jump-select')?.addEventListener('change',event=>{const target=document.getElementById(event.target.value);target?.scrollIntoView({behavior:'smooth',block:'start'})});
     if(current==='materi'&&number)initMaterialTOC();
-    if(current!=='beranda'&&!number)loadHubTitles();
+    document.getElementById('subtest-switch')?.addEventListener('change',event=>{location.href=catalog.url(event.target.value)});
     if(current==='contoh-soal'&&number)initExampleToggle();
     if(current==='latihan-soal'&&number)initQuiz(data);
     if(account?.editorStatus==='active'){

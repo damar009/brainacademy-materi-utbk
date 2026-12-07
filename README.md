@@ -1,6 +1,6 @@
-# Brain Academy · Penalaran Umum
+# Brain Academy · Bahan Ajar UTBK
 
-Situs materi Penalaran Umum berbasis HTML, CSS, JavaScript, dan JSON. Tampilan halaman publik mengikuti struktur desain pada halaman materi asli di folder `legacy/`: hero terpusat, badge topik, kartu materi, kotak contoh, dan kuis.
+Situs bahan ajar tujuh subtes UTBK berbasis HTML, CSS, JavaScript, dan JSON. Tampilan halaman publik mengikuti struktur desain pada halaman materi asli di folder `legacy/`: hero terpusat, badge topik, kartu materi, kotak contoh, dan kuis.
 
 ## Menjalankan
 
@@ -86,16 +86,17 @@ Buka `http://127.0.0.1:3000`. Panel admin berada di `/pages/admin/index.html`. S
 
 Pada startup pertama, server membuat satu akun super admin sementara: **superadmin@example.com** dengan sandi **Admin12345!**. Masuk lalu ganti sandinya melalui Pengaturan akun. Data akun tersimpan di `.data/admin-users.json` dalam bentuk hash sandi dan tidak disajikan oleh server sebagai file publik. Super admin dapat menambah admin lain; peran super admin tidak dapat diberikan melalui panel. Setelah akun dibuat, restart server tidak mereset sandinya.
 
-Profil akun berada di `/pages/admin/profile.html`. Di sana admin dapat mengganti email dan sandi sendiri. Super admin dapat menambah admin, mereset sandi admin, dan menghapus admin. Akun super admin tunggal tidak dapat dihapus atau direset dari daftar tersebut. Editor Beranda memakai bagian yang dapat dilipat; `homeCopy` mengatur judul dan label kartu agar tampilan dapat digunakan untuk subtes lain.
+Profil akun berada di `/pages/admin/profile.html`. Di sana admin dapat mengganti email dan sandi sendiri. Super admin dapat menambah admin, mereset sandi admin, dan menghapus admin. Akun super admin tunggal tidak dapat dihapus atau direset dari daftar tersebut. Editor Beranda memakai bagian yang dapat dilipat; `homeCopy` mengatur judul dan label informasi umum tes.
 
 ## Hierarki halaman
 
-- `pages/beranda/`: halaman awal.
-- `pages/materi/`: indeks Materi dan `page-1` sampai `page-20`.
-- `pages/contoh-soal/`: indeks Contoh Soal dan `page-1` sampai `page-20`.
-- `pages/latihan-soal/`: indeks Latihan Soal dan `page-1` sampai `page-20`.
+- `index.html` dan `pages/beranda/`: beranda umum tujuh subtes.
+- `pages/belajar/`: halaman bersama untuk semua daftar dan isi konten subtes.
+- `pages/materi/`: konten Materi Penalaran Umum serta tautan HTML lama.
+- `pages/contoh-soal/`: konten Contoh Soal Penalaran Umum serta tautan HTML lama.
+- `pages/latihan-soal/`: konten Latihan Soal Penalaran Umum serta tautan HTML lama.
 
-Setiap halaman memiliki `index.html`, `file.json`, dan folder `images/`. Semua halaman publik merujuk ke stylesheet umum `assets/css/style.css` dan renderer umum `assets/js/site.js`. Admin cukup mengedit `file.json` setiap halaman; tidak perlu mengubah HTML atau CSS untuk mengatur konten. Panel admin memiliki CSS dan JavaScript khusus untuk antarmuka editornya. Perubahan ditulis ke `file.json` secara atomik.
+Konten lokal disimpan dalam `file.json` dan folder `images/`; halaman bersama membacanya sesuai ID. Halaman lama juga memiliki `index.html`. Semua halaman publik merujuk ke stylesheet umum `assets/css/style.css` dan renderer umum `assets/js/site.js`. Admin cukup mengedit `file.json` setiap halaman; tidak perlu mengubah HTML atau CSS untuk mengatur konten. Panel admin memiliki CSS dan JavaScript khusus untuk antarmuka editornya. Perubahan ditulis ke `file.json` secara atomik.
 
 Pada halaman Materi, `sections[].content[]` menentukan urutan serta jenis kontainer. Nilai `type` yang didukung ialah `paragraph`, `subheading`, `definition`, `note`, `list`, `table`, dan `formula`. Rumus LaTeX inline memakai `$...$` dalam teks; blok `formula` memakai LaTeX tanpa pembatas dolar. KaTeX disimpan lokal di `assets/vendor/katex/`. Daftar dapat berisi `details` agar premis dan simpulan tampil pada baris tersendiri. `heading` adalah judul lengkap materi; `navTitle` dan `navGroup` opsional untuk membuat daftar isi singkat dan berkelompok. Contoh lengkap format JSON ada di `docs/prompt-konversi-pdf.md` dan `pages/materi/page-1/file.json`.
 
@@ -107,6 +108,20 @@ Server lokal diperlukan untuk memuat JSON lewat `fetch`. Menjalankan `index.html
 
 ## Perbedaan Contoh Soal dan Latihan Soal
 
-Satu PDF dapat dikonversi menjadi satu halaman dengan judul pilihan admin. Foldernya tetap `page-1` sampai `page-20`; daftar kategori mengambil judul dari tiap `file.json`. Contoh Soal menyimpan satu atau lebih soal di `questions[]`. Jika kunci dan pembahasan tersedia, keduanya ditampilkan melalui tombol **View Solution**. Latihan Soal memiliki navigasi nomor sehingga siswa bisa melompat antarsoal dan mengubah jawaban sebelum selesai. Setelah selesai, riwayat jawaban selalu tersedia. Kunci, nilai, dan pembahasan hanya ditampilkan bila `settings.showAnswerReview` diaktifkan oleh admin; nilai awalnya `false`.
+Satu PDF dapat dikonversi menjadi satu halaman dengan judul pilihan admin. ID konten memakai `page-1`, `page-2`, dan seterusnya; daftar kategori mengambil judul dari tiap `file.json`. Contoh Soal menyimpan satu atau lebih soal di `questions[]`. Jika kunci dan pembahasan tersedia, keduanya ditampilkan melalui tombol **View Solution**. Latihan Soal memiliki navigasi nomor sehingga siswa bisa melompat antarsoal dan mengubah jawaban sebelum selesai. Setelah selesai, riwayat jawaban selalu tersedia. Kunci, nilai, dan pembahasan hanya ditampilkan bila `settings.showAnswerReview` diaktifkan oleh admin; nilai awalnya `false`.
 
 Prompt konversi PDF yang sesuai ada di `docs/prompt-konversi-pdf.md`.
+
+## Navigasi tujuh subtes
+
+Beranda memuat gambaran umum tes dan tujuh pilihan subtes. Setiap pilihan langsung membuka daftar Materi. Navigasi Materi, Contoh Soal, dan Latihan Soal mengikuti subtes yang dipilih; mengganti subtes membuka daftar Materi subtes tujuan.
+
+Halaman bersama berada di `pages/belajar/index.html?subtes=pu&kategori=materi`. Parameter `halaman=pengenalan` atau `halaman=page-1` membuka konten. ID `pu`, `ppu`, `pbm`, `pk`, `lbi`, `lbe`, dan `pm` ditetapkan di `assets/js/catalog.js`.
+
+**Supabase yang sudah berjalan:** jalankan [upgrade-multi-subtests.sql](supabase/upgrade-multi-subtests.sql) sebelum menerbitkan kode ini. Instalasi baru menggunakan `setup.sql` yang sudah diperbarui. Migrasi memperluas ID, kebijakan baca daftar publik, dan fungsi ringkasan; tidak menimpa materi yang sudah diedit online. Jangan jalankan ulang migrasi indeks lama setelah migrasi ini.
+
+ID Penalaran Umum tetap `materi/page-1`, dan seterusnya; tautan HTML lama tetap bekerja. Subtes lain memakai ID seperti `pk/materi/page-1`. Jumlah halaman mengikuti konten yang tersimpan, tidak lagi dibatasi 20. Editor menyediakan pilihan subtes dan tombol **Tambah halaman** dalam pemilih halaman. Halaman baru langsung tersimpan, jadi isi judul yang sesuai sebelum menambahkannya.
+
+Materi **Pengenalan Subtes …** tampil paling awal. Sebelum disimpan melalui editor, isinya dibentuk dari profil subtes di katalog dan informasi beranda yang tersimpan. Pengenalan Penalaran Umum mengambil profil dan komponen `generalReasoning` dari beranda lama, sehingga data online yang ada tetap digunakan. Setelah editor menyimpan materi pengenalan, materi itu memakai isinya sendiri. Data umum `framework`, `testGroups`, dan `source` tetap dikelola dari Beranda. Informasi jumlah soal dan waktu berasal dari data beranda yang ada; perbarui sesuai kerangka tahun yang digunakan.
+
+Daftar publik hanya memuat judul dan deskripsi. Membaca isi materi, contoh, dan latihan tetap membutuhkan akun aktif. `file.json` seluruh subtes diabaikan Git untuk menjaga pola penyimpanan konten di Supabase.

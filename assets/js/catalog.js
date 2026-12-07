@@ -1,0 +1,38 @@
+/* Shared routing and starter content for all seven subtests. */
+(function () {
+  const categories = ['materi', 'contoh-soal', 'latihan-soal'];
+  const subtests = [
+    {id:'pu', title:'Penalaran Umum', group:'Tes Potensi Skolastik', description:'Berlatih penalaran induktif, deduktif, dan kuantitatif.'},
+    {id:'ppu', title:'Pengetahuan dan Pemahaman Umum', group:'Tes Potensi Skolastik', description:'Memahami makna, hubungan gagasan, dan pengetahuan dalam teks.'},
+    {id:'pbm', title:'Pemahaman Bacaan dan Menulis', group:'Tes Potensi Skolastik', description:'Memahami bacaan dan menyusun tulisan yang jelas serta padu.'},
+    {id:'pk', title:'Pengetahuan Kuantitatif', group:'Tes Potensi Skolastik', description:'Mempelajari konsep bilangan, aljabar, geometri, dan data.'},
+    {id:'lbi', title:'Literasi dalam Bahasa Indonesia', group:'Tes Literasi', description:'Memahami, menafsirkan, dan mengevaluasi informasi dalam teks bahasa Indonesia.'},
+    {id:'lbe', title:'Literasi dalam Bahasa Inggris', group:'Tes Literasi', description:'Memahami, menafsirkan, dan mengevaluasi informasi dalam teks bahasa Inggris.'},
+    {id:'pm', title:'Penalaran Matematika', group:'Tes Literasi', description:'Menggunakan matematika untuk menalar dan menyelesaikan masalah kontekstual.'}
+  ];
+  const get = id => subtests.find(item => item.id === id);
+  const pageId = (subtest, category, slot='') => `${subtest==='pu'?'':subtest+'/'}${category}${slot?'/'+slot:''}`;
+  const parse = id => {
+    const parts=id.split('/');
+    const subtest=get(parts[0]) && parts[0]!=='pu' ? parts.shift() : 'pu';
+    const [category, slot='']=parts;
+    if (!categories.includes(category) || parts.length>2 || slot && !/^(pengenalan|page-[1-9][0-9]{0,8})$/.test(slot) || slot==='pengenalan' && category!=='materi') return null;
+    return {subtest,category,slot};
+  };
+  const url = (subtest, category='materi', slot='') => `pages/belajar/index.html?subtes=${subtest}&kategori=${category}${slot?'&halaman='+slot:''}`;
+  function starter(id, home={}) {
+    const route=parse(id); if(!route)return null;
+    const subtest=get(route.subtest);
+    if (!route.slot) return {title:`${({materi:'Materi','contoh-soal':'Contoh Soal','latihan-soal':'Latihan Soal'})[route.category]} ${subtest.title}`,description:`Pilih konten ${subtest.title} yang ingin dipelajari.`};
+    if(route.slot!=='pengenalan')return null;
+    const profile=route.subtest==='pu'?home.generalReasoning:null;
+    const info=(home.testGroups||[]).flatMap(group=>group.subtests||[]).find(item=>item.title===subtest.title);
+    const sections=[{heading:'Mengenal '+subtest.title,content:[{type:'paragraph',text:profile?.description||subtest.description},{type:'note',label:'Kelompok tes',text:subtest.group}]}];
+    if(info)sections.push({heading:'Jumlah soal dan waktu',content:[{type:'paragraph',text:`${info.questions} soal dengan waktu ${String(info.minutes).replace('.',',')} menit. Informasi mengikuti kerangka tes yang tercantum pada beranda.`}]});
+    if(profile?.components?.length)sections.push({heading:'Kemampuan yang diukur',content:profile.components.flatMap(item=>[{type:'subheading',text:item.title},{type:'paragraph',text:item.description},{type:'note',label:'Alokasi',text:`${item.questions} soal · ${item.minutes} menit`}])});
+    if(route.subtest==='pu'){const images=(home.images||[]).filter(item=>['reasoning','components'].includes(item.placement));if(images.length)sections.push({heading:'Ilustrasi subtes',content:images.map(item=>({...item,type:'image'}))});}
+    sections.push({heading:'Mulai belajar',content:[{type:'paragraph',text:'Pelajari materi yang tersedia, amati contoh soal beserta pembahasannya, kemudian kerjakan latihan soal.'}]});
+    return {title:'Pengenalan Subtes '+subtest.title,description:subtest.description,category:'materi',sections};
+  }
+  globalThis.learningCatalog={categories,subtests,get,pageId,parse,url,starter};
+})();
