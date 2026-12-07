@@ -7,7 +7,7 @@ const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&
 function toast(message,error=false){const el=document.getElementById('toast');el.textContent=message;el.classList.toggle('error',error);el.setAttribute('role',error?'alert':'status');el.hidden=false;el.classList.add('is-visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>{el.hidden=true;el.classList.remove('is-visible')},4800)}
 async function localApi(path,options={}){const response=await fetch(path,{credentials:'same-origin',...options});const body=await response.json().catch(()=>({}));if(!response.ok)throw new Error(body.error||'Permintaan gagal.');return body}
 async function manageEditors(input){const token=await window.contentStore.accessToken();if(!token)throw new Error('Sesi habis. Masuk kembali.');return window.contentStore.request('/functions/v1/editor-management',{method:'POST',token,headers:{'Content-Type':'application/json'},body:JSON.stringify(input)})}
-function showAccounts(accounts){document.getElementById('admin-list').innerHTML=accounts.filter(item=>roleRank[item.role]<roleRank[currentRole]).map(item=>'<div class="admin-account"><div><strong>'+esc(item.full_name||item.email)+'</strong>'+(item.full_name?'<span class="account-email">'+esc(item.email)+'</span>':'')+'<small>'+esc(roleLabel[item.role]||item.role)+(item.status==='pending'?' · Menunggu ganti sandi':'')+'</small></div><div class="account-actions"><button type="button" class="danger" data-action="remove" data-id="'+esc(item.id)+'" data-email="'+esc(item.email)+'">Cabut akses</button></div></div>').join('')}
+function showAccounts(accounts){document.getElementById('admin-list').innerHTML=accounts.filter(item=>roleRank[item.role]<roleRank[currentRole]).map(item=>'<div class="admin-account"><div><strong>'+esc(item.full_name||item.email)+'</strong>'+(item.full_name?'<span class="account-email">'+esc(item.email)+'</span>':'')+'<small>'+esc(roleLabel[item.role]||item.role)+(item.status==='pending'?' · Menunggu ganti sandi':'')+'</small></div><div class="account-actions"><button type="button" class="danger" data-action="remove" data-id="'+esc(item.id)+'" data-email="'+esc(item.email)+'">Hapus akun</button></div></div>').join('')}
 function syncNameRequirement(){const isUser=document.getElementById('new-account-role').value==='user';const label=document.getElementById('new-account-name-label');const input=label.querySelector('input');label.hidden=!isUser;input.required=isUser;if(!isUser)input.value=''}
 async function boot(){
   try{
@@ -82,8 +82,8 @@ document.getElementById('add-admin-form').addEventListener('submit',async event=
   }catch(error){toast(error.message,true)}finally{button.disabled=false}
 });
 document.getElementById('admin-list').addEventListener('click',async event=>{
-  const button=event.target.closest('[data-action="remove"]');if(!button||!confirm('Cabut akses '+button.dataset.email+'?'))return;button.disabled=true;
-  try{showAccounts((await manageEditors({action:'remove',id:button.dataset.id})).admins);toast('Akses akun dicabut.')}
+  const button=event.target.closest('[data-action="remove"]');if(!button||!confirm('Hapus akun '+button.dataset.email+' dari Supabase Auth dan database? Email ini dapat didaftarkan kembali sebagai akun baru.'))return;button.disabled=true;
+  try{showAccounts((await manageEditors({action:'remove',id:button.dataset.id})).admins);toast('Akun dihapus. Email dapat didaftarkan kembali.')}
   catch(error){toast(error.message,true);button.disabled=false}
 });
 document.getElementById('profile-logout').addEventListener('click',async()=>{if(onlineMode)await window.contentStore.logout();else await localApi('/api/logout',{method:'POST'});location.href='index.html'});

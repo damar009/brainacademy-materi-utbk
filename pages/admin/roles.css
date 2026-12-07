@@ -1,0 +1,49 @@
+.roles-wrap{width:min(1080px,calc(100% - 40px));margin-top:54px}
+.roles-heading{max-width:800px}
+.roles-heading h1{font-size:clamp(2.5rem,4.8vw,3.75rem);line-height:1.12}
+.roles-heading>p:last-child{font-size:15px;line-height:1.65}
+.roles-panel{padding:28px 30px 32px;margin-top:28px}
+.roles-toolbar{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-bottom:23px;border-bottom:1px solid #e1eaf0}
+.roles-toolbar h2{display:flex;align-items:center;gap:10px;margin:4px 0 6px;font-size:25px}
+.roles-toolbar p{margin:0;font-size:13px;line-height:1.55}
+.roles-kicker{color:#2c73b4!important;font-size:11px!important;font-weight:800;letter-spacing:.12em}
+.account-count{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 7px;border-radius:999px;background:#e5f2fb;color:#24537b;font:800 13px/1 Quicksand,sans-serif}
+.roles-toolbar>.button{flex:none;border:0;cursor:pointer;font:800 13px Quicksand,sans-serif}
+.roles-list{display:grid;gap:12px;margin-top:21px}
+.role-card{min-width:0;padding:19px 20px;border:1px solid #dce8f0;border-radius:13px;background:#fff;box-shadow:0 4px 16px #21436e0a}
+.role-card__top{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.role-card__identity{display:flex;align-items:center;gap:14px;min-width:0}
+.role-card__avatar{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:11px;background:#e5f2fb;color:#2c73b4;font:800 15px Quicksand,sans-serif}
+.role-card__identity h3{margin:0;color:#21436e;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.role-card__email{display:block;margin-top:3px;color:#657c92;font-size:13px;overflow-wrap:anywhere}
+.role-card__badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.role-card__badge{display:inline-flex;align-items:center;min-height:24px;padding:3px 9px;border-radius:999px;background:#edf5fa;color:#315d7d;font-size:11px;font-weight:800;line-height:1.2}
+.role-card__badge--active{background:#e9f6ee;color:#237453}
+.role-card__badge--pending{background:#fff3db;color:#94600f}
+.role-card__actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px}
+.role-card__actions button,.role-card__edit button,.temporary-password button{min-height:38px;padding:8px 12px;border:1px solid #c9dbea;border-radius:8px;background:#fff;color:#24537b;font:800 12px Quicksand,sans-serif;cursor:pointer;white-space:nowrap}
+.role-card__actions button:hover,.role-card__edit button:hover,.temporary-password button:hover{background:#eef7fc}
+.role-card__actions .danger{border-color:#eed2d2;color:#aa4040}
+.role-card__actions .danger:hover{background:#fff4f4}
+.role-card__edit{display:grid;grid-template-columns:180px minmax(200px,1fr) auto;align-items:end;gap:12px;margin-top:18px;padding-top:17px;border-top:1px solid #e4edf3}
+.role-card__edit label{margin:0;color:#385a77}
+.role-card__edit input,.role-card__edit select{width:100%;min-height:40px;margin:6px 0 0!important;padding:8px 10px;font-size:13px}
+.role-card__edit-actions{display:flex;gap:7px;align-items:end}
+.role-card__edit-actions button:first-child{background:#21436e;border-color:#21436e;color:#fff}
+.role-card__edit-actions button:first-child:hover{background:#193653}
+.roles-create{margin-top:21px;padding:18px 20px 22px;border:1px solid #cfe2f0;border-radius:12px;background:#f5faff}
+.roles-create:not([open]){display:none}
+.roles-create>summary{cursor:pointer;color:#21436e;font-size:16px;font-weight:800}
+.roles-create>p{margin:14px 0 0;font-size:13px}
+.roles-create .account-form{margin-top:18px}
+.roles-create .account-form label:nth-child(3){grid-column:1/-1}
+.roles-create .account-form label small{margin-left:5px;color:#6a8092;font-weight:600}
+.roles-create .account-form input,.roles-create .account-form select{margin-top:7px}
+.temporary-password{margin:20px 0 0}
+.temporary-password code{font-size:18px;letter-spacing:.025em}
+.roles-status{margin:12px 0;color:#24537b;font-size:13px;font-weight:700}
+.roles-status:empty{display:none}
+.roles-status:not(:empty){padding:11px 14px;border-radius:9px;background:#eef7fc}
+#roles-error:not(:empty){background:#fff1f1;color:#a23535}
+@media(max-width:850px){.role-card__top{align-items:flex-start;flex-direction:column}.role-card__actions{justify-content:flex-start;padding-left:56px}.role-card__edit{grid-template-columns:1fr 1fr}.role-card__edit-actions{grid-column:1/-1}}
+@media(max-width:620px){.roles-wrap{width:calc(100% - 28px);margin-top:32px}.roles-panel{padding:20px 16px}.roles-toolbar{align-items:flex-start;flex-direction:column}.roles-toolbar>.button{width:100%;justify-content:center}.role-card{padding:16px 14px}.role-card__actions{padding-left:0;width:100%}.role-card__actions button{flex:1}.role-card__edit{grid-template-columns:1fr}.role-card__edit-actions{grid-column:1}.role-card__edit-actions button{flex:1}.roles-create .account-form{grid-template-columns:1fr}.roles-create .account-form label:nth-child(3){grid-column:1}}

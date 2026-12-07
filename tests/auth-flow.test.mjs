@@ -119,11 +119,14 @@ function rolesFor(role) {
       hidden:true, textContent:'', innerHTML:'', value:'', disabled:false,
       addEventListener(_type, handler){this.handler=handler},
       querySelector(){return element('child:' + id)},
-      scrollIntoView(){},
+      scrollIntoView(){}, focus(){}, setAttribute(){},
+      classList:{add(){},remove(){}},
     });
     return elements.get(id);
   };
   const requests = [];
+  let accounts=[{id:'a'.repeat(36),email:'owner@example.test',role:'superadmin',status:'active'},
+    {id:'b'.repeat(36),email:'learner@example.test',role:'user',status:'active',full_name:'Learner'}];
   const context = {
     window:{contentStore:{
       config:async()=>({url:'https://demo.supabase.co'}),
@@ -132,11 +135,11 @@ function rolesFor(role) {
       request:async(_path,options)=>{
         const input=JSON.parse(options.body);requests.push(input);
         if(input.action==='reset')return {temporaryPassword:'TEMP-ONLY-ONCE'};
-        return {admins:[{id:'a'.repeat(36),email:'owner@example.test',role:'superadmin',status:'active'},
-          {id:'b'.repeat(36),email:'learner@example.test',role:'user',status:'active',full_name:'Learner'}]};
+        if(input.action==='remove')accounts=accounts.filter(item=>item.id!==input.id);
+        return {admins:accounts};
       },
     }},
-    document:{getElementById:element,baseURI:root},
+    document:{getElementById:element,querySelector:()=>element('create-name-input'),baseURI:root},
     location:{href:root+'pages/admin/roles.html',replace(){}},
     URL,confirm:()=>true,fetch:async()=>{throw new Error('Local API should not be called')},
   };
@@ -155,10 +158,18 @@ test('role management is superadmin-only and shows reset password once', async (
   assert.equal(admin.element('roles-panel').hidden,false);
   assert.match(admin.element('roles-list').innerHTML,/learner@example\.test/);
   assert.doesNotMatch(admin.element('roles-list').innerHTML,/TEMP-ONLY-ONCE/);
-  const rowStatus={textContent:'User'};
-  const button={dataset:{action:'reset',id:'b'.repeat(36),email:'learner@example.test'},disabled:false,closest:()=>({querySelector:()=>rowStatus})};
+  const rowStatus={textContent:'Aktif',classList:{add(){},remove(){}}};
+  const card={querySelector:selector=>selector==='.role-card__status'?rowStatus:null};
+  const button={dataset:{action:'reset',id:'b'.repeat(36),email:'learner@example.test'},disabled:false,closest:()=>card};
   await admin.element('roles-list').handler({target:{closest:()=>button}});
   assert.equal(admin.element('reset-password').textContent,'TEMP-ONLY-ONCE');
   assert.equal(admin.element('reset-result').hidden,false);
+  assert.equal(rowStatus.textContent,'Menunggu ganti sandi');
   assert.equal(admin.requests.at(-1).action,'reset');
+
+  const removeButton={dataset:{action:'remove',id:'b'.repeat(36),email:'learner@example.test'},disabled:false,closest:()=>card};
+  await admin.element('roles-list').handler({target:{closest:()=>removeButton}});
+  assert.equal(admin.requests.at(-1).action,'remove');
+  assert.doesNotMatch(admin.element('roles-list').innerHTML,/learner@example\.test/);
+  assert.equal(admin.element('account-count').textContent,1);
 });

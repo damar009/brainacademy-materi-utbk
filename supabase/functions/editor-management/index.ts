@@ -157,16 +157,21 @@ Deno.serve(async request => {
 
     if (input?.action === 'remove') {
       const id = String(input.id || '');
-      if (!/^[0-9a-f-]{36}$/i.test(id)) return response({ error: 'ID editor tidak valid.' }, 400, corsOrigin);
+      if (!/^[0-9a-f-]{36}$/i.test(id) || id === auth.user.id)
+        return response({ error: 'Akun tidak valid untuk tindakan ini.' }, 400, corsOrigin);
       const { data: target, error: lookupError } = await admin.from('editors')
         .select('role').eq('user_id', id).maybeSingle();
       if (lookupError) throw lookupError;
       if (!target || (rank[target.role] || 0) >= rank[membership.role])
-        return response({ error: 'Akun ini tidak dapat dicabut oleh peran Anda.' }, 403, corsOrigin);
-      const { data, error } = await admin.from('editors').delete()
-        .eq('user_id', id).eq('role', target.role).select('user_id');
-      if (error) throw error;
-      if (!data?.length) return response({ error: 'Akses editor tidak ditemukan.' }, 404, corsOrigin);
+        return response({ error: 'Akun ini tidak dapat dihapus oleh peran Anda.' }, 403, corsOrigin);
+      // editors.user_id memiliki ON DELETE CASCADE ke auth.users.id.
+      // Hapus akun Auth agar email bisa dipakai lagi saat pendaftaran ulang.
+      const { error: deleteError } = await admin.auth.admin.deleteUser(id, false);
+      if (deleteError) {
+        if (/storage|objects_owner|foreign key/i.test(deleteError.message))
+          return response({ error: 'Akun belum dihapus karena masih memiliki berkas di Storage. Pindahkan kepemilikan berkas tersebut terlebih dahulu, lalu coba lagi.' }, 409, corsOrigin);
+        throw deleteError;
+      }
       return response({ admins: await listEditors(membership.role) }, 200, corsOrigin);
     }
     return response({ error: 'Aksi tidak dikenal.' }, 400, corsOrigin);
