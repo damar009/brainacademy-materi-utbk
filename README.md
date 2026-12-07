@@ -23,7 +23,7 @@ Pada login online, tautan **Lupa sandi?** mengirim email pemulihan melalui Supab
 
 Perubahan editor online **tidak otomatis menjadi commit GitHub**. Simpan cadangan database dan Storage di Supabase sesuai kebutuhan. Untuk mengelola editor dari panel online, deploy Edge Function [editor-management](supabase/functions/editor-management/index.ts) di proyek Supabase. Fungsi ini memverifikasi sesi dan hierarki peran pada setiap permintaan, lalu menggunakan secret key yang hanya tersedia di server. Jangan salin secret key ke situs GitHub Pages. Peran pengelola membuat akun di bawah perannya melalui **Profil admin** dengan email sebagai username dan sandi sementara. Pembuatan akun ini tidak mengirim email Supabase. Akun baru berstatus `pending`; setelah masuk dengan sandi sementara, pemilik akun harus membuat sandi pribadi di `/pages/admin/activate.html` sebelum dapat mengedit halaman atau mengunggah gambar. Bagikan sandi sementara secara privat. Email akun langsung ditandai terkonfirmasi oleh admin, jadi pastikan alamat dan penerima benar. Peran pengelola juga dapat mencabut akses akun di bawahnya; tindakan ini menghapus keanggotaan editor, bukan akun Supabase Auth. Jika akses akun lama dibuat ulang, sandi lamanya diganti oleh sandi sementara baru. Panel manajemen admin lama tetap berlaku untuk server lokal.
 
-Akun `user` baru wajib memiliki **nama lengkap**, email, dan sandi sementara (minimal 10 karakter). Watermark berulang pada halaman materi, contoh soal, dan latihan soal menampilkan nama lengkap serta email untuk `user`, dan hanya email untuk `teacher_admin` serta `teacher`. Polanya melekat pada area konten utama sehingga ikut bergerak ketika halaman di-scroll; header, navbar, dan beranda tidak menampilkan watermark. Watermark membantu mengidentifikasi tangkapan layar, tetapi tidak mencegah penyalinan konten.
+Akun `user` baru wajib memiliki **nama lengkap**, email, dan sandi sementara (minimal 10 karakter). Watermark berulang pada halaman isi materi, contoh soal, dan latihan soal menampilkan nama lengkap serta email untuk `user`, dan hanya email untuk `teacher_admin` serta `teacher`. Polanya melekat pada area konten utama sehingga ikut bergerak ketika halaman di-scroll; beranda dan ketiga halaman daftar dapat dibuka semua pengunjung tanpa watermark. Watermark membantu mengidentifikasi tangkapan layar, tetapi tidak mencegah penyalinan konten.
 
 #### Mengubah tampilan watermark secara manual
 
@@ -54,9 +54,11 @@ Untuk menggeser **titik awal pola** di dalam area konten, buka [assets/css/style
 | teacher_admin | teacher, user | Ya | Ya |
 | teacher | user | Tidak | Ya |
 | user | Tidak | Tidak | Ya |
-| Belum terdaftar | Tidak | Tidak | Beranda saja |
+| Belum terdaftar | Tidak | Tidak | Beranda dan daftar Materi, Contoh Soal, Latihan Soal |
 
 Jalankan `supabase/seed-missing-pages.sql` sebelum `supabase/upgrade-role-hierarchy.sql`. Pada instalasi yang sudah memakai hierarki lama, jalankan `supabase/upgrade-teacher-content-access.sql`. Seed hanya mengisi halaman yang belum ada; perubahan online tidak ditimpa. Setelah migrasi, hapus `file.json` dari **repo yang diterbitkan** agar pengunjung tidak dapat mengambil salinan materi dari GitHub Pages. Berkas lokal tetap dipakai server lokal. Histori Git lama yang pernah memuat materi masih dapat diakses selama repo publik; untuk konten yang benar-benar rahasia, gunakan repo privat dan hapus histori publik atau pindah ke repo baru. Gambar lama di repo dan gambar di bucket publik tetap dapat diakses lewat URL langsung.
+
+Untuk proyek Supabase yang sudah berjalan, jalankan [supabase/upgrade-public-indexes.sql](supabase/upgrade-public-indexes.sql) di SQL Editor sebelum menerbitkan perubahan situs. Migrasi ini membuka tiga halaman daftar dan menyediakan judul serta deskripsi halaman isi untuk daftar publik; isi materi dan soal tetap memerlukan akun aktif.
 
 Untuk proyek yang sudah memakai setup sebelumnya, jalankan [supabase/upgrade-pending-admins.sql](supabase/upgrade-pending-admins.sql) sekali sebelum menerbitkan versi baru Edge Function. Migrasi ini membuat akun lama tetap aktif dan membatasi akun `pending` pada tingkat database.
 

@@ -35,13 +35,23 @@
   async function page(id) {
     if (!/^(beranda|materi|contoh-soal|latihan-soal)(\/page-([1-9]|1\d|20))?$/.test(id)) throw new Error('Halaman tidak valid.');
     if (await config()) {
-      const token = id === 'beranda' ? null : await accessToken();
-      if (id !== 'beranda' && !token) throw new Error('Masuk untuk mengakses materi.');
+      const publicPage = !id.includes('/');
+      const token = publicPage ? null : await accessToken();
+      if (!publicPage && !token) throw new Error('Masuk untuk mengakses materi.');
       const rows = await request(`/rest/v1/pages?id=eq.${encodeURIComponent(id)}&select=content`, {token});
       if (rows.length) return rows[0].content;
       throw new Error('Konten belum tersedia di Supabase.');
     }
     return localPage(id);
+  }
+  async function summaries(section) {
+    if (!['materi', 'contoh-soal', 'latihan-soal'].includes(section)) throw new Error('Kategori tidak valid.');
+    if (await config()) return request(`/rest/v1/rpc/page_summaries?section_id=${encodeURIComponent(section)}`);
+    return Promise.all(Array.from({length:20}, async (_,i) => {
+      const id = `${section}/page-${i+1}`;
+      const {title, description} = await localPage(id);
+      return {id, title, description};
+    }));
   }
   async function editor() {
     const token = await accessToken();
@@ -100,5 +110,5 @@
     if(token) await request('/auth/v1/logout', {method:'POST', token}).catch(()=>{});
     remember(null);
   }
-  window.contentStore = {ready, config, page, editor, login, acceptInvite, save, upload, imageUrl, logout, accessToken, request};
+  window.contentStore = {ready, config, page, summaries, editor, login, acceptInvite, save, upload, imageUrl, logout, accessToken, request};
 })();
