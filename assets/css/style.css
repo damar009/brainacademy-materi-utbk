@@ -558,3 +558,9 @@ body[data-section="materi"][data-number] .hero__subtitle{margin-top:15px;padding
 .content-image{display:flex;width:100%;max-width:none;flex-direction:column;align-items:center;justify-content:center;margin-left:auto;margin-right:auto}.content-image img{margin:0;max-width:min(100%,760px)}.content-image figcaption{max-width:760px;text-align:center}
 
 .access-gate{max-width:520px;margin:80px auto;padding:28px;background:#fff;border:1px solid #d9e7f1;border-radius:16px;box-shadow:0 12px 36px #14365a14}.access-gate h1{margin-top:0}.access-gate form{display:grid;gap:14px;margin:22px 0}.access-gate label{display:grid;gap:6px;font-weight:650}.access-gate input{width:100%;box-sizing:border-box;padding:12px;border:1px solid #aabfd0;border-radius:8px;font:inherit}.access-gate button{justify-self:start;padding:11px 25px;border:0;border-radius:8px;background:#21436e;color:#fff;font:inherit;font-weight:700;cursor:pointer}.access-gate [role=alert]{color:#9c3030}.site-footer button{border:0;background:none;color:inherit;text-decoration:underline;cursor:pointer;font:inherit}
+
+/* Lapisan identitas pada halaman khusus anggota. */
+.confidential-watermark{position:fixed;inset:0;z-index:1000;overflow:hidden;pointer-events:none;user-select:none;-webkit-user-select:none}
+.confidential-watermark__grid{position:absolute;inset:-60%;display:grid;grid-template-columns:repeat(8,minmax(170px,1fr));grid-template-rows:repeat(8,1fr);align-items:center;justify-items:center;transform:translate3d(0,var(--watermark-shift,0px),0) rotate(-24deg);transition:transform 70ms linear}
+.confidential-watermark__item{max-width:220px;white-space:pre-line;overflow-wrap:anywhere;text-align:center;font:700 clamp(11px,1.05vw,15px)/1.45 'Quicksand',sans-serif;letter-spacing:.04em;color:rgba(39,70,105,.19)}
+@media(prefers-reduced-motion:reduce){.confidential-watermark__grid{transition:none}}

@@ -47,8 +47,8 @@
     const token = await accessToken();
     if (!token) return null;
     const user = await request('/auth/v1/user', {token});
-    const rows = await request(`/rest/v1/editors?user_id=eq.${encodeURIComponent(user.id)}&select=user_id,role,status`, {token});
-    return rows.length ? {...user, editorRole:rows[0].role, editorStatus:rows[0].status} : null;
+    const rows = await request(`/rest/v1/editors?user_id=eq.${encodeURIComponent(user.id)}&select=user_id,role,status,full_name`, {token});
+    return rows.length ? {...user, editorRole:rows[0].role, editorStatus:rows[0].status, fullName:rows[0].full_name} : null;
   }
   async function login(email, password) {
     const session = await request('/auth/v1/token?grant_type=password', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({email,password})});
