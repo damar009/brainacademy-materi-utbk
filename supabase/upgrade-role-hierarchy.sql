@@ -22,15 +22,15 @@ create policy "Members can read pages" on public.pages
   );
 drop policy if exists "Editors can create pages" on public.pages;
 create policy "Editors can create pages" on public.pages
-  for insert to authenticated with check ((select public.role_rank()) >= 2);
+  for insert to authenticated with check ((select public.role_rank()) >= 3);
 drop policy if exists "Editors can update pages" on public.pages;
 create policy "Editors can update pages" on public.pages
-  for update to authenticated using ((select public.role_rank()) >= 2)
-  with check ((select public.role_rank()) >= 2);
+  for update to authenticated using ((select public.role_rank()) >= 3)
+  with check ((select public.role_rank()) >= 3);
 drop policy if exists "Editors can upload images" on storage.objects;
 create policy "Editors can upload images" on storage.objects
   for insert to authenticated with check (
-    bucket_id = 'materi-images' and (select public.role_rank()) >= 2
+    bucket_id = 'materi-images' and (select public.role_rank()) >= 3
   );
 -- Semua perubahan keanggotaan hanya melalui Edge Function dengan service key.
 drop policy if exists "Superadmin can read editors" on public.editors;

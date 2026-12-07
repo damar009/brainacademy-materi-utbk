@@ -50,10 +50,10 @@ create policy "Members can read pages" on public.pages
     id = 'beranda' or (select public.role_rank()) >= 1
   );
 create policy "Editors can create pages" on public.pages
-  for insert to authenticated with check ((select public.role_rank()) >= 2);
+  for insert to authenticated with check ((select public.role_rank()) >= 3);
 create policy "Editors can update pages" on public.pages
-  for update to authenticated using ((select public.role_rank()) >= 2)
-  with check ((select public.role_rank()) >= 2);
+  for update to authenticated using ((select public.role_rank()) >= 3)
+  with check ((select public.role_rank()) >= 3);
 create policy "Editors can read own access" on public.editors
   for select to authenticated using (user_id = (select auth.uid()));
 
@@ -66,7 +66,7 @@ on conflict (id) do update set public = true, file_size_limit = excluded.file_si
 create policy "Editors can upload images" on storage.objects
   for insert to authenticated with check (
     bucket_id = 'materi-images'
-    and (select public.role_rank()) >= 2
+    and (select public.role_rank()) >= 3
   );
 
 -- Setelah membuat akun melalui Authentication > Users, jalankan secara terpisah:

@@ -71,11 +71,15 @@
   async function save(id, content) {
     const token = await accessToken();
     if (!token) throw new Error('Sesi habis. Masuk kembali.');
+    const account = await editor();
+    if (!account || account.editorStatus !== 'active' || !['superadmin','admin','teacher_admin'].includes(account.editorRole)) throw new Error('Peran ini tidak dapat mengelola konten.');
     await request('/rest/v1/pages?on_conflict=id', {method:'POST', token, headers:{'Content-Type':'application/json', Prefer:'resolution=merge-duplicates,return=minimal'}, body:JSON.stringify({id,content})});
   }
   async function upload(id, file) {
     const token = await accessToken();
     if (!token) throw new Error('Sesi habis. Masuk kembali.');
+    const account = await editor();
+    if (!account || account.editorStatus !== 'active' || !['superadmin','admin','teacher_admin'].includes(account.editorRole)) throw new Error('Peran ini tidak dapat mengunggah gambar.');
     const settings = await config();
     const ext = file.type === 'image/png' ? 'png' : file.type === 'image/jpeg' ? 'jpg' : file.type === 'image/webp' ? 'webp' : null;
     if (!ext) throw new Error('Gunakan gambar PNG, JPG, atau WebP.');

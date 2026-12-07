@@ -30,11 +30,11 @@ Perubahan editor online **tidak otomatis menjadi commit GitHub**. Simpan cadanga
 | superadmin | admin, teacher_admin, teacher, user | Ya | Ya |
 | admin | teacher_admin, teacher, user | Ya | Ya |
 | teacher_admin | teacher, user | Ya | Ya |
-| teacher | user | Ya | Ya |
+| teacher | user | Tidak | Ya |
 | user | Tidak | Tidak | Ya |
 | Belum terdaftar | Tidak | Tidak | Beranda saja |
 
-Jalankan `supabase/seed-missing-pages.sql` sebelum `supabase/upgrade-role-hierarchy.sql`. Seed hanya mengisi halaman yang belum ada; perubahan online tidak ditimpa. Setelah migrasi, hapus `file.json` dari **repo yang diterbitkan** agar pengunjung tidak dapat mengambil salinan materi dari GitHub Pages. Berkas lokal tetap dipakai server lokal. Histori Git lama yang pernah memuat materi masih dapat diakses selama repo publik; untuk konten yang benar-benar rahasia, gunakan repo privat dan hapus histori publik atau pindah ke repo baru. Gambar lama di repo dan gambar di bucket publik tetap dapat diakses lewat URL langsung.
+Jalankan `supabase/seed-missing-pages.sql` sebelum `supabase/upgrade-role-hierarchy.sql`. Pada instalasi yang sudah memakai hierarki lama, jalankan `supabase/upgrade-teacher-content-access.sql`. Seed hanya mengisi halaman yang belum ada; perubahan online tidak ditimpa. Setelah migrasi, hapus `file.json` dari **repo yang diterbitkan** agar pengunjung tidak dapat mengambil salinan materi dari GitHub Pages. Berkas lokal tetap dipakai server lokal. Histori Git lama yang pernah memuat materi masih dapat diakses selama repo publik; untuk konten yang benar-benar rahasia, gunakan repo privat dan hapus histori publik atau pindah ke repo baru. Gambar lama di repo dan gambar di bucket publik tetap dapat diakses lewat URL langsung.
 
 Untuk proyek yang sudah memakai setup sebelumnya, jalankan [supabase/upgrade-pending-admins.sql](supabase/upgrade-pending-admins.sql) sekali sebelum menerbitkan versi baru Edge Function. Migrasi ini membuat akun lama tetap aktif dan membatasi akun `pending` pada tingkat database.
 
