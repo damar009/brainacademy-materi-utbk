@@ -35,8 +35,11 @@
   async function page(id) {
     if (!/^(beranda|materi|contoh-soal|latihan-soal)(\/page-([1-9]|1\d|20))?$/.test(id)) throw new Error('Halaman tidak valid.');
     if (await config()) {
-      const rows = await request(`/rest/v1/pages?id=eq.${encodeURIComponent(id)}&select=content`);
+      const token = id === 'beranda' ? null : await accessToken();
+      if (id !== 'beranda' && !token) throw new Error('Masuk untuk mengakses materi.');
+      const rows = await request(`/rest/v1/pages?id=eq.${encodeURIComponent(id)}&select=content`, {token});
       if (rows.length) return rows[0].content;
+      throw new Error('Konten belum tersedia di Supabase.');
     }
     return localPage(id);
   }
@@ -50,7 +53,7 @@
   async function login(email, password) {
     const session = await request('/auth/v1/token?grant_type=password', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({email,password})});
     remember({...session, expires_at:Math.floor(Date.now()/1000)+session.expires_in});
-    try { const user=await editor();if (!user) throw new Error('Akun ini belum diberi akses editor.');return user; }
+    try { const user=await editor();if (!user) throw new Error('Email ini belum didaftarkan untuk mengakses laman.');return user; }
     catch (error) { remember(null); throw error }
   }
   async function acceptInvite(fragment, password) {

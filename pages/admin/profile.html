@@ -18,7 +18,7 @@
         <div class="admin-heading">
             <p class="section-kicker">AKUN ADMIN</p>
             <h1>Profil admin</h1>
-            <p>Kelola email dan sandi akun Anda. Super admin juga dapat mengelola akun admin lain.</p>
+            <p>Kelola email dan sandi akun Anda. Peran pengelola dapat membuat dan mencabut akses akun di bawahnya.</p>
         </div>
         <section class="admin-panel" id="profile-panel" hidden>
             <div class="profile-identity">
@@ -50,7 +50,7 @@
                 <div id="admin-list"></div>
                 <details class="add-admin">
                     <summary>+ Tambah admin</summary>
-                    <form id="add-admin-form" class="account-form"><label>Email admin<input name="email" type="email"
+                    <form id="add-admin-form" class="account-form"><label>Peran akun<select id="new-account-role" name="role" hidden></select></label><label>Email akun<input name="email" type="email"
                                 required></label><label id="initial-password-label"><span id="initial-password-text">Sandi awal</span><input name="password" type="password" minlength="10" autocomplete="new-password"
                                 required></label><label id="confirm-password-label" hidden>Ulangi sandi sementara<input name="confirmPassword" type="password" minlength="10" autocomplete="new-password"></label><button class="button button-dark" type="submit" id="add-admin-button">Tambah admin</button>
                     </form>
@@ -64,8 +64,8 @@
         </section>
         <div id="toast" class="admin-toast" role="status" aria-live="polite" hidden></div>
     </main>
-    <script defer src="assets/js/online.js?v=2"></script>
-    <script defer src="pages/admin/profile.js?v=5"></script>
+    <script defer src="assets/js/online.js?v=3"></script>
+    <script defer src="pages/admin/profile.js?v=6"></script>
 </body>
 
 </html>

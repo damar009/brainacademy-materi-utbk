@@ -13,7 +13,7 @@ async function boot() {
     }
     document.getElementById('activation-email').textContent = user.email;
     document.getElementById('activation-email').hidden = false;
-    status.textContent = 'Buat sandi pribadi untuk mengaktifkan akses editor. Setelah itu masuk kembali dengan sandi baru.';
+    status.textContent = 'Buat sandi pribadi untuk mengaktifkan akun. Setelah itu masuk kembali dengan sandi baru.';
     form.hidden = false;
   } catch (error) {
     status.textContent = error.message;
