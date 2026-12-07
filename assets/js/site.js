@@ -197,17 +197,20 @@ function showAccess(message){
 }
 function mountWatermark(account){
   if(current==='beranda'||!account||account.editorStatus!=='active')return;
-  const name=String(account.fullName||account.email.split('@')[0]).trim();
-  const label=`${name}\n${account.email}`;
+  const email=String(account.email||'').trim();
+  const emailOnly=['teacher_admin','teacher'].includes(account.editorRole);
+  const name=String(account.fullName||email.split('@')[0]).trim();
+  const lines=emailOnly?[email]:[name,email];
+  const fontSize=28;
+  const tileWidth=Math.max(440,Math.min(760,Math.ceil(Math.max(...lines.map(line=>line.length))*fontSize*.58+160)));
+  const tileHeight=340;
+  const centerX=tileWidth/2;
+  const text=lines.map((line,index)=>`<text x="0" y="${(index-(lines.length-1)/2)*37}" text-anchor="middle">${esc(line)}</text>`).join('');
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${tileWidth}" height="${tileHeight}" viewBox="0 0 ${tileWidth} ${tileHeight}"><g transform="translate(${centerX} ${tileHeight/2}) rotate(-42)" fill="#46576a" fill-opacity=".18" font-family="Arial, sans-serif" font-size="${fontSize}" font-weight="600" letter-spacing="1">${text}</g></svg>`;
   const layer=document.createElement('div');layer.className='confidential-watermark';layer.setAttribute('aria-hidden','true');
-  const grid=document.createElement('div');grid.className='confidential-watermark__grid';
-  for(let i=0;i<64;i++){
-    const item=document.createElement('span');item.className='confidential-watermark__item';item.textContent=label;grid.appendChild(item);
-  }
-  layer.appendChild(grid);document.body.appendChild(layer);
-  let frame=0;
-  const followScroll=()=>{if(frame)return;frame=requestAnimationFrame(()=>{grid.style.setProperty('--watermark-shift',`${Math.sin(window.scrollY/360)*54}px`);frame=0})};
-  window.addEventListener('scroll',followScroll,{passive:true});followScroll();
+  layer.style.backgroundImage=`url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+  document.body.classList.add('has-watermark');
+  document.body.appendChild(layer);
 }
 async function start(){try{const online=await window.contentStore.ready;const account=current==='beranda'?await window.contentStore.editor().catch(()=>null):online?await window.contentStore.editor():null;if(current!=='beranda'&&online&&(!account||account.editorStatus!=='active'))throw new Error('Masuk dengan akun aktif untuk mengakses materi.');const id=number?`${current}/page-${number}`:current;const data=await window.contentStore.page(id);document.title=number?`${data.title} · ${sectionName(current)} · Brain Academy`:`${data.title} · Brain Academy`;app.innerHTML=current==='beranda'?renderHome(data):!number?renderHub(data):current==='materi'?renderMaterial(data):current==='contoh-soal'?renderExample(data):renderPractice(data);await renderMath(app);const toggle=document.querySelector('.nav-toggle');toggle.addEventListener('click',()=>{const open=toggle.getAttribute('aria-expanded')!=='true';toggle.setAttribute('aria-expanded',String(open));document.querySelector('.nav-links').classList.toggle('is-open',open)});document.querySelector('#material-jump-select')?.addEventListener('change',event=>{const target=document.getElementById(event.target.value);target?.scrollIntoView({behavior:'smooth',block:'start'})});if(current==='materi'&&number)initMaterialTOC();if(current!=='beranda'&&!number)loadHubTitles();if(current==='contoh-soal'&&number)initExampleToggle();if(current==='latihan-soal'&&number)initQuiz(data);if(account){mountWatermark(account);const logout=document.getElementById('site-logout');logout.hidden=false;logout.addEventListener('click',async()=>{await window.contentStore.logout();location.href='index.html'})}}catch(error){if(current!=='beranda'&&await window.contentStore.config()){showAccess(error.message);return}app.innerHTML=`<main class="error-state"><h1>Konten belum dapat dimuat</h1><p>Periksa koneksi dan konfigurasi Supabase, lalu coba lagi.</p><a href="index.html">Coba lagi</a></main>`;console.error(error)}}
 start();
