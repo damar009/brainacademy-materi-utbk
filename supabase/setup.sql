@@ -8,7 +8,7 @@ create table if not exists public.pages (
 
 create table if not exists public.editors (
   user_id uuid primary key references auth.users(id) on delete cascade,
-  role text not null default 'admin' check (role in ('admin', 'superadmin')),
+  role text not null default 'admin' check (role in ('superadmin','admin','teacher_admin','teacher','user')),
   status text not null default 'active' check (status in ('active', 'pending'))
 );
 
@@ -31,32 +31,31 @@ revoke all on public.pages from anon, authenticated;
 revoke all on public.editors from anon, authenticated;
 grant select on public.pages to anon, authenticated;
 grant insert, update on public.pages to authenticated;
-grant select, insert, delete on public.editors to authenticated;
+grant select on public.editors to authenticated;
 
-create policy "Public can read pages" on public.pages
-  for select to anon, authenticated using (true);
+create or replace function public.role_rank()
+returns integer language sql stable security definer set search_path = '' as $$
+  select coalesce((select case role
+    when 'superadmin' then 5 when 'admin' then 4
+    when 'teacher_admin' then 3 when 'teacher' then 2
+    when 'user' then 1 else 0 end
+    from public.editors where user_id = (select auth.uid()) and status = 'active'), 0);
+$$;
+revoke all on function public.role_rank() from public, anon;
+grant execute on function public.role_rank() to anon, authenticated;
+
+-- Konten selain beranda hanya bisa dibaca anggota aktif.
+create policy "Members can read pages" on public.pages
+  for select to anon, authenticated using (
+    id = 'beranda' or (select public.role_rank()) >= 1
+  );
 create policy "Editors can create pages" on public.pages
-  for insert to authenticated with check (
-    exists (select 1 from public.editors where user_id = (select auth.uid()) and status = 'active')
-  );
+  for insert to authenticated with check ((select public.role_rank()) >= 2);
 create policy "Editors can update pages" on public.pages
-  for update to authenticated using (
-    exists (select 1 from public.editors where user_id = (select auth.uid()) and status = 'active')
-  ) with check (
-    exists (select 1 from public.editors where user_id = (select auth.uid()) and status = 'active')
-  );
+  for update to authenticated using ((select public.role_rank()) >= 2)
+  with check ((select public.role_rank()) >= 2);
 create policy "Editors can read own access" on public.editors
   for select to authenticated using (user_id = (select auth.uid()));
-create policy "Superadmin can read editors" on public.editors
-  for select to authenticated using ((select public.is_superadmin()));
-create policy "Superadmin can add admins" on public.editors
-  for insert to authenticated with check (
-    role = 'admin' and (select public.is_superadmin())
-  );
-create policy "Superadmin can remove admins" on public.editors
-  for delete to authenticated using (
-    role = 'admin' and (select public.is_superadmin())
-  );
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('materi-images', 'materi-images', true, 5242880,
@@ -67,7 +66,7 @@ on conflict (id) do update set public = true, file_size_limit = excluded.file_si
 create policy "Editors can upload images" on storage.objects
   for insert to authenticated with check (
     bucket_id = 'materi-images'
-    and exists (select 1 from public.editors where user_id = (select auth.uid()) and status = 'active')
+    and (select public.role_rank()) >= 2
   );
 
 -- Setelah membuat akun melalui Authentication > Users, jalankan secara terpisah:
