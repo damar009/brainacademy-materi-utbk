@@ -20,6 +20,7 @@ function response(body: unknown, status = 200, origin = siteOrigin) {
       'Access-Control-Allow-Origin': origin,
       'Access-Control-Allow-Headers': 'authorization, apikey, content-type',
       'Access-Control-Allow-Methods': 'POST, OPTIONS',
+      'Cache-Control': 'no-store',
       Vary: 'Origin',
     },
   });
@@ -79,20 +80,38 @@ Deno.serve(async request => {
         return response({ error: 'Alamat email tidak valid.' }, 400, corsOrigin);
       let user = await findUser(email);
       let invited = false;
+      let activationLink: string | null = null;
+      const redirectTo = `${siteOrigin}/pu_testing/pages/admin/accept.html`;
       if (!user) {
-        const { data, error } = await admin.auth.admin.inviteUserByEmail(email, {
-          redirectTo: `${siteOrigin}/pu_testing/pages/admin/accept.html`,
-        });
-        if (error) throw error;
-        user = data.user;
-        invited = true;
+        const invite = await admin.auth.admin.inviteUserByEmail(email, { redirectTo });
+        if (!invite.error) {
+          user = invite.data.user;
+          invited = true;
+        } else if (invite.error.status === 429
+          || ['over_email_send_rate_limit', 'email_address_not_authorized'].includes(invite.error.code || '')) {
+          // generateLink does not send email, so it works with the default mailer's limits.
+          const link = await admin.auth.admin.generateLink({ type: 'invite', email, options: { redirectTo } });
+          if (link.error) throw link.error;
+          if (!link.data.user || !link.data.properties?.action_link) throw new Error('Tautan aktivasi gagal dibuat.');
+          user = link.data.user;
+          activationLink = link.data.properties.action_link;
+        } else throw invite.error;
+      } else if (!user.email_confirmed_at) {
+        const link = await admin.auth.admin.generateLink({ type: 'recovery', email, options: { redirectTo } });
+        if (link.error) throw link.error;
+        if (!link.data.properties?.action_link) throw new Error('Tautan aktivasi gagal dibuat.');
+        activationLink = link.data.properties.action_link;
       }
+      if (!user) throw new Error('Akun editor tidak berhasil dibuat.');
       const { error } = await admin.from('editors').insert({ user_id: user.id, role: 'admin' });
       if (error) {
-        if (error.code === '23505') return response({ error: 'Akun ini sudah memiliki akses editor.' }, 409, corsOrigin);
+        if (error.code === '23505') {
+          if (activationLink) return response({ invited: false, activationLink, admins: await listEditors() }, 200, corsOrigin);
+          return response({ error: 'Akun ini sudah memiliki akses editor.' }, 409, corsOrigin);
+        }
         throw error;
       }
-      return response({ invited, admins: await listEditors() }, 200, corsOrigin);
+      return response({ invited, activationLink, admins: await listEditors() }, 200, corsOrigin);
     }
 
     if (input?.action === 'remove') {

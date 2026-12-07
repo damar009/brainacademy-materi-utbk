@@ -7,7 +7,7 @@
     <base href="../../">
     <title>Profil admin · Nalar UTBK</title>
     <link rel="stylesheet" href="assets/css/site.css">
-    <link rel="stylesheet" href="pages/admin/style.css">
+    <link rel="stylesheet" href="pages/admin/style.css?v=4">
 </head>
 
 <body>
@@ -55,6 +55,11 @@
                                 required></label><button class="button button-dark" type="submit" id="add-admin-button">Tambah admin</button>
                     </form>
                 </details>
+                <div id="activation-link-panel" class="activation-link-panel" hidden>
+                    <strong>Tautan aktivasi siap</strong>
+                    <p>Email Supabase sedang dibatasi. Kirim tautan ini secara privat ke <span id="activation-email"></span>. Tautan hanya bisa dipakai sekali dan akan kedaluwarsa.</p>
+                    <div class="activation-link-row"><input id="activation-link" type="text" readonly aria-label="Tautan aktivasi editor" autocomplete="off"><button id="copy-activation-link" type="button">Salin tautan</button></div>
+                </div>
             </section>
         </section>
         <section id="profile-login-note" class="admin-panel" hidden>
@@ -65,7 +70,7 @@
         <div id="toast" class="admin-toast" role="status" aria-live="polite" hidden></div>
     </main>
     <script defer src="assets/js/online.js"></script>
-    <script defer src="pages/admin/profile.js?v=3"></script>
+    <script defer src="pages/admin/profile.js?v=4"></script>
 </body>
 
 </html>
