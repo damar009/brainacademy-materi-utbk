@@ -6,8 +6,8 @@
   <base href="../../">
   <title>Kelola semua role · Brain Academy</title>
   <link rel="stylesheet" href="assets/css/site.css">
-  <link rel="stylesheet" href="pages/admin/style.css?v=6">
-  <link rel="stylesheet" href="pages/admin/roles.css">
+  <link rel="stylesheet" href="pages/admin/style.css?v=7">
+  <link rel="stylesheet" href="pages/admin/roles.css?v=2">
 </head>
 <body>
   <header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">✦</span><span class="brand-name">BRAIN <span>ACADEMY</span><small>By Ruangguru</small></span></a><a class="admin-back" href="pages/admin/profile.html">← Kembali ke profil</a></header>
@@ -21,16 +21,16 @@
       <p id="roles-status" class="roles-status" role="status" aria-live="polite"></p>
       <div id="reset-result" class="temporary-password" hidden role="status" aria-live="polite"><strong>Sandi sementara baru untuk <span id="reset-email"></span></strong><code id="reset-password"></code><p>Salin sekarang dan bagikan secara privat. Sandi ini hanya ditampilkan sekali; pemilik akun harus menggantinya saat masuk.</p><button type="button" id="dismiss-password">Tutup</button></div>
       <details id="create-account-panel" class="roles-create"><summary>Tambah akun baru</summary>
-        <p>Gunakan sandi sementara. Pemilik akun akan membuat sandi pribadi saat pertama masuk.</p>
+        <p>Sandi awal ditetapkan otomatis sesuai role. Pemilik akun wajib menggantinya saat pertama masuk.</p>
         <form id="create-account-form" class="account-form">
           <label>Role<select name="role" id="create-role"><option value="admin">Admin</option><option value="teacher_admin">Teacher admin</option><option value="teacher">Teacher</option><option value="user">User</option></select></label>
           <label id="create-name-label">Nama lengkap <small id="create-name-hint">Opsional</small><input name="fullName" minlength="2" maxlength="120" autocomplete="name"></label>
           <label>Email akun<input name="email" type="email" autocomplete="off" required></label>
-          <label>Sandi sementara<input name="password" type="password" minlength="10" autocomplete="new-password" required></label>
-          <label>Ulangi sandi sementara<input name="confirmPassword" type="password" minlength="10" autocomplete="new-password" required></label>
+          <p class="account-default-hint">Sandi awal otomatis: <code id="create-default-password"></code>.</p>
           <button class="button button-dark" type="submit">Buat akun</button>
         </form>
       </details>
+      <div class="role-group-controls"><button type="button" id="expand-roles">Buka semua role</button><button type="button" id="collapse-roles">Tutup semua role</button></div>
       <div id="roles-list" class="roles-list"></div>
     </section>
     <section id="roles-note" class="admin-panel" hidden><h2>Akses terbatas</h2><p>Halaman ini hanya tersedia untuk superadmin.</p><a href="pages/admin/profile.html">Kembali ke profil</a></section>
@@ -38,6 +38,7 @@
   </main>
   <script defer src="assets/js/catalog.js?v=1"></script>
     <script defer src="assets/js/online.js?v=8"></script>
-  <script defer src="pages/admin/roles.js?v=2"></script>
+  <script defer src="assets/js/account-defaults.js?v=1"></script>
+  <script defer src="pages/admin/roles.js?v=3"></script>
 </body>
 </html>

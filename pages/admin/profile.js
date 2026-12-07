@@ -8,7 +8,7 @@ function toast(message,error=false){const el=document.getElementById('toast');el
 async function localApi(path,options={}){const response=await fetch(path,{credentials:'same-origin',...options});const body=await response.json().catch(()=>({}));if(!response.ok)throw new Error(body.error||'Permintaan gagal.');return body}
 async function manageEditors(input){const token=await window.contentStore.accessToken();if(!token)throw new Error('Sesi habis. Masuk kembali.');return window.contentStore.request('/functions/v1/editor-management',{method:'POST',token,headers:{'Content-Type':'application/json'},body:JSON.stringify(input)})}
 function showAccounts(accounts){document.getElementById('admin-list').innerHTML=accounts.filter(item=>roleRank[item.role]<roleRank[currentRole]).map(item=>'<div class="admin-account"><div><strong>'+esc(item.full_name||item.email)+'</strong>'+(item.full_name?'<span class="account-email">'+esc(item.email)+'</span>':'')+'<small>'+esc(roleLabel[item.role]||item.role)+(item.status==='pending'?' · Menunggu ganti sandi':'')+'</small></div><div class="account-actions"><button type="button" class="danger" data-action="remove" data-id="'+esc(item.id)+'" data-email="'+esc(item.email)+'">Hapus akun</button></div></div>').join('')}
-function syncNameRequirement(){const isUser=document.getElementById('new-account-role').value==='user';const label=document.getElementById('new-account-name-label');const input=label.querySelector('input');label.hidden=!isUser;input.required=isUser;if(!isUser)input.value=''}
+function syncNameRequirement(){const isUser=document.getElementById('new-account-role').value==='user';const label=document.getElementById('new-account-name-label');const input=label.querySelector('input');label.hidden=!isUser;input.required=isUser;if(!isUser)input.value='';document.getElementById('new-account-password').textContent=window.accountDefaults[document.getElementById('new-account-role').value]||''}
 async function boot(){
   try{
     onlineMode=!!await window.contentStore.config();
@@ -35,10 +35,7 @@ async function boot(){
     const canManage=onlineMode&&roleRank[currentRole]>=2&&currentRole!=='superadmin';
     document.getElementById('account-management-panel').hidden=!canManage;
     if(canManage){
-      document.getElementById('account-management-description').textContent=currentRole==='teacher'?'Daftarkan user dengan nama, email, dan sandi sementara.':'Buat akun dengan peran di bawah peran Anda menggunakan sandi sementara.';
-      document.getElementById('initial-password-text').textContent='Sandi sementara';
-      document.getElementById('confirm-password-label').hidden=false;
-      document.querySelector('[name=confirmPassword]').required=true;
+      document.getElementById('account-management-description').textContent=currentRole==='teacher'?'Daftarkan user dengan nama dan email. Sandi awal dibuat otomatis.':'Buat akun dengan peran di bawah peran Anda. Sandi awal dibuat otomatis.';
       document.getElementById('add-admin-button').textContent='Buat akun';
       const select=document.getElementById('new-account-role');
       select.hidden=false;select.required=true;
@@ -76,9 +73,9 @@ document.getElementById('password-form').addEventListener('submit',async event=>
 });
 document.getElementById('add-admin-form').addEventListener('submit',async event=>{
   event.preventDefault();const form=event.currentTarget,button=document.getElementById('add-admin-button');button.disabled=true;
-  try{const input=Object.fromEntries(new FormData(form));if(input.password!==input.confirmPassword)throw new Error('Kedua sandi sementara belum sama.');
-    const result=await manageEditors({action:'create',role:input.role,fullName:input.fullName,email:input.email,password:input.password});
-    showAccounts(result.admins);form.reset();syncNameRequirement();toast('Akun dibuat. Bagikan sandi sementara secara privat.');
+  try{const input=Object.fromEntries(new FormData(form));
+    const result=await manageEditors({action:'create',role:input.role,fullName:input.fullName,email:input.email});
+    showAccounts(result.admins);form.reset();syncNameRequirement();toast('Akun dibuat. Sandi awal: '+window.accountDefaults[input.role]+'. Wajib diganti saat pertama masuk.');
   }catch(error){toast(error.message,true)}finally{button.disabled=false}
 });
 document.getElementById('admin-list').addEventListener('click',async event=>{

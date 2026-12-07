@@ -595,3 +595,9 @@ body[data-section="materi"][data-number] .hero__subtitle{margin-top:15px;padding
 .table-scroll-hint { display:none; }
 .material-section__body .katex,.soal-title .katex,.question-text .katex,.option-copy .katex,.quiz-history .katex,.format-preview-body .katex { display:inline-block; max-width:100%; overflow-x:auto; overflow-y:hidden; vertical-align:middle; }
 @media(max-width:650px){.test-group table { min-width:420px; }.table-scroll-hint { display:block; color:#627b8e; font-size:12px; margin:10px 0 0; }}
+
+/* Reserve the action's width so long descriptions cannot stack its letters. */
+.page-tile { display:grid; grid-template-columns:40px minmax(0,1fr) max-content; column-gap:14px; }
+.page-tile>span:nth-child(2) { min-width:0; }
+.page-tile__action { margin-left:0; white-space:nowrap; word-break:normal; overflow-wrap:normal; }
+@media(max-width:700px){.page-tile { grid-template-columns:40px minmax(0,1fr); gap:12px; }}

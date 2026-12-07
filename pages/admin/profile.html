@@ -7,7 +7,7 @@
     <base href="../../">
     <title>Profil akun · Brain Academy</title>
     <link rel="stylesheet" href="assets/css/site.css">
-    <link rel="stylesheet" href="pages/admin/style.css?v=6">
+    <link rel="stylesheet" href="pages/admin/style.css?v=7">
 </head>
 
 <body>
@@ -52,8 +52,7 @@
                 <details class="add-admin">
                     <summary>+ Tambah akun</summary>
                     <form id="add-admin-form" class="account-form"><label>Peran akun<select id="new-account-role" name="role" hidden></select></label><label id="new-account-name-label" hidden>Nama lengkap<input name="fullName" type="text" minlength="2" maxlength="120" autocomplete="name"></label><label>Email akun<input name="email" type="email"
-                                required></label><label id="initial-password-label"><span id="initial-password-text">Sandi awal</span><input name="password" type="password" minlength="10" autocomplete="new-password"
-                                required></label><label id="confirm-password-label" hidden>Ulangi sandi sementara<input name="confirmPassword" type="password" minlength="10" autocomplete="new-password"></label><button class="button button-dark" type="submit" id="add-admin-button">Tambah admin</button>
+                                required></label><p class="account-default-hint">Sandi awal otomatis: <code id="new-account-password"></code>. Pemilik akun wajib menggantinya saat pertama masuk.</p><button class="button button-dark" type="submit" id="add-admin-button">Tambah admin</button>
                     </form>
                 </details>
             </section>
@@ -67,7 +66,8 @@
     </main>
     <script defer src="assets/js/catalog.js?v=1"></script>
     <script defer src="assets/js/online.js?v=8"></script>
-    <script defer src="pages/admin/profile.js?v=10"></script>
+    <script defer src="assets/js/account-defaults.js?v=1"></script>
+    <script defer src="pages/admin/profile.js?v=11"></script>
 </body>
 
 </html>

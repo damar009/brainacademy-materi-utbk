@@ -37,6 +37,9 @@ async function findUser(email: string) {
 }
 
 const rank: Record<string, number> = {superadmin: 5, admin: 4, teacher_admin: 3, teacher: 2, user: 1};
+const initialPasswords: Record<string, string> = {
+  user: 'user123456', teacher: 'teacher123', teacher_admin: 'teacher_admin123', admin: 'admin123',
+};
 
 async function listEditors(viewerRole: string) {
   const { data: memberships, error } = await admin.from('editors').select('user_id,role,status,full_name').order('role', { ascending: false });
@@ -44,7 +47,7 @@ async function listEditors(viewerRole: string) {
   return await Promise.all((memberships || []).filter(m => (rank[m.role] || 0) <= rank[viewerRole]).map(async membership => {
     const { data, error: userError } = await admin.auth.admin.getUserById(membership.user_id);
     if (userError) throw userError;
-    return { id: membership.user_id, email: data.user.email, role: membership.role, status: membership.status, full_name: membership.full_name };
+    return { id: membership.user_id, email: data.user.email, role: membership.role, status: membership.status, full_name: membership.full_name, created_at: data.user.created_at };
   }));
 }
 
@@ -77,6 +80,7 @@ Deno.serve(async request => {
         return response({ error: 'Akun ini tidak menunggu aktivasi.' }, 403, corsOrigin);
       const password = String(input.password || '');
       if (password.length < 10) return response({ error: 'Sandi baru minimal 10 karakter.' }, 400, corsOrigin);
+      if (password === initialPasswords[membership.role]) return response({ error: 'Gunakan sandi pribadi yang berbeda dari sandi awal.' }, 400, corsOrigin);
       const { error: passwordError } = await admin.auth.admin.updateUserById(auth.user.id, { password });
       if (passwordError) throw passwordError;
       const { data, error } = await admin.from('editors').update({ status: 'active' })
@@ -98,10 +102,9 @@ Deno.serve(async request => {
       const fullName = typeof input.fullName === 'string' ? input.fullName.trim().replace(/\s+/g, ' ') : '';
       if (role === 'user' && (fullName.length < 2 || fullName.length > 120))
         return response({ error: 'Nama lengkap user wajib diisi (2–120 karakter).' }, 400, corsOrigin);
-      const password = String(input.password || '');
+      const password = initialPasswords[role];
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254)
         return response({ error: 'Alamat email tidak valid.' }, 400, corsOrigin);
-      if (password.length < 10) return response({ error: 'Sandi sementara minimal 10 karakter.' }, 400, corsOrigin);
       const existing = await findUser(email);
       if (existing) return response({ error: 'Email ini sudah ada di Supabase Auth. Gunakan email lain atau minta superadmin memulihkan akun.' }, 409, corsOrigin);
       const created = await admin.auth.admin.createUser({

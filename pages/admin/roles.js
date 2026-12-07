@@ -3,6 +3,58 @@ const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp
 const status = document.getElementById('roles-status');
 const list = document.getElementById('roles-list');
 let onlineMode = false;
+let currentAccounts = [];
+const groupState = new Map();
+const sortOptions = {
+  'name-asc':'Nama A–Z', 'name-desc':'Nama Z–A',
+  'email-asc':'Email A–Z', 'email-desc':'Email Z–A',
+  'created-desc':'Terbaru dibuat', 'created-asc':'Terlama dibuat',
+  'status':'Menunggu ganti sandi dahulu',
+};
+const collator = new Intl.Collator('id', {sensitivity:'base', numeric:true});
+
+function sortAccounts(accounts, order = 'name-asc') {
+  const name = item => item.full_name || item.email || '';
+  const byName = (a, b) => collator.compare(name(a), name(b)) || collator.compare(a.email || '', b.email || '') || collator.compare(a.id, b.id);
+  return [...accounts].sort((a, b) => {
+    if (order.startsWith('created-')) {
+      const left = Date.parse(a.created_at), right = Date.parse(b.created_at);
+      // Legacy local accounts may have no date; keep those at the end in both directions.
+      if (Number.isFinite(left) !== Number.isFinite(right)) return Number.isFinite(left) ? -1 : 1;
+      if (Number.isFinite(left) && left !== right) return order === 'created-asc' ? left - right : right - left;
+    } else if (order.startsWith('email-')) {
+      const compared = collator.compare(a.email || '', b.email || '');
+      if (compared) return order === 'email-desc' ? -compared : compared;
+    } else if (order === 'status') {
+      const compared = Number(b.status === 'pending') - Number(a.status === 'pending');
+      if (compared) return compared;
+    } else if (order === 'name-desc') return -byName(a, b);
+    return byName(a, b);
+  });
+}
+
+function createdLabel(account) {
+  const date = new Date(account.created_at || NaN);
+  return Number.isFinite(date.getTime()) ? 'Dibuat '+date.toLocaleDateString('id-ID', {day:'numeric',month:'short',year:'numeric'}) : 'Tanggal dibuat tidak tersedia';
+}
+
+function render(accounts) {
+  hidePassword();
+  currentAccounts = accounts;
+  document.getElementById('account-count').textContent = accounts.length;
+  list.innerHTML = Object.entries(roleLabel).map(([role, label]) => {
+    const items = accounts.filter(item => item.role === role);
+    const state = groupState.get(role) || {open:true, sort:'name-asc'};
+    groupState.set(role, state);
+    return `<details class="role-group" data-role-group="${role}" ${state.open ? 'open' : ''}>
+      <summary><span>${label}</span><span class="account-count">${items.length}</span><span class="role-group__toggle" aria-hidden="true"></span></summary>
+      <div class="role-group__body">
+        <label class="role-group__sort" for="sort-${role}">Urutkan ${label}<select id="sort-${role}" data-sort-role="${role}">${Object.entries(sortOptions).map(([value, text]) => `<option value="${value}" ${value === state.sort ? 'selected' : ''}>${text}</option>`).join('')}</select></label>
+        <div class="role-group__accounts" id="accounts-${role}">${renderCards(sortAccounts(items, state.sort))}</div>
+      </div>
+    </details>`;
+  }).join('');
+}
 
 async function localApi(path, options = {}) {
   const response = await fetch(path, {credentials:'same-origin', ...options});
@@ -29,10 +81,9 @@ function avatar(account) {
   return esc((parts.length > 1 ? parts[0][0] + parts.at(-1)[0] : (parts[0] || account.email || '?').slice(0, 2)).toUpperCase());
 }
 
-function render(accounts) {
-  hidePassword();
-  document.getElementById('account-count').textContent = accounts.length;
-  list.innerHTML = accounts.map(item => {
+function renderCards(accounts) {
+  if (!accounts.length) return '<p class="role-group__empty">Belum ada akun pada role ini.</p>';
+  return accounts.map(item => {
     const id = esc(item.id);
     const email = esc(item.email);
     const role = esc(roleLabel[item.role] || item.role);
@@ -57,6 +108,7 @@ function render(accounts) {
         <div class="role-card__identity"><span class="role-card__avatar" aria-hidden="true">${avatar(item)}</span><div>
           <h3>${label}</h3>${item.full_name ? `<span class="role-card__email">${email}</span>` : ''}
           <div class="role-card__badges"><span class="role-card__badge">${role}</span><span class="role-card__badge role-card__status ${item.status === 'pending' ? 'role-card__badge--pending' : 'role-card__badge--active'}">${item.status === 'pending' ? 'Menunggu ganti sandi' : 'Aktif'}</span></div>
+          <small class="role-card__created">${esc(createdLabel(item))}</small>
         </div></div>${actions}
       </div>${edit}
     </article>`;
@@ -72,6 +124,7 @@ function syncName() {
   const user = document.getElementById('create-role').value === 'user';
   document.querySelector('#create-name-label input').required = user;
   document.getElementById('create-name-hint').textContent = user ? 'Wajib untuk user' : 'Opsional';
+  document.getElementById('create-default-password').textContent = window.accountDefaults[document.getElementById('create-role').value] || '';
 }
 
 async function boot() {
@@ -115,15 +168,34 @@ document.getElementById('create-account-form').addEventListener('submit', async 
   status.textContent = '';
   try {
     const input = Object.fromEntries(new FormData(form));
-    if (input.password !== input.confirmPassword) throw new Error('Kedua sandi sementara belum sama.');
-    render((await manage({action:'create', role:input.role, fullName:input.fullName, email:input.email, password:input.password})).admins);
+    render((await manage({action:'create', role:input.role, fullName:input.fullName, email:input.email})).admins);
     form.reset();
     syncName();
     document.getElementById('create-account-panel').open = false;
-    status.textContent = 'Akun dibuat. Bagikan sandi sementara secara privat.';
+    status.textContent = 'Akun dibuat. Sandi awal: '+window.accountDefaults[input.role]+'. Wajib diganti saat pertama masuk.';
   } catch (error) { status.textContent = error.message }
   finally { button.disabled = false }
 });
+
+list.addEventListener('toggle', event => {
+  const group = event.target;
+  if (group.matches('.role-group')) groupState.get(group.dataset.roleGroup).open = group.open;
+}, true);
+list.addEventListener('change', event => {
+  const select = event.target.closest('[data-sort-role]');
+  if (!select || !Object.hasOwn(sortOptions, select.value)) return;
+  const role = select.dataset.sortRole;
+  groupState.get(role).sort = select.value;
+  document.getElementById('accounts-'+role).innerHTML = renderCards(sortAccounts(currentAccounts.filter(item => item.role === role), select.value));
+});
+for (const [id, open] of [['expand-roles', true], ['collapse-roles', false]]) {
+  document.getElementById(id).addEventListener('click', () => {
+    for (const group of list.querySelectorAll('.role-group')) {
+      group.open = open;
+      groupState.get(group.dataset.roleGroup).open = open;
+    }
+  });
+}
 
 list.addEventListener('click', async event => {
   const button = event.target.closest('[data-action]');
@@ -155,6 +227,8 @@ list.addEventListener('click', async event => {
         document.getElementById('reset-password').textContent = result.temporaryPassword;
         document.getElementById('reset-result').hidden = false;
         document.getElementById('reset-result').scrollIntoView({block:'nearest'});
+        const account = currentAccounts.find(item => item.id === id);
+        if (account) account.status = 'pending';
         const badge = card.querySelector('.role-card__status');
         badge.textContent = 'Menunggu ganti sandi';
         badge.classList.remove('role-card__badge--active');

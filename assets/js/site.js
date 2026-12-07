@@ -47,8 +47,9 @@ function renderHome(data) {
 }
 function renderHub(data) {
   const items=data.items||[];
+  const description=String(data.description||'').replace(/^Daftar \d+ halaman/i,`Daftar ${items.length} halaman`);
   const list=items.map(item=>{const route=catalog.parse(item.id);return `<a class="page-tile" href="${catalog.url(subtestId,current,route.slot)}"><span class="page-tile__icon" aria-hidden="true">${icons[current]}</span><span><strong>${esc(item.title)}</strong><small>${rich(item.description)}</small></span><span class="page-tile__action" aria-hidden="true">Buka</span></a>`}).join('');
-  return `${hero({...data,title:sectionName(current)+' '+subtest.title},subtest.title.toUpperCase())}${navigation()}<main id="main-content">${breadcrumb()}${card(`Daftar ${sectionName(current)}`,icons[current],`<p class="content-block">${rich(data.description)}</p><div class="page-grid">${list||'<p>Konten sedang disiapkan. Silakan pelajari materi pengenalan atau pilih kategori lain.</p>'}</div>`)}</main>${footer()}`;
+  return `${hero({...data,title:sectionName(current)+' '+subtest.title},subtest.title.toUpperCase())}${navigation()}<main id="main-content">${breadcrumb()}${card(`Daftar ${sectionName(current)}`,icons[current],`<p class="content-block">${rich(description)}</p><div class="page-grid">${list||'<p>Konten sedang disiapkan. Silakan pelajari materi pengenalan atau pilih kategori lain.</p>'}</div>`)}</main>${footer()}`;
 }
 function pageNavigation(){return `<div class="page-navigation"><a class="materi-link" href="${sectionURL(current)}">Semua halaman</a></div>`;}
 function materialText(item) {

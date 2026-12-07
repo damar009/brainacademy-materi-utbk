@@ -8,6 +8,9 @@ const loginSource = await readFile(new URL('../pages/login/login.js', import.met
 const profileSource = (await readFile(new URL('../pages/admin/profile.js', import.meta.url), 'utf8')).replace(/boot\(\);\s*$/, '');
 const rolesSource = (await readFile(new URL('../pages/admin/roles.js', import.meta.url), 'utf8')).replace(/boot\(\);\s*$/, '');
 const root = 'https://example.test/pu_testing/';
+const defaultsContext={};
+vm.runInNewContext(await readFile(new URL('../assets/js/account-defaults.js', import.meta.url), 'utf8'), defaultsContext);
+const accountDefaults=defaultsContext.accountDefaults;
 
 test('login keeps only safe same-site destinations', async () => {
   const location = {href:root + 'pages/materi/page-1/index.html', search:''};
@@ -41,7 +44,7 @@ async function submitLogin(roleStatus, destination) {
   };
   const location = {replace(url){this.redirect=url}};
   const context = {
-    window:{contentStore:{
+    window:{accountDefaults,contentStore:{
       postLoginDestination:()=>destination,
       config:async()=>({url:'https://demo.supabase.co'}),
       editor:async()=>null,
@@ -75,7 +78,7 @@ function profileFor(role) {
   };
   const location = {href:root + 'pages/admin/profile.html', replace(url){this.redirect=url}};
   const context = {
-    window:{contentStore:{
+    window:{accountDefaults,contentStore:{
       config:async()=>({url:'https://demo.supabase.co'}),
       editor:async()=>({email:'person@example.test',fullName:'Nama Pengguna',editorRole:role,editorStatus:'active'}),
       accessToken:async()=>'token',
@@ -128,7 +131,7 @@ function rolesFor(role) {
   let accounts=[{id:'a'.repeat(36),email:'owner@example.test',role:'superadmin',status:'active'},
     {id:'b'.repeat(36),email:'learner@example.test',role:'user',status:'active',full_name:'Learner'}];
   const context = {
-    window:{contentStore:{
+    window:{accountDefaults,contentStore:{
       config:async()=>({url:'https://demo.supabase.co'}),
       editor:async()=>({editorRole:role,editorStatus:'active'}),
       accessToken:async()=>'token',

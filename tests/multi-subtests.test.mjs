@@ -67,6 +67,12 @@ test('local editor saves beyond 20 pages and metadata stays isolated between sub
     assert.equal((await invoke('/api/pages/pk/materi/page-21')).status,401);
     const login=await invoke('/api/login',{method:'POST',body:{email:'superadmin@example.com',password:'Admin12345!'}});
     assert.equal(login.status,200);const cookie=login.headers['Set-Cookie'].split(';')[0];
+    const added=await invoke('/api/admins',{method:'POST',cookie,body:{email:'new-admin@example.test',password:'custom-password-ignored'}});
+    assert.equal(added.status,201);
+    assert.equal((await invoke('/api/login',{method:'POST',body:{email:'new-admin@example.test',password:'admin123'}})).status,200);
+    assert.equal((await invoke('/api/login',{method:'POST',body:{email:'new-admin@example.test',password:'custom-password-ignored'}})).status,401);
+    const adminList=await invoke('/api/admins',{cookie});
+    assert.ok(Number.isFinite(Date.parse(adminList.result.admins.find(item=>item.email==='new-admin@example.test').created_at)));
     const content={title:'Materi khusus PK',description:'Metadata publik',category:'materi',number:21,sections:[{heading:'Konsep',content:[{type:'paragraph',text:'ISI PRIVAT'}]}]};
     assert.equal((await invoke('/api/pages/pk/materi/page-21',{method:'PUT',cookie,body:content})).status,200);
     const pk=await invoke('/api/summaries?subtest=pk&section=materi');assert.equal(pk.result.length,1);assert.doesNotMatch(JSON.stringify(pk.result),/ISI PRIVAT/);

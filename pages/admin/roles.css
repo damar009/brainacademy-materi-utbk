@@ -47,3 +47,32 @@
 #roles-error:not(:empty){background:#fff1f1;color:#a23535}
 @media(max-width:850px){.role-card__top{align-items:flex-start;flex-direction:column}.role-card__actions{justify-content:flex-start;padding-left:56px}.role-card__edit{grid-template-columns:1fr 1fr}.role-card__edit-actions{grid-column:1/-1}}
 @media(max-width:620px){.roles-wrap{width:calc(100% - 28px);margin-top:32px}.roles-panel{padding:20px 16px}.roles-toolbar{align-items:flex-start;flex-direction:column}.roles-toolbar>.button{width:100%;justify-content:center}.role-card{padding:16px 14px}.role-card__actions{padding-left:0;width:100%}.role-card__actions button{flex:1}.role-card__edit{grid-template-columns:1fr}.role-card__edit-actions{grid-column:1}.role-card__edit-actions button{flex:1}.roles-create .account-form{grid-template-columns:1fr}.roles-create .account-form label:nth-child(3){grid-column:1}}
+
+/* Each role owns its disclosure and sorting controls. */
+.role-group-controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.role-group-controls button{min-height:40px;padding:8px 12px;border:1px solid #c9dbea;border-radius:8px;background:#f5faff;color:#24537b;font:700 12px Quicksand,sans-serif;cursor:pointer}
+.role-group{min-width:0;border:1px solid #dce8f0;border-radius:12px;overflow:hidden;background:#f8fbfd}
+.role-group>summary{display:flex;align-items:center;gap:10px;padding:14px 16px;min-height:54px;list-style:none;cursor:pointer;color:#21436e;font-weight:800;background:#eff6fb}
+.role-group>summary::-webkit-details-marker{display:none}
+.role-group__toggle{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700}
+.role-group__toggle::before{content:'Buka'}
+.role-group[open]>summary .role-group__toggle::before{content:'Tutup'}
+.role-group__toggle::after{content:'';width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg)}
+.role-group[open]>summary .role-group__toggle::after{transform:rotate(225deg)}
+.role-group__body{padding:12px}
+.admin-panel .role-group__sort{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin:0 0 12px;color:#526d83;font-size:12px}
+.role-group__sort select{width:auto;max-width:100%;min-height:40px;padding:8px 10px;font-size:13px}
+.role-group__accounts{display:grid;gap:10px}
+.role-card__created{display:block;margin-top:8px;color:#6a8093;font-size:11px}
+.role-group__empty{margin:6px!important;font-size:13px}
+.role-group>summary:focus-visible,.role-group-controls button:focus-visible{outline:3px solid #4a9ed4;outline-offset:-3px}
+@media(max-width:620px){
+ .role-group>summary{padding:12px}
+ .role-group__body{padding:8px}
+ .role-group-controls button,.role-group__sort select,.role-card__actions button{min-height:44px}
+ .admin-panel .role-group__sort{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+ .role-group__sort select{width:100%;font-size:16px}
+ .role-card{padding:12px}
+ .role-card__identity{gap:10px}
+ .role-card__avatar{width:34px;height:34px}
+}

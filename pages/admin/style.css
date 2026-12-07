@@ -102,3 +102,69 @@ html.writing-guide-open { overflow:hidden; }
 }
 .format-preview-body .katex { display:inline-block; max-width:100%; overflow-x:auto; overflow-y:hidden; vertical-align:middle; }
 @media(max-width:700px){.format-tools button { min-width:44px; }}
+
+/* Compact editor rhythm and an aligned page picker. */
+.admin-wrap { margin:32px auto 64px; }
+.admin-heading h1 { font-size:clamp(2rem,4vw,3rem); margin-bottom:8px; }
+.admin-panel { padding:20px; margin-top:22px; }
+.admin-toolbar { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; padding-bottom:14px; margin-bottom:14px; }
+.admin-toolbar>.page-picker-summary { max-width:none; }
+.page-picker-summary { grid-template-columns:minmax(0,1fr) auto; gap:3px 16px; }
+.page-picker-summary>strong { overflow-wrap:anywhere; line-height:1.45; }
+.admin-toolbar-actions { gap:8px 16px; justify-content:flex-start; }
+.admin-toolbar-actions #current-account { margin-right:auto; min-width:0; overflow-wrap:anywhere; }
+.admin-toolbar-actions a,.admin-toolbar-actions button { white-space:nowrap; }
+#visual-editor { padding:12px; border-radius:12px; }
+.edit-intro { padding:10px 12px; margin-bottom:12px; gap:12px; border-radius:9px; }
+.edit-card,.home-block { margin:10px 0; }
+.edit-card>summary,.home-block>summary,.content-card>summary,.generic-item>summary { min-height:46px; padding:10px 76px 10px 12px!important; }
+.edit-card>summary,.home-block>summary { font-size:15px!important; }
+.edit-card>.item-heading,.content-card>.item-heading { padding:8px 12px 0!important; }
+.edit-card>.field-grid,.content-card>.field-grid,.home-block>.generic-fields,.home-block>.generic-group { padding:10px 12px 12px; }
+.edit-card>.block-list { padding:6px 12px 0; gap:10px; }
+.edit-card>.admin-add { margin:10px 12px 12px; }
+.home-block .generic-item>.generic-fields,.home-block .generic-item>.form-field { margin:12px; }
+.field-grid,.generic-fields { gap:12px; }
+.generic-group,.nested-item,.image-entry { padding:12px; }
+.home-editor-note { padding:10px 12px; margin:12px 0 8px; }
+.fold-toolbar { margin:14px 0 8px; gap:10px; }
+.json-advanced { margin-top:18px; padding-top:14px; }
+.editor-bottom { margin-top:12px; padding-top:10px; padding-bottom:10px; }
+.page-picker { margin:0 0 16px; padding:14px; }
+.page-picker-controls { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px; align-items:end; margin-bottom:12px; }
+.admin-panel .page-picker-subtest { margin:0; min-width:0; font-size:12px; }
+.page-picker-subtest select { display:block; width:100%; margin:4px 0 0; min-height:40px; padding:8px 10px; }
+.page-picker-add { display:inline-flex; align-items:center; justify-content:center; min-height:40px; padding:8px 14px; border:1px solid #bcd2e4; border-radius:8px; background:#eaf4fb; color:#24537b; font:inherit; font-size:13px; font-weight:750; white-space:nowrap; cursor:pointer; }
+.page-picker-add:hover { background:#dceefb; border-color:#74a9cf; }
+.page-picker-filters { display:flex; flex-wrap:wrap; align-items:end; justify-content:space-between; gap:12px; margin-bottom:12px; }
+.page-picker-tabs { margin:0; gap:6px; }
+.page-picker-tabs button { min-height:40px; padding:8px 12px; }
+.admin-panel .page-picker-search { margin:0; min-width:0; flex:0 1 300px; }
+.admin-panel .page-picker-search input { margin:4px 0 0; min-height:40px; padding:8px 10px; }
+.page-picker-results { gap:8px; padding:2px; }
+.page-picker-item { padding:10px 12px; gap:10px; }
+.page-picker-item strong { white-space:normal; line-height:1.45; }
+.page-picker-item>span:last-child { flex:none; }
+@media(max-width:700px){
+ .admin-wrap { width:calc(100% - 16px); margin-top:24px; }
+ .admin-panel { padding:12px; }
+ #visual-editor { padding:8px; }
+ .page-picker-summary { grid-template-columns:minmax(0,1fr); gap:6px; }
+ .admin-toolbar-actions { margin-top:0; gap:4px 12px; font-size:12px; }
+ .admin-toolbar-actions #current-account { flex-basis:100%; line-height:1.5; }
+ .edit-intro { padding:8px 10px; }
+ .edit-card>.field-grid,.content-card>.field-grid,.home-block>.generic-fields,.home-block>.generic-group { padding:8px 10px 10px; }
+ .edit-card>.block-list { padding:6px 8px 0; }
+ .edit-card>.admin-add { margin:8px 10px 10px; }
+ .page-picker { padding:10px; }
+ .page-picker-controls { grid-template-columns:minmax(0,1fr); gap:8px; }
+ .page-picker-add { justify-self:start; }
+ .page-picker-filters { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; }
+ .page-picker-tabs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .page-picker-tabs button,.page-picker-add,.page-picker-subtest select,.admin-panel .page-picker-search input { min-height:44px; }
+ .fold-toolbar { gap:8px; }
+ .fold-toolbar>div { gap:6px; }
+}
+
+.account-default-hint { grid-column:1/-1; margin:0!important; font-size:13px; line-height:1.7; overflow-wrap:anywhere; }
+.account-default-hint code { white-space:nowrap; }
