@@ -74,3 +74,22 @@ test('guide JSON examples parse correctly and editor fields escape user input',a
   const markup=ctx.window.editorFormatting.field('Teks','</textarea><script>alert(1)</script>','sections.0.content.0.text');
   assert.doesNotMatch(markup,/<script>/);assert.match(markup,/&lt;\/textarea&gt;/);
 });
+
+
+test('multiline selections toggle each option without unbalanced markers',()=>{
+  const original='satu\ndua';
+  const bold=f.edit(original,0,original.length,'bold');
+  assert.equal(bold.value,'**satu**\n**dua**');
+  assert.equal(f.edit(bold.value,0,bold.value.length,'bold').value,original);
+  const mixed='**satu**\ndua';
+  assert.equal(f.edit(mixed,0,mixed.length,'bold').value,'**satu**\n**dua**');
+  const formula='$$x_1\n+x_2$$';
+  const formatted=f.edit(formula,0,formula.length,'bold');
+  assert.equal(f.inline(formatted.value),'<strong>'+formula+'</strong>');
+});
+
+test('clear formatting cannot remove operators from a partially selected formula',()=>{
+  const text='$x*y*z$';
+  assert.ok(f.edit(text,1,6,'clear').error);
+  assert.equal(f.edit(text,0,0,'clear').value,text);
+});

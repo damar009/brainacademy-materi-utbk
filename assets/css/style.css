@@ -575,3 +575,23 @@ body[data-section="materi"][data-number] .hero__subtitle{margin-top:15px;padding
 #main-content em { font-style:italic; }
 #main-content del { text-decoration:line-through; }
 .option-btn .option-copy { flex:1 1 auto; min-width:0; }
+
+/* Tables and long text scroll within their own containers on mobile. */
+.test-group,.test-groups,.material-article,.material-section,.quiz-body>div { min-width:0; }
+.test-group .table-container { max-width:100%; overflow-x:auto; }
+#main-content { overflow-wrap:anywhere; }
+.quiz-history .katex-display,.format-preview .katex-display { max-width:100%; overflow-x:auto; overflow-y:hidden; }
+@media(max-width:650px){
+ .test-groups { grid-template-columns:minmax(0,1fr); }
+ .test-group { padding:14px; }
+ .hero__eyebrow { max-width:100%; overflow-wrap:anywhere; }
+ .nav-toggle,.nav-links a,.subtest-switch select,.solution-toggle { min-height:44px; }
+ .subtest-switch select,.short-answer { font-size:16px; }
+ .quiz-number { width:44px; height:44px; }
+ .quiz-controls>button { min-height:44px; }
+ .page-tile>span:nth-child(2) { min-width:0; }
+}
+
+.table-scroll-hint { display:none; }
+.material-section__body .katex,.soal-title .katex,.question-text .katex,.option-copy .katex,.quiz-history .katex,.format-preview-body .katex { display:inline-block; max-width:100%; overflow-x:auto; overflow-y:hidden; vertical-align:middle; }
+@media(max-width:650px){.test-group table { min-width:420px; }.table-scroll-hint { display:block; color:#627b8e; font-size:12px; margin:10px 0 0; }}

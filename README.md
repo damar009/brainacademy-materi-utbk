@@ -135,3 +135,9 @@ Tombol **Lihat pratinjau** di bawah setiap kolom memperbarui hasil saat mengetik
 Kutip satu dan dua ditulis langsung di formulir visual. Dalam JSON, kutip dua pada kalimat ditulis `\"`, backslash ditulis `\\`, dan baris baru ditulis `\n`. Contoh rumus sebaris di formulir visual: `$\frac{1}{2}$`; string JSON yang sama adalah `"$\\frac{1}{2}$"`. Toolbar mempertahankan teks di dalam pembatas rumus. Untuk tanda bintang, tilde, atau dolar literal, gunakan `\*`, `\~`, atau `\$`. Garis bawah ditampilkan sebagai teks biasa. HTML selalu ditampilkan sebagai teks.
 
 Parser bersama berada di `assets/js/formatting.js`; editor dan laman pembaca memakai aturan yang sama. Format disimpan dalam string konten yang sudah ada, sehingga fitur ini tidak membutuhkan migration Supabase. Penerbitan memerlukan berkas JavaScript/CSS dan HTML yang sudah diperbarui.
+
+### Perilaku editor saat memuat dan tampilan mobile
+
+Editor menonaktifkan formulir, JSON, pratinjau halaman, dan tombol Simpan selama memuat isi halaman. Jika pilihan berganti cepat, hanya hasil permintaan terakhir yang dipakai; kegagalan memuat mempertahankan halaman yang sudah terbuka. Daftar subtes dimuat bersamaan untuk mengurangi waktu tunggu.
+
+Tampilan mobile merapatkan padding kartu, memperbesar area sentuh toolbar dan kolom input, serta memakai area Simpan yang lebih ringkas. Panduan mengunci guliran halaman di belakang modal. Tabel dan rumus panjang dapat digeser di dalam area masing-masing agar halaman tidak melebar. Pemformatan beberapa baris opsi mempertahankan penanda yang seimbang saat format dibatalkan.

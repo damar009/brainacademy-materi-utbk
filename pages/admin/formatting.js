@@ -31,7 +31,8 @@
   }
   function apply(input,action){
     const result=format.edit(input.value,input.selectionStart,input.selectionEnd,action);
-    if(result.error){const hint=input.closest('.format-field').querySelector('.format-hint');hint.textContent=result.error;return;}
+    if(result.error){const hint=input.closest('.format-field').querySelector('.format-hint');hint.textContent=result.error;hint.setAttribute('role','status');return;}
+    const hint=input.closest('.format-field').querySelector('.format-hint');hint.textContent=(input.hasAttribute('data-format-options')?'Satu opsi per baris. ':'')+'Pilih teks, lalu gunakan toolbar. Penanda format terlihat di kolom ini.';
     input.focus();
     // setRangeText preserves the textarea's scroll position and dispatching input updates the existing data model.
     input.setRangeText(result.value,0,input.value.length,'preserve');
@@ -47,7 +48,7 @@
   visual.addEventListener('focusout',()=>queueMicrotask(()=>{
     if(activeField&&!activeField.contains(document.activeElement)){activeField.classList.remove('is-active');activeField=null;}
   }));
-  visual.addEventListener('mousedown',event=>{if(event.target.closest('[data-format-action]'))event.preventDefault()});
+  visual.addEventListener('pointerdown',event=>{if(event.target.closest('[data-format-action]'))event.preventDefault()});
   visual.addEventListener('click',event=>{
     const action=event.target.closest('[data-format-action]');
     if(action){apply(action.closest('.format-field').querySelector('[data-format-editor]'),action.dataset.formatAction);return;}
@@ -73,6 +74,7 @@
   function openGuide(section='punctuation',trigger){
     guideTrigger=trigger||document.activeElement;
     if(!guide.open)guide.showModal();
+    document.documentElement.classList.add('writing-guide-open');
     const target=guide.querySelector(`[data-guide-section="${section}"]`);
     if(target){target.open=true;target.scrollIntoView({block:'nearest'});}
     guide.querySelector('#writing-guide-close').focus({preventScroll:true});
@@ -80,6 +82,6 @@
   document.getElementById('writing-guide-open').addEventListener('click',event=>openGuide('punctuation',event.currentTarget));
   document.addEventListener('click',event=>{const button=event.target.closest('[data-writing-guide]');if(button)openGuide(button.dataset.writingGuide,button)});
   guide.querySelector('#writing-guide-close').addEventListener('click',()=>guide.close());
-  guide.addEventListener('close',()=>{if(guideTrigger?.isConnected)guideTrigger.focus({preventScroll:true})});
+  guide.addEventListener('close',()=>{document.documentElement.classList.remove('writing-guide-open');if(guideTrigger?.isConnected)guideTrigger.focus({preventScroll:true})});
   window.editorFormatting={field,refresh};
 })();
