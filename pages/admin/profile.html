@@ -51,15 +51,10 @@
                 <details class="add-admin">
                     <summary>+ Tambah admin</summary>
                     <form id="add-admin-form" class="account-form"><label>Email admin<input name="email" type="email"
-                                required></label><label id="initial-password-label">Sandi awal<input name="password" type="password" minlength="10"
-                                required></label><button class="button button-dark" type="submit" id="add-admin-button">Tambah admin</button>
+                                required></label><label id="initial-password-label"><span id="initial-password-text">Sandi awal</span><input name="password" type="password" minlength="10" autocomplete="new-password"
+                                required></label><label id="confirm-password-label" hidden>Ulangi sandi sementara<input name="confirmPassword" type="password" minlength="10" autocomplete="new-password"></label><button class="button button-dark" type="submit" id="add-admin-button">Tambah admin</button>
                     </form>
                 </details>
-                <div id="activation-link-panel" class="activation-link-panel" hidden>
-                    <strong>Tautan aktivasi siap</strong>
-                    <p>Email Supabase sedang dibatasi. Kirim tautan ini secara privat ke <span id="activation-email"></span>. Tautan hanya bisa dipakai sekali dan akan kedaluwarsa.</p>
-                    <div class="activation-link-row"><input id="activation-link" type="text" readonly aria-label="Tautan aktivasi editor" autocomplete="off"><button id="copy-activation-link" type="button">Salin tautan</button></div>
-                </div>
             </section>
         </section>
         <section id="profile-login-note" class="admin-panel" hidden>
@@ -69,8 +64,8 @@
         </section>
         <div id="toast" class="admin-toast" role="status" aria-live="polite" hidden></div>
     </main>
-    <script defer src="assets/js/online.js"></script>
-    <script defer src="pages/admin/profile.js?v=4"></script>
+    <script defer src="assets/js/online.js?v=2"></script>
+    <script defer src="pages/admin/profile.js?v=5"></script>
 </body>
 
 </html>

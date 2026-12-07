@@ -21,7 +21,9 @@ Situs materi Penalaran Umum berbasis HTML, CSS, JavaScript, dan JSON. Tampilan h
 
 Pada login online, tautan **Lupa sandi?** mengirim email pemulihan melalui Supabase Auth. Tautan email membuka `/pages/admin/accept.html`, tempat admin membuat sandi baru. Proyek ini memakai `https://damar009.github.io/pu_testing/pages/admin/accept.html` sebagai Site URL Supabase. Pengiriman email tetap mengikuti batas layanan email Supabase. Untuk pemakaian rutin, atur SMTP sendiri.
 
-Perubahan editor online **tidak otomatis menjadi commit GitHub**. Simpan cadangan database dan Storage di Supabase sesuai kebutuhan. Untuk mengelola editor dari panel online, deploy Edge Function [editor-management](supabase/functions/editor-management/index.ts) di proyek Supabase. Fungsi ini memverifikasi sesi dan peran superadmin pada setiap permintaan, lalu menggunakan secret key yang hanya tersedia di server. Jangan salin secret key ke situs GitHub Pages. Superadmin dapat mengundang editor melalui email dan mencabut aksesnya dari halaman Profil admin. Pencabutan akses menghapus keanggotaan editor, bukan akun Supabase Auth. Jika email sudah memiliki akun Auth, akses diberikan tanpa mengirim undangan. Bila email bawaan Supabase terkena batas pengiriman, panel menampilkan tautan aktivasi sekali pakai untuk dikirim secara privat ke editor. Tautan ini memberikan akses ke akun sampai dipakai atau kedaluwarsa; jangan bagikan di tempat umum. Untuk pengiriman email yang andal, konfigurasi SMTP sendiri di Supabase. Panel manajemen admin lama tetap berlaku untuk server lokal.
+Perubahan editor online **tidak otomatis menjadi commit GitHub**. Simpan cadangan database dan Storage di Supabase sesuai kebutuhan. Untuk mengelola editor dari panel online, deploy Edge Function [editor-management](supabase/functions/editor-management/index.ts) di proyek Supabase. Fungsi ini memverifikasi sesi dan peran superadmin pada setiap permintaan, lalu menggunakan secret key yang hanya tersedia di server. Jangan salin secret key ke situs GitHub Pages. Superadmin membuat akun admin melalui **Profil admin** dengan email sebagai username dan sandi sementara. Pembuatan akun ini tidak mengirim email Supabase. Akun baru berstatus `pending`; setelah masuk dengan sandi sementara, pemilik akun harus membuat sandi pribadi di `/pages/admin/activate.html` sebelum dapat mengedit halaman atau mengunggah gambar. Bagikan sandi sementara secara privat. Email akun langsung ditandai terkonfirmasi oleh admin, jadi pastikan alamat dan penerima benar. Superadmin juga dapat mencabut akses editor; tindakan ini menghapus keanggotaan editor, bukan akun Supabase Auth. Jika akses akun lama dibuat ulang, sandi lamanya diganti oleh sandi sementara baru. Panel manajemen admin lama tetap berlaku untuk server lokal.
+
+Untuk proyek yang sudah memakai setup sebelumnya, jalankan [supabase/upgrade-pending-admins.sql](supabase/upgrade-pending-admins.sql) sekali sebelum menerbitkan versi baru Edge Function. Migrasi ini membuat akun lama tetap aktif dan membatasi akun `pending` pada tingkat database.
 
 Untuk proyek yang sudah memakai setup awal, jalankan [supabase/upgrade-superadmin.sql](supabase/upgrade-superadmin.sql) sekali. Setelah mengundang `achmad.damanhuri@ruangguru.id` melalui **Authentication → Users**, beri peran superadmin:
 
@@ -31,7 +33,7 @@ select id, 'superadmin' from auth.users
 where email = 'achmad.damanhuri@ruangguru.id';
 ```
 
-Hanya satu akun dapat memiliki peran superadmin. Sandi akun dibuat oleh penerima melalui tautan email Supabase; tidak ada sandi bawaan online.
+Hanya satu akun dapat memiliki peran superadmin. Tidak ada sandi bawaan online. Superadmin membuat sandi sementara saat menambahkan admin; pemilik akun menggantinya saat pertama kali masuk.
 
 ### Server lokal
 

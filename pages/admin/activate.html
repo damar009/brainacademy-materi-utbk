@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <base href="../../">
+  <title>Ganti sandi sementara · Nalar UTBK</title>
+  <link rel="stylesheet" href="assets/css/site.css">
+  <link rel="stylesheet" href="pages/admin/style.css">
+</head>
+<body>
+  <main class="admin-wrap">
+    <div class="admin-heading"><p class="section-kicker">AKUN ADMIN</p><h1>Ganti sandi sementara</h1></div>
+    <section class="admin-panel">
+      <p id="activation-status" role="status" aria-live="polite">Memeriksa akun...</p>
+      <p id="activation-email" hidden></p>
+      <form id="activation-form" hidden>
+        <label for="new-password">Sandi baru (minimal 10 karakter)</label>
+        <input id="new-password" type="password" autocomplete="new-password" minlength="10" required>
+        <label for="repeat-password">Ulangi sandi baru</label>
+        <input id="repeat-password" type="password" autocomplete="new-password" minlength="10" required>
+        <button class="button button-dark" type="submit">Aktifkan akun admin</button>
+      </form>
+      <p><a href="pages/admin/index.html">Kembali ke halaman masuk</a></p>
+    </section>
+  </main>
+  <script defer src="assets/js/online.js?v=2"></script>
+  <script defer src="pages/admin/activate.js"></script>
+</body>
+</html>

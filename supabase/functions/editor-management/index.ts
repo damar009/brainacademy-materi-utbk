@@ -37,12 +37,12 @@ async function findUser(email: string) {
 }
 
 async function listEditors() {
-  const { data: memberships, error } = await admin.from('editors').select('user_id,role').order('role', { ascending: false });
+  const { data: memberships, error } = await admin.from('editors').select('user_id,role,status').order('role', { ascending: false });
   if (error) throw error;
   return await Promise.all((memberships || []).map(async membership => {
     const { data, error: userError } = await admin.auth.admin.getUserById(membership.user_id);
     if (userError) throw userError;
-    return { id: membership.user_id, email: data.user.email, role: membership.role };
+    return { id: membership.user_id, email: data.user.email, role: membership.role, status: membership.status };
   }));
 }
 
@@ -66,52 +66,59 @@ Deno.serve(async request => {
     if (!token) return response({ error: 'Masuk sebagai superadmin terlebih dahulu.' }, 401, corsOrigin);
     const { data: auth, error: authError } = await admin.auth.getUser(token);
     if (authError || !auth.user) return response({ error: 'Sesi tidak valid. Masuk kembali.' }, 401, corsOrigin);
-    const { data: membership, error: roleError } = await admin.from('editors')
-      .select('role').eq('user_id', auth.user.id).single();
-    if (roleError || membership?.role !== 'superadmin')
-      return response({ error: 'Hanya superadmin yang dapat mengelola editor.' }, 403, corsOrigin);
-
     const input = await request.json();
+    const { data: membership, error: roleError } = await admin.from('editors')
+      .select('role,status').eq('user_id', auth.user.id).single();
+
+    if (input?.action === 'activate') {
+      if (roleError || membership?.role !== 'admin' || membership.status !== 'pending')
+        return response({ error: 'Akun ini tidak menunggu aktivasi.' }, 403, corsOrigin);
+      const password = String(input.password || '');
+      if (password.length < 10) return response({ error: 'Sandi baru minimal 10 karakter.' }, 400, corsOrigin);
+      const { error: passwordError } = await admin.auth.admin.updateUserById(auth.user.id, { password });
+      if (passwordError) throw passwordError;
+      const { data, error } = await admin.from('editors').update({ status: 'active' })
+        .eq('user_id', auth.user.id).eq('status', 'pending').select('user_id');
+      if (error) throw error;
+      if (!data?.length) return response({ error: 'Aktivasi akun tidak ditemukan.' }, 409, corsOrigin);
+      return response({ ok: true }, 200, corsOrigin);
+    }
+
+    if (roleError || membership?.role !== 'superadmin' || membership.status !== 'active')
+      return response({ error: 'Hanya superadmin yang dapat mengelola editor.' }, 403, corsOrigin);
     if (input?.action === 'list') return response({ admins: await listEditors() }, 200, corsOrigin);
 
-    if (input?.action === 'add') {
+    if (input?.action === 'create') {
       const email = String(input.email || '').trim().toLowerCase();
+      const password = String(input.password || '');
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254)
         return response({ error: 'Alamat email tidak valid.' }, 400, corsOrigin);
-      let user = await findUser(email);
-      let invited = false;
-      let activationLink: string | null = null;
-      const redirectTo = `${siteOrigin}/pu_testing/pages/admin/accept.html`;
-      if (!user) {
-        const invite = await admin.auth.admin.inviteUserByEmail(email, { redirectTo });
-        if (!invite.error) {
-          user = invite.data.user;
-          invited = true;
-        } else if (invite.error.status === 429
-          || ['over_email_send_rate_limit', 'email_address_not_authorized'].includes(invite.error.code || '')) {
-          // generateLink does not send email, so it works with the default mailer's limits.
-          const link = await admin.auth.admin.generateLink({ type: 'invite', email, options: { redirectTo } });
-          if (link.error) throw link.error;
-          if (!link.data.user || !link.data.properties?.action_link) throw new Error('Tautan aktivasi gagal dibuat.');
-          user = link.data.user;
-          activationLink = link.data.properties.action_link;
-        } else throw invite.error;
-      } else if (!user.email_confirmed_at) {
-        const link = await admin.auth.admin.generateLink({ type: 'recovery', email, options: { redirectTo } });
-        if (link.error) throw link.error;
-        if (!link.data.properties?.action_link) throw new Error('Tautan aktivasi gagal dibuat.');
-        activationLink = link.data.properties.action_link;
+      if (password.length < 10) return response({ error: 'Sandi sementara minimal 10 karakter.' }, 400, corsOrigin);
+      const existing = await findUser(email);
+      if (existing) {
+        const { data: current, error } = await admin.from('editors').select('user_id')
+          .eq('user_id', existing.id).maybeSingle();
+        if (error) throw error;
+        if (current) return response({ error: 'Email ini sudah memiliki akses admin.' }, 409, corsOrigin);
+        const { error: updateError } = await admin.auth.admin.updateUserById(existing.id, {
+          password, email_confirm: true,
+        });
+        if (updateError) throw updateError;
       }
-      if (!user) throw new Error('Akun editor tidak berhasil dibuat.');
-      const { error } = await admin.from('editors').insert({ user_id: user.id, role: 'admin' });
-      if (error) {
-        if (error.code === '23505') {
-          if (activationLink) return response({ invited: false, activationLink, admins: await listEditors() }, 200, corsOrigin);
-          return response({ error: 'Akun ini sudah memiliki akses editor.' }, 409, corsOrigin);
-        }
-        throw error;
+      const created = existing ? null : await admin.auth.admin.createUser({
+        email, password, email_confirm: true,
+      });
+      if (created?.error) throw created.error;
+      const userId = existing?.id || created?.data.user?.id;
+      if (!userId) throw new Error('Akun admin gagal dibuat.');
+      const { error: membershipError } = await admin.from('editors').insert({
+        user_id: userId, role: 'admin', status: 'pending',
+      });
+      if (membershipError) {
+        if (created) await admin.auth.admin.deleteUser(userId);
+        throw membershipError;
       }
-      return response({ invited, activationLink, admins: await listEditors() }, 200, corsOrigin);
+      return response({ reused: !!existing, admins: await listEditors() }, 200, corsOrigin);
     }
 
     if (input?.action === 'remove') {

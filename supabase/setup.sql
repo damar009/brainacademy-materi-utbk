@@ -8,7 +8,8 @@ create table if not exists public.pages (
 
 create table if not exists public.editors (
   user_id uuid primary key references auth.users(id) on delete cascade,
-  role text not null default 'admin' check (role in ('admin', 'superadmin'))
+  role text not null default 'admin' check (role in ('admin', 'superadmin')),
+  status text not null default 'active' check (status in ('active', 'pending'))
 );
 
 create unique index if not exists one_superadmin on public.editors (role)
@@ -18,7 +19,7 @@ create or replace function public.is_superadmin()
 returns boolean language sql stable security definer set search_path = '' as $$
   select exists (
     select 1 from public.editors
-    where user_id = (select auth.uid()) and role = 'superadmin'
+    where user_id = (select auth.uid()) and role = 'superadmin' and status = 'active'
   );
 $$;
 revoke all on function public.is_superadmin() from public, anon;
@@ -36,13 +37,13 @@ create policy "Public can read pages" on public.pages
   for select to anon, authenticated using (true);
 create policy "Editors can create pages" on public.pages
   for insert to authenticated with check (
-    exists (select 1 from public.editors where user_id = (select auth.uid()))
+    exists (select 1 from public.editors where user_id = (select auth.uid()) and status = 'active')
   );
 create policy "Editors can update pages" on public.pages
   for update to authenticated using (
-    exists (select 1 from public.editors where user_id = (select auth.uid()))
+    exists (select 1 from public.editors where user_id = (select auth.uid()) and status = 'active')
   ) with check (
-    exists (select 1 from public.editors where user_id = (select auth.uid()))
+    exists (select 1 from public.editors where user_id = (select auth.uid()) and status = 'active')
   );
 create policy "Editors can read own access" on public.editors
   for select to authenticated using (user_id = (select auth.uid()));
@@ -66,7 +67,7 @@ on conflict (id) do update set public = true, file_size_limit = excluded.file_si
 create policy "Editors can upload images" on storage.objects
   for insert to authenticated with check (
     bucket_id = 'materi-images'
-    and exists (select 1 from public.editors where user_id = (select auth.uid()))
+    and exists (select 1 from public.editors where user_id = (select auth.uid()) and status = 'active')
   );
 
 -- Setelah membuat akun melalui Authentication > Users, jalankan secara terpisah:
