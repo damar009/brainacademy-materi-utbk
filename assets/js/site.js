@@ -34,7 +34,7 @@ function navigation() {
 function footer() {return `<footer class="site-footer"><p>Brain Academy by Ruangguru · Tim Pembuat Bahan Ajar</p><a href="pages/admin/index.html">Kelola konten</a></footer>`;}
 function card(title, icon, body, id='') {return `<section class="card-materi"${id ? ` id="${id}"` : ''}><div class="card-materi__header"><span class="card-materi__icon" aria-hidden="true">${icon}</span><h2>${esc(title)}</h2></div>${body}</section>`;}
 function breadcrumb(title) {return `<div class="breadcrumb"><a href="index.html">Beranda</a><span aria-hidden="true">/</span><a href="${sectionURL(current)}">${esc(sectionName(current))}</a>${number ? `<span aria-hidden="true">/</span><span aria-current="page">${esc(title || `page ${number}`)}</span>` : ''}</div>`;}
-function renderImage(item){const src=String(item?.src||'');if(!/^pages\/[a-z0-9/-]+\/images\/[a-z0-9-]+\.(png|jpg|webp)$/.test(src))return '';return `<figure class="content-image"><img src="${esc(src)}" alt="${esc(item.alt||'')}" loading="lazy">${item.caption?`<figcaption>${esc(item.caption)}</figcaption>`:''}</figure>`}
+function renderImage(item){const src=window.contentStore?.imageUrl(String(item?.src||''))||'';if(!src)return '';return `<figure class="content-image"><img src="${esc(src)}" alt="${esc(item.alt||'')}" loading="lazy">${item.caption?`<figcaption>${esc(item.caption)}</figcaption>`:''}</figure>`}
 function renderImages(items){return (items||[]).map(renderImage).join('')}
 function homeImagesAt(data,place){return renderImages((data.images||[]).filter(item=>(item.placement||'overview')===place))}
 function renderHome(data) {
@@ -59,9 +59,7 @@ function renderHub(data) {
 async function loadHubTitles() {
   await Promise.all([...document.querySelectorAll('.page-tile[data-slot]')].map(async tile=>{
     try {
-      const response=await fetch(`pages/${current}/page-${tile.dataset.slot}/file.json`,{cache:'no-store'});
-      if(!response.ok)return;
-      const data=await response.json();
+      const data=await window.contentStore.page(`${current}/page-${tile.dataset.slot}`);
       if(typeof data.title==='string')tile.querySelector('strong').textContent=data.title;
       if(typeof data.description==='string')tile.querySelector('small').textContent=data.description;
     } catch(error) { console.warn('Judul halaman tidak dapat dimuat:',tile.dataset.slot,error); }
@@ -189,5 +187,5 @@ function initQuiz(data) {
   }
   show();
 }
-async function start(){try{const path=number?`pages/${current}/page-${number}/file.json`:`pages/${current}/file.json`;const response=await fetch(path,{cache:'no-store'});if(!response.ok)throw new Error(`HTTP ${response.status}`);const data=await response.json();document.title=number?`${data.title} · ${sectionName(current)} · Brain Academy`:`${data.title} · Brain Academy`;app.innerHTML=current==='beranda'?renderHome(data):!number?renderHub(data):current==='materi'?renderMaterial(data):current==='contoh-soal'?renderExample(data):renderPractice(data);await renderMath(app);const toggle=document.querySelector('.nav-toggle');toggle.addEventListener('click',()=>{const open=toggle.getAttribute('aria-expanded')!=='true';toggle.setAttribute('aria-expanded',String(open));document.querySelector('.nav-links').classList.toggle('is-open',open)});document.querySelector('#material-jump-select')?.addEventListener('change',event=>{const target=document.getElementById(event.target.value);target?.scrollIntoView({behavior:'smooth',block:'start'})});if(current==='materi'&&number)initMaterialTOC();if(current!=='beranda'&&!number)loadHubTitles();if(current==='contoh-soal'&&number)initExampleToggle();if(current==='latihan-soal'&&number)initQuiz(data)}catch(error){app.innerHTML=`<main class="error-state"><h1>Konten belum dapat dimuat</h1><p>Jalankan proyek melalui server lokal agar berkas JSON dapat dibaca.</p><a href="index.html">Coba lagi</a></main>`;console.error(error)}}
+async function start(){try{await window.contentStore.ready;const id=number?`${current}/page-${number}`:current;const data=await window.contentStore.page(id);document.title=number?`${data.title} · ${sectionName(current)} · Brain Academy`:`${data.title} · Brain Academy`;app.innerHTML=current==='beranda'?renderHome(data):!number?renderHub(data):current==='materi'?renderMaterial(data):current==='contoh-soal'?renderExample(data):renderPractice(data);await renderMath(app);const toggle=document.querySelector('.nav-toggle');toggle.addEventListener('click',()=>{const open=toggle.getAttribute('aria-expanded')!=='true';toggle.setAttribute('aria-expanded',String(open));document.querySelector('.nav-links').classList.toggle('is-open',open)});document.querySelector('#material-jump-select')?.addEventListener('change',event=>{const target=document.getElementById(event.target.value);target?.scrollIntoView({behavior:'smooth',block:'start'})});if(current==='materi'&&number)initMaterialTOC();if(current!=='beranda'&&!number)loadHubTitles();if(current==='contoh-soal'&&number)initExampleToggle();if(current==='latihan-soal'&&number)initQuiz(data)}catch(error){app.innerHTML=`<main class="error-state"><h1>Konten belum dapat dimuat</h1><p>Periksa koneksi dan konfigurasi Supabase, lalu coba lagi.</p><a href="index.html">Coba lagi</a></main>`;console.error(error)}}
 start();

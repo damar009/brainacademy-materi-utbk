@@ -4,6 +4,25 @@ Situs materi Penalaran Umum berbasis HTML, CSS, JavaScript, dan JSON. Tampilan h
 
 ## Menjalankan
 
+### Editor online dengan Supabase dan GitHub Pages
+
+1. Buat proyek Supabase. Di **SQL Editor**, jalankan [supabase/setup.sql](supabase/setup.sql).
+2. Di **Authentication > Providers > Email**, matikan pendaftaran pengguna baru. Di **Authentication > Users**, buat atau undang akun editor. Jangan gunakan akun awal server lokal untuk situs online.
+3. Daftarkan akun itu sebagai editor lewat SQL Editor:
+
+   ```sql
+   insert into public.editors (user_id)
+   select id from auth.users where email = 'email-anda@example.com';
+   ```
+
+4. Isi `url` dan **publishable key** dari proyek Supabase di `assets/supabase-config.json`, lalu commit dan push. Publishable key memang boleh berada di browser; jangan pernah memasukkan secret key atau service role key. Setelah mengubah konfigurasi, tunggu GitHub Pages selesai menerbitkan commit baru.
+5. Atur **Authentication → URL Configuration → Site URL** ke `https://damar009.github.io/pu_testing/pages/admin/accept.html`. Undang akun editor dari **Authentication → Users**. Penerima membuka tautan undangan dan membuat sandi di halaman aktivasi.
+6. Buka halaman `/pages/admin/index.html` di situs GitHub Pages dan masuk dengan akun editor Supabase. Setelah disimpan, konten halaman tersimpan di database dan langsung dibaca oleh halaman publik. Halaman yang belum pernah disimpan tetap memakai `file.json` dari repository. Gambar baru disimpan di Supabase Storage.
+
+Perubahan editor online **tidak otomatis menjadi commit GitHub**. Simpan cadangan database dan Storage di Supabase sesuai kebutuhan. Untuk menambah atau mencabut akses editor, gunakan Supabase Authentication dan tabel `public.editors`. Panel manajemen admin lama hanya berlaku untuk server lokal.
+
+### Server lokal
+
 Butuh Node.js 18 atau lebih baru. Jalankan `npm install` jika dependensi belum terpasang.
 
 ```sh

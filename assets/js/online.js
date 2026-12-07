@@ -1,0 +1,97 @@
+(function () {
+  const base = document.querySelector('base')?.href || location.href;
+  const sessionKey = 'nalar_supabase_session';
+  let configPromise;
+  const config = () => configPromise ??= fetch(new URL('assets/supabase-config.json', base), {cache:'no-store'})
+    .then(response => response.ok ? response.json() : null)
+    .then(value => value && /^https:\/\/[^/]+\.supabase\.co\/?$/.test(value.url || '') && value.publishableKey ? {
+      url:value.url.replace(/\/$/, ''), key:value.publishableKey
+    } : null);
+  const stored = () => { try { return JSON.parse(localStorage.getItem(sessionKey) || 'null') } catch { return null } };
+  const remember = session => session ? localStorage.setItem(sessionKey, JSON.stringify(session)) : localStorage.removeItem(sessionKey);
+  async function request(path, {method='GET', body, token, headers={}}={}) {
+    const settings = await config();
+    if (!settings) throw new Error('Supabase belum dikonfigurasi. Isi assets/supabase-config.json.');
+    const response = await fetch(settings.url + path, {method, headers:{apikey:settings.key, ...(token ? {Authorization:`Bearer ${token}`} : {}), ...headers}, body});
+    const data = await response.json().catch(() => null);
+    if (!response.ok) throw new Error(data?.msg || data?.error_description || data?.message || data?.error || `HTTP ${response.status}`);
+    return data;
+  }
+  async function accessToken() {
+    let session = stored();
+    if (!session) return null;
+    if (Date.now() < session.expires_at * 1000 - 60000) return session.access_token;
+    try {
+      session = await request('/auth/v1/token?grant_type=refresh_token', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({refresh_token:session.refresh_token})});
+      remember({...session, expires_at:Math.floor(Date.now()/1000)+session.expires_in});
+      return session.access_token;
+    } catch { remember(null); return null }
+  }
+  const localPage = async id => {
+    const response = await fetch(new URL(`pages/${id}/file.json`, base), {cache:'no-store'});
+    if (!response.ok) throw new Error(`Konten ${id} tidak ditemukan.`);
+    return response.json();
+  };
+  async function page(id) {
+    if (!/^(beranda|materi|contoh-soal|latihan-soal)(\/page-([1-9]|1\d|20))?$/.test(id)) throw new Error('Halaman tidak valid.');
+    if (await config()) {
+      const rows = await request(`/rest/v1/pages?id=eq.${encodeURIComponent(id)}&select=content`);
+      if (rows.length) return rows[0].content;
+    }
+    return localPage(id);
+  }
+  async function editor() {
+    const token = await accessToken();
+    if (!token) return null;
+    const user = await request('/auth/v1/user', {token});
+    const rows = await request(`/rest/v1/editors?user_id=eq.${encodeURIComponent(user.id)}&select=user_id`, {token});
+    return rows.length ? user : null;
+  }
+  async function login(email, password) {
+    const session = await request('/auth/v1/token?grant_type=password', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({email,password})});
+    remember({...session, expires_at:Math.floor(Date.now()/1000)+session.expires_in});
+    try { if (!await editor()) throw new Error('Akun ini belum diberi akses editor.'); }
+    catch (error) { remember(null); throw error }
+  }
+  async function acceptInvite(fragment, password) {
+    const params = new URLSearchParams(fragment.replace(/^#/, ''));
+    const access = params.get('access_token');
+    const refresh = params.get('refresh_token');
+    const expires = Number(params.get('expires_in')) || 3600;
+    if (!access || !refresh) throw new Error('Tautan undangan tidak valid atau sudah kedaluwarsa. Minta undangan baru.');
+    remember({access_token:access, refresh_token:refresh, expires_at:Math.floor(Date.now()/1000)+expires});
+    try {
+      if (!await editor()) throw new Error('Akun ini belum diberi akses editor.');
+      await request('/auth/v1/user', {method:'PUT', token:access, headers:{'Content-Type':'application/json'}, body:JSON.stringify({password})});
+    } catch (error) { remember(null); throw error }
+  }
+  async function save(id, content) {
+    const token = await accessToken();
+    if (!token) throw new Error('Sesi habis. Masuk kembali.');
+    await request('/rest/v1/pages?on_conflict=id', {method:'POST', token, headers:{'Content-Type':'application/json', Prefer:'resolution=merge-duplicates,return=minimal'}, body:JSON.stringify({id,content})});
+  }
+  async function upload(id, file) {
+    const token = await accessToken();
+    if (!token) throw new Error('Sesi habis. Masuk kembali.');
+    const settings = await config();
+    const ext = file.type === 'image/png' ? 'png' : file.type === 'image/jpeg' ? 'jpg' : file.type === 'image/webp' ? 'webp' : null;
+    if (!ext) throw new Error('Gunakan gambar PNG, JPG, atau WebP.');
+    const name = `${id}/${crypto.randomUUID()}.${ext}`;
+    const response = await fetch(`${settings.url}/storage/v1/object/materi-images/${name}`, {method:'POST', headers:{apikey:settings.key, Authorization:`Bearer ${token}`, 'Content-Type':file.type, 'x-upsert':'false'}, body:file});
+    if (!response.ok) {const result=await response.json().catch(()=>({}));throw new Error(result.message || result.error || 'Unggah gagal.');}
+    return `${settings.url}/storage/v1/object/public/materi-images/${name}`;
+  }
+  function imageUrl(src) {
+    if (/^pages\/[a-z0-9/-]+\/images\/[a-z0-9-]+\.(png|jpg|webp)$/.test(src)) return src;
+    // The configured Storage URL is the only accepted remote image origin.
+    return settingsValue && src.startsWith(`${settingsValue.url}/storage/v1/object/public/materi-images/`) && /^https:\/\/[^"'<>\s]+\.(png|jpg|webp)$/.test(src) ? src : '';
+  }
+  let settingsValue = null;
+  const ready = config().then(value => (settingsValue=value, value));
+  async function logout() {
+    const token=await accessToken();
+    if(token) await request('/auth/v1/logout', {method:'POST', token}).catch(()=>{});
+    remember(null);
+  }
+  window.contentStore = {ready, config, page, editor, login, acceptInvite, save, upload, imageUrl, logout, accessToken, request};
+})();
