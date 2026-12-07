@@ -569,3 +569,9 @@ body[data-section="materi"][data-number] .hero__subtitle{margin-top:15px;padding
 .subtest-switch select { max-width:240px; padding:.55rem; border:1px solid #cbd5e1; border-radius:8px; background:white; color:#24354b; font:inherit; }
 .site-nav .nav-links { flex-wrap:wrap; }
 @media(max-width:640px) { .subtest-switch { flex-direction:column; align-items:stretch; } .subtest-switch select { max-width:100%; width:100%; } }
+
+/* Inline emphasis stays visible even inside text containers with their own typography. */
+#main-content strong { font-weight:800; }
+#main-content em { font-style:italic; }
+#main-content del { text-decoration:line-through; }
+.option-btn .option-copy { flex:1 1 auto; min-width:0; }

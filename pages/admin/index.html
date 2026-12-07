@@ -7,7 +7,7 @@
     <base href="../../">
     <title>Kelola Konten · Nalar UTBK</title>
     <link rel="stylesheet" href="assets/css/site.css">
-    <link rel="stylesheet" href="pages/admin/style.css">
+    <link rel="stylesheet" href="pages/admin/style.css?v=2">
 </head>
 
 <body>
@@ -36,17 +36,19 @@
                 </div>
             </div>
             <section id="page-picker" class="page-picker" aria-label="Pilih halaman untuk diedit" hidden><label class="page-picker-search">Subtes<select id="editor-subtest" aria-label="Subtes yang dikelola"></select></label><button id="add-content-page" type="button">+ Tambah halaman</button><div class="page-picker-tabs" id="page-picker-tabs"></div><label class="page-picker-search" for="page-search">Cari halaman<input id="page-search" type="search" placeholder="Cari judul atau nomor halaman..."></label><div id="page-picker-results" class="page-picker-results"></div></section>
-            <div class="fold-toolbar"><strong>Isi halaman</strong><div><button id="expand-all" type="button">Buka semua</button><button id="collapse-all" type="button">Tutup semua</button></div></div>
+            <div class="fold-toolbar"><strong>Isi halaman</strong><div><button id="expand-all" type="button">Buka semua</button><button id="collapse-all" type="button">Tutup semua</button><button id="writing-guide-open" type="button">Panduan penulisan</button></div></div>
             <div id="visual-editor"></div>
-            <details class="json-advanced" id="json-advanced"><summary>Editor JSON lanjutan</summary><p>Gunakan untuk struktur yang belum tersedia dalam formulir. Perubahan di sini akan dipakai saat disimpan.</p><textarea id="json-editor" spellcheck="false" aria-label="Data JSON halaman"></textarea></details>
+            <details class="json-advanced" id="json-advanced"><summary>Editor JSON lanjutan</summary><p>Gunakan untuk struktur yang belum tersedia dalam formulir. Perubahan di sini akan dipakai saat disimpan.</p><p class="json-writing-hint">Di JSON, tulis kutip dua dalam kalimat sebagai <code>\&quot;</code>, backslash sebagai <code>\\</code>, dan baris baru sebagai <code>\n</code>. Editor visual menangani penulisan ini secara otomatis. <button type="button" data-writing-guide="json">Lihat contoh JSON</button></p><textarea id="json-editor" spellcheck="false" aria-label="Data JSON halaman"></textarea></details>
             <div class="editor-bottom"><span id="editor-status" role="status"></span><button id="save-button"
                     class="button button-dark" type="button">Simpan perubahan</button></div>
         </section>
         <div id="toast" class="admin-toast" role="status" aria-live="polite" hidden></div>
     </main>
+    <script defer src="assets/js/formatting.js?v=1"></script>
     <script defer src="assets/js/catalog.js?v=1"></script>
     <script defer src="assets/js/online.js?v=8"></script>
-    <script defer src="pages/admin/script.js?v=7"></script>
+    <script defer src="pages/admin/formatting.js?v=1"></script>
+    <script defer src="pages/admin/script.js?v=8"></script>
 </body>
 
 </html>

@@ -125,3 +125,13 @@ ID Penalaran Umum tetap `materi/page-1`, dan seterusnya; tautan HTML lama tetap 
 Materi **Pengenalan Subtes …** tampil paling awal. Sebelum disimpan melalui editor, isinya dibentuk dari profil subtes di katalog dan informasi beranda yang tersimpan. Pengenalan Penalaran Umum mengambil profil dan komponen `generalReasoning` dari beranda lama, sehingga data online yang ada tetap digunakan. Setelah editor menyimpan materi pengenalan, materi itu memakai isinya sendiri. Data umum `framework`, `testGroups`, dan `source` tetap dikelola dari Beranda. Informasi jumlah soal dan waktu berasal dari data beranda yang ada; perbarui sesuai kerangka tahun yang digunakan.
 
 Daftar publik hanya memuat judul dan deskripsi. Membaca isi materi, contoh, dan latihan tetap membutuhkan akun aktif. `file.json` seluruh subtes diabaikan Git untuk menjaga pola penyimpanan konten di Supabase.
+
+## Format teks di editor
+
+Kolom deskripsi, teks materi, butir daftar, pertanyaan, pilihan jawaban, dan pembahasan mendukung `**bold**`, `*italic*`, `~~strikethrough~~`, serta gabungannya. Toolbar muncul ketika kolom aktif; pilih teks lalu tekan tombol format. Ctrl/Cmd+B dan Ctrl/Cmd+I juga tersedia. Hapus format membersihkan seleksi, atau seluruh kolom bila tidak ada seleksi. Judul dan kunci jawaban tetap berupa teks biasa.
+
+Tombol **Lihat pratinjau** di bawah setiap kolom memperbarui hasil saat mengetik, termasuk rumus KaTeX. Pilihan jawaban ditampilkan per baris sebagai opsi A, B, dan seterusnya. **Panduan penulisan** di samping Buka semua/Tutup semua menjelaskan tanda baca, format, rumus, dan JSON; tombol ? membuka bagian format dan panel JSON memiliki tautan bantuannya sendiri.
+
+Kutip satu dan dua ditulis langsung di formulir visual. Dalam JSON, kutip dua pada kalimat ditulis `\"`, backslash ditulis `\\`, dan baris baru ditulis `\n`. Contoh rumus sebaris di formulir visual: `$\frac{1}{2}$`; string JSON yang sama adalah `"$\\frac{1}{2}$"`. Toolbar mempertahankan teks di dalam pembatas rumus. Untuk tanda bintang, tilde, atau dolar literal, gunakan `\*`, `\~`, atau `\$`. Garis bawah ditampilkan sebagai teks biasa. HTML selalu ditampilkan sebagai teks.
+
+Parser bersama berada di `assets/js/formatting.js`; editor dan laman pembaca memakai aturan yang sama. Format disimpan dalam string konten yang sudah ada, sehingga fitur ini tidak membutuhkan migration Supabase. Penerbitan memerlukan berkas JavaScript/CSS dan HTML yang sudah diperbarui.

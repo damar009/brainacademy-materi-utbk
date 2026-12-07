@@ -20,3 +20,39 @@ details.edit-card,details.content-card,details.home-block,details.generic-item{d
 .account-email{color:#587087;font-size:.86rem;overflow-wrap:anywhere}
 .profile-actions{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 0}.profile-actions .button{text-decoration:none}.profile-grid:has(#email-card[hidden]){grid-template-columns:minmax(0,1fr)}.temporary-password{margin:16px 0;padding:16px;border:1px solid #e1c86f;border-radius:10px;background:#fff9e5;color:#21436e}.temporary-password code{display:block;overflow-wrap:anywhere;font-size:16px;margin:8px 0}.role-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.role-controls select{min-height:36px;border:1px solid #bcd2e4;border-radius:7px;background:#fff;color:#24537b;font:inherit}.role-controls button{border:1px solid #bcd2e4;background:#fff;color:#24537b;border-radius:7px;padding:7px 11px;cursor:pointer;font-weight:700}.role-controls button.danger{color:#a23535;border-color:#edc7c7}
 .role-controls label{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700}.role-controls input{width:150px;min-height:36px;margin:0;border:1px solid #bcd2e4;border-radius:7px;padding:6px 8px;font:inherit}
+
+/* Inline formatting controls appear beside the active field. */
+.format-field { min-width:0; }
+.format-field>label { display:block; margin:0 0 7px; color:#385b76; font-size:13px; font-weight:700; }
+.format-tools { display:none; align-items:center; flex-wrap:wrap; gap:5px; padding:7px; border:1px solid #c9dce9; border-bottom:0; border-radius:9px 9px 0 0; background:#f0f7fc; }
+.format-field:focus-within .format-tools,.format-field.is-active .format-tools { display:flex; }
+.format-tools button,.format-preview-toggle { min-height:32px; padding:5px 10px; border:1px solid #b8cddd; border-radius:6px; background:white; color:#21436e; font:inherit; font-size:12px; cursor:pointer; }
+.format-tools button { min-width:32px; }
+.format-tools b { font-weight:800; }.format-tools i { font-style:italic; }
+.format-field textarea { display:block; width:100%; margin:0!important; }
+.format-field:focus-within textarea,.format-field.is-active textarea { border-top-left-radius:0; border-top-right-radius:0; }
+.format-hint { display:block; margin:6px 0; color:#60788b; font-size:11px; line-height:1.5; }
+.format-preview-toggle { justify-self:start; margin:4px 0; }
+.format-preview { padding:14px; margin-top:8px; border:1px solid #c9dce9; border-radius:9px; background:#f8fbfd; }
+.format-preview[hidden] { display:none; }
+.format-preview-label { display:block; margin-bottom:10px; color:#61788b; font-size:11px; text-transform:uppercase; letter-spacing:.05em; }
+.format-preview-body { color:#273e52; font-size:14px; line-height:1.8; overflow-wrap:anywhere; }
+.format-preview-body strong { font-weight:800; }.format-preview-body em { font-style:italic; }
+.format-preview-body del { text-decoration:line-through; }.format-preview-body ol { padding-left:25px; margin:0; }
+.format-preview-body li { margin:5px 0; }.format-preview-empty { color:#72889a; }
+.format-preview-status { display:block; margin-top:6px; color:#9b3939; }
+.writing-guide-header { display:flex; justify-content:space-between; align-items:center; gap:16px; position:sticky; top:0; background:#fff; padding:4px 0 12px; z-index:1; }
+#writing-guide { width:min(780px,calc(100vw - 32px)); max-height:85vh; padding:24px; border:1px solid #cbdbe8; border-radius:14px; color:#273e52; box-sizing:border-box; }
+#writing-guide::backdrop { background:#142d4d88; }
+#writing-guide h2 { margin:0; font-size:21px; color:#21436e; }
+#writing-guide p { font-size:14px; line-height:1.75; }
+#writing-guide details { margin:15px 0; padding:12px 0; border-top:1px solid #dbe6ee; }
+#writing-guide summary { cursor:pointer; font-weight:800; color:#21436e; }
+#writing-guide button,.json-writing-hint button { border:1px solid #b8cddd; border-radius:7px; background:#f0f7fc; color:#21436e; padding:8px 12px; font:inherit; cursor:pointer; }
+#writing-guide code,.json-writing-hint code { font-family:ui-monospace,monospace; background:#edf3f7; padding:2px 4px; border-radius:4px; overflow-wrap:anywhere; }
+#writing-guide table { width:100%; border-collapse:collapse; margin:12px 0; font-size:13px; }
+#writing-guide th,#writing-guide td { border:1px solid #d5e2eb; padding:9px; text-align:left; }
+#writing-guide pre { overflow:auto; padding:12px; background:#edf3f7; border-radius:8px; font-size:12px; }
+#writing-guide :focus-visible,.format-tools button:focus-visible,.format-preview-toggle:focus-visible { outline:3px solid #d9a900; outline-offset:2px; }
+.fold-toolbar>div { flex-wrap:wrap; }
+@media(max-width:600px){ #writing-guide{padding:16px;} .format-tools{gap:4px;} .format-tools button{padding:6px 8px;} }

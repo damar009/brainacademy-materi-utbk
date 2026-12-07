@@ -7,6 +7,7 @@ import * as path from 'node:path';
 import os from 'node:os';
 const catalogSource=await fs.readFile(new URL('../assets/js/catalog.js',import.meta.url),'utf8');
 const onlineSource=await fs.readFile(new URL('../assets/js/online.js',import.meta.url),'utf8');
+const formatSource=await fs.readFile(new URL('../assets/js/formatting.js',import.meta.url),'utf8');
 const siteSource=await fs.readFile(new URL('../assets/js/site.js',import.meta.url),'utf8');
 const context={};vm.runInNewContext(catalogSource,context);const catalog=context.learningCatalog;
 
@@ -43,7 +44,7 @@ test('introduction retains the PU profile and renderer uses the selected subtest
   const intro=catalog.starter('materi/pengenalan',{generalReasoning:{description:'Profil tersimpan',components:[{title:'Induktif',description:'Mencari pola',questions:10,minutes:10}]}});
   assert.match(JSON.stringify(intro),/Profil tersimpan/);assert.match(JSON.stringify(intro),/10 soal/);
   const ctx={URLSearchParams,location:{search:'?subtes=pk&kategori=materi&halaman=pengenalan'},document:{body:{dataset:{learning:'true'}},getElementById:()=>({})},window:{contentStore:{imageUrl:x=>x}}};
-  vm.runInNewContext(catalogSource+'\n'+siteSource.replace(/start\(\);\s*$/,''),ctx);
+  vm.runInNewContext(formatSource+'\n'+catalogSource+'\n'+siteSource.replace(/start\(\);\s*$/,''),ctx);
   ctx.intro=catalog.starter('pk/materi/pengenalan');
   const html=vm.runInNewContext('renderMaterial(intro)',ctx);
   assert.match(html,/MODUL PENGETAHUAN KUANTITATIF/);assert.match(html,/subtes=pk&kategori=contoh-soal/);assert.doesNotMatch(html,/MODUL PENALARAN UMUM/);
