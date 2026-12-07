@@ -6,7 +6,7 @@ form.addEventListener('submit', async event => {
   button.disabled = true;
   status.textContent = 'Meminta tautan pemulihan...';
   try {
-    if (!await window.contentStore.config()) throw new Error('Pemulihan sandi hanya tersedia untuk akun admin online.');
+    if (!await window.contentStore.config()) throw new Error('Pemulihan sandi hanya tersedia untuk akun online.');
     const email = document.getElementById('recovery-email').value.trim();
     await window.contentStore.request('/auth/v1/recover', {
       method: 'POST',

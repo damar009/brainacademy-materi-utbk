@@ -120,6 +120,41 @@ Deno.serve(async request => {
       return response({ admins: await listEditors(membership.role) }, 200, corsOrigin);
     }
 
+    if (input?.action === 'change-role' || input?.action === 'reset') {
+      if (membership.role !== 'superadmin')
+        return response({ error: 'Hanya superadmin yang dapat mengubah role atau mereset sandi akun lain.' }, 403, corsOrigin);
+      const id = String(input.id || '');
+      if (!/^[0-9a-f-]{36}$/i.test(id) || id === auth.user.id)
+        return response({ error: 'Akun tidak valid untuk tindakan ini.' }, 400, corsOrigin);
+      const { data: target, error: lookupError } = await admin.from('editors')
+        .select('role,status').eq('user_id', id).maybeSingle();
+      if (lookupError) throw lookupError;
+      if (!target || target.role === 'superadmin')
+        return response({ error: 'Akun ini tidak dapat diubah.' }, 403, corsOrigin);
+      if (input.action === 'change-role') {
+        const role = String(input.role || '');
+        if (!rank[role] || role === 'superadmin')
+          return response({ error: 'Role tidak valid.' }, 400, corsOrigin);
+        const fullName = typeof input.fullName === 'string' ? input.fullName.trim().replace(/\s+/g, ' ') : '';
+        if (role === 'user' && (fullName.length < 2 || fullName.length > 120))
+          return response({ error: 'Nama lengkap user wajib diisi (2–120 karakter).' }, 400, corsOrigin);
+        const { error } = await admin.from('editors').update({ role, full_name: fullName || null })
+          .eq('user_id', id).neq('role', 'superadmin');
+        if (error) throw error;
+        return response({ admins: await listEditors('superadmin') }, 200, corsOrigin);
+      }
+      const temporaryPassword = `BA-${crypto.randomUUID().replaceAll('-', '')}!`;
+      const { error: statusError } = await admin.from('editors').update({ status: 'pending' })
+        .eq('user_id', id).neq('role', 'superadmin');
+      if (statusError) throw statusError;
+      const { error: passwordError } = await admin.auth.admin.updateUserById(id, { password: temporaryPassword });
+      if (passwordError) {
+        await admin.from('editors').update({ status: target.status }).eq('user_id', id);
+        throw passwordError;
+      }
+      return response({ temporaryPassword }, 200, corsOrigin);
+    }
+
     if (input?.action === 'remove') {
       const id = String(input.id || '');
       if (!/^[0-9a-f-]{36}$/i.test(id)) return response({ error: 'ID editor tidak valid.' }, 400, corsOrigin);

@@ -10,7 +10,7 @@ if (isRecovery) {
 }
 if (linkParams.has('access_token')) {
   inviteMessage.textContent = isRecovery
-    ? 'Buat sandi baru untuk akun admin Anda.'
+    ? 'Buat sandi baru untuk akun Anda.'
     : 'Buat sandi untuk mengaktifkan akun editor.';
   inviteForm.hidden = false;
 } else {
@@ -30,7 +30,7 @@ inviteForm.addEventListener('submit', async event => {
   inviteMessage.textContent = isRecovery ? 'Menyimpan sandi baru...' : 'Mengaktifkan akun...';
   try {
     await window.contentStore.acceptInvite(inviteFragment, password);
-    location.replace(new URL('pages/admin/index.html', document.baseURI));
+    location.replace(window.contentStore.postLoginDestination());
   } catch (error) {
     inviteMessage.textContent = error.message;
     button.disabled = false;

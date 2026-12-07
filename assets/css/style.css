@@ -559,5 +559,7 @@ body[data-section="materi"][data-number] .hero__subtitle{margin-top:15px;padding
 
 .access-gate{max-width:520px;margin:80px auto;padding:28px;background:#fff;border:1px solid #d9e7f1;border-radius:16px;box-shadow:0 12px 36px #14365a14}.access-gate h1{margin-top:0}.access-gate form{display:grid;gap:14px;margin:22px 0}.access-gate label{display:grid;gap:6px;font-weight:650}.access-gate input{width:100%;box-sizing:border-box;padding:12px;border:1px solid #aabfd0;border-radius:8px;font:inherit}.access-gate button{justify-self:start;padding:11px 25px;border:0;border-radius:8px;background:#21436e;color:#fff;font:inherit;font-weight:700;cursor:pointer}.access-gate [role=alert]{color:#9c3030}.site-footer button{border:0;background:none;color:inherit;text-decoration:underline;cursor:pointer;font:inherit}
 
+/* Atribut hidden tetap berlaku pada tautan navigasi yang memiliki display khusus. */
+#site-login-link[hidden],#site-profile-link[hidden],#site-editor-link[hidden],#site-logout[hidden]{display:none!important}
 /* Lapisan watermark hanya menutupi #main-content; header dan navbar tetap bersih. */
 .confidential-watermark{position:absolute;inset:0;z-index:1000;background-repeat:repeat;background-position:0 0;pointer-events:none;user-select:none;-webkit-user-select:none}

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="../../">
+  <title>Masuk · Brain Academy</title>
+  <link rel="stylesheet" href="assets/css/site.css">
+  <link rel="stylesheet" href="pages/login/style.css">
+</head>
+<body>
+  <header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">✦</span><span class="brand-name">BRAIN <span>ACADEMY</span><small>By Ruangguru</small></span></a><a class="login-back" href="index.html">← Beranda</a></header>
+  <main class="login-wrap">
+    <section class="login-card" aria-labelledby="login-title">
+      <p class="login-eyebrow">AKUN PEMBELAJARAN</p>
+      <h1 id="login-title">Masuk</h1>
+      <p id="login-intro">Masuk dengan email dan sandi akun Anda.</p>
+      <form id="login-form">
+        <label for="login-email">Email</label><input id="login-email" type="email" autocomplete="username" required>
+        <label for="login-password">Sandi</label><input id="login-password" type="password" autocomplete="current-password" required>
+        <button type="submit">Masuk</button>
+      </form>
+      <p id="login-status" role="alert" aria-live="polite"></p>
+      <a id="forgot-link" href="pages/admin/forgot.html">Lupa sandi?</a>
+    </section>
+  </main>
+  <script defer src="assets/js/online.js?v=7"></script>
+  <script defer src="pages/login/login.js"></script>
+</body>
+</html>

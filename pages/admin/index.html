@@ -20,7 +20,7 @@
             <h1>Ruang admin</h1>
             <p>Teacher admin ke atas dapat mengelola konten. Teacher dapat mengelola akun user melalui profil.</p>
         </div>
-        <section id="login-panel" class="admin-panel">
+        <section id="login-panel" class="admin-panel" hidden>
             <h2>Masuk ke akun pengelola</h2>
             <p>Masuk menggunakan email dan sandi akun Anda.</p>
             <form id="login-form"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required><label for="password">Sandi</label><input id="password" type="password"
@@ -31,7 +31,7 @@
         <section id="editor-panel" class="admin-panel" hidden>
             <div class="admin-toolbar">
                 <div class="page-picker-summary"><span>Halaman yang diedit</span><strong id="selected-page-name">Memuat...</strong><button id="toggle-page-picker" type="button" aria-expanded="false" aria-controls="page-picker">Ganti halaman <span class="picker-chevron" aria-hidden="true"></span></button><select id="page-select" hidden aria-label="Halaman aktif"></select></div>
-                <div class="admin-toolbar-actions"><span id="current-account"></span><a href="pages/admin/profile.html">Profil admin</a><a id="preview-link" target="_blank" rel="noopener"
+                <div class="admin-toolbar-actions"><span id="current-account"></span><a href="pages/admin/profile.html">Profil akun</a><a id="preview-link" target="_blank" rel="noopener"
                         href="index.html">Pratinjau halaman</a><button id="logout-button" type="button">Keluar</button>
                 </div>
             </div>
@@ -44,8 +44,8 @@
         </section>
         <div id="toast" class="admin-toast" role="status" aria-live="polite" hidden></div>
     </main>
-    <script defer src="assets/js/online.js?v=5"></script>
-    <script defer src="pages/admin/script.js?v=5"></script>
+    <script defer src="assets/js/online.js?v=7"></script>
+    <script defer src="pages/admin/script.js?v=6"></script>
 </body>
 
 </html>

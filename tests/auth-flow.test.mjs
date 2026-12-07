@@ -1,0 +1,164 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import vm from 'node:vm';
+
+const onlineSource = await readFile(new URL('../assets/js/online.js', import.meta.url), 'utf8');
+const loginSource = await readFile(new URL('../pages/login/login.js', import.meta.url), 'utf8');
+const profileSource = (await readFile(new URL('../pages/admin/profile.js', import.meta.url), 'utf8')).replace(/boot\(\);\s*$/, '');
+const rolesSource = (await readFile(new URL('../pages/admin/roles.js', import.meta.url), 'utf8')).replace(/boot\(\);\s*$/, '');
+const root = 'https://example.test/pu_testing/';
+
+test('login keeps only safe same-site destinations', async () => {
+  const location = {href:root + 'pages/materi/page-1/index.html', search:''};
+  const context = {
+    URL, URLSearchParams, location, window:{},
+    document:{querySelector:()=>({href:root})},
+    localStorage:{getItem:()=>null,setItem(){},removeItem(){}},
+    fetch:async()=>({ok:true,json:async()=>({url:'https://demo.supabase.co',publishableKey:'public'})}),
+  };
+  vm.runInNewContext(onlineSource, context);
+  const store = context.window.contentStore;
+  await store.ready;
+  const login = new URL(store.loginUrl(location.href));
+  assert.equal(login.pathname, '/pu_testing/pages/login/index.html');
+  assert.equal(login.searchParams.get('next'), 'pages/materi/page-1/index.html');
+  location.search = '?next=pages%2Fmateri%2Fpage-1%2Findex.html%23bagian-2';
+  assert.equal(store.postLoginDestination(), root + 'pages/materi/page-1/index.html#bagian-2');
+  location.search = '?next=https%3A%2F%2Fevil.test%2F';
+  assert.equal(store.postLoginDestination(), root + 'index.html');
+  location.search = '?next=pages%2Fadmin%2F..%2F..%2Fsecret';
+  assert.equal(store.postLoginDestination(), root + 'index.html');
+});
+
+async function submitLogin(roleStatus, destination) {
+  const button = {disabled:false};
+  const form = {querySelector:()=>button, addEventListener(_type, handler){this.submit=handler}};
+  const elements = {
+    'login-form':form, 'login-status':{textContent:''},
+    'login-email':{value:'person@example.test'}, 'login-password':{value:'password'},
+    'forgot-link':{hidden:false},
+  };
+  const location = {replace(url){this.redirect=url}};
+  const context = {
+    window:{contentStore:{
+      postLoginDestination:()=>destination,
+      config:async()=>({url:'https://demo.supabase.co'}),
+      editor:async()=>null,
+      login:async()=>({editorStatus:roleStatus}),
+    }},
+    document:{getElementById:id=>elements[id],baseURI:root},
+    location, URL, fetch:async()=>{throw new Error('Local API should not be called')},
+  };
+  vm.runInNewContext(loginSource, context);
+  await form.submit({preventDefault(){}});
+  return location.redirect;
+}
+
+test('successful login returns to the requested page', async () => {
+  assert.equal(await submitLogin('active', root + 'pages/materi/page-1/index.html'), root + 'pages/materi/page-1/index.html');
+  const pending = new URL(await submitLogin('pending', root + 'pages/contoh-soal/page-2/index.html'));
+  assert.equal(pending.pathname, '/pu_testing/pages/admin/activate.html');
+  assert.equal(pending.searchParams.get('next'), 'pages/contoh-soal/page-2/index.html');
+});
+
+function profileFor(role) {
+  const elements = new Map();
+  const element = id => {
+    if (!elements.has(id)) elements.set(id, {
+      hidden:true, textContent:'', innerHTML:'', value:'', required:false,
+      addEventListener(){}, setAttribute(){},
+      classList:{add(){},remove(){},toggle(){}},
+      querySelector(){return element('child:' + id)},
+    });
+    return elements.get(id);
+  };
+  const location = {href:root + 'pages/admin/profile.html', replace(url){this.redirect=url}};
+  const context = {
+    window:{contentStore:{
+      config:async()=>({url:'https://demo.supabase.co'}),
+      editor:async()=>({email:'person@example.test',fullName:'Nama Pengguna',editorRole:role,editorStatus:'active'}),
+      accessToken:async()=>'token',
+      request:async()=>({admins:[]}),
+    }},
+    document:{getElementById:element,querySelector:()=>element('confirm'),baseURI:root},
+    location, URL, FormData, setTimeout, clearTimeout, confirm:()=>true,
+  };
+  vm.runInNewContext(profileSource, context);
+  return vm.runInNewContext('boot()', context).then(() => ({element,location}));
+}
+
+test('profile exposes controls according to role', async () => {
+  const user = await profileFor('user');
+  assert.equal(user.element('email-card').hidden, true);
+  assert.equal(user.element('account-management-panel').hidden, true);
+  assert.equal(user.element('profile-editor-link').hidden, true);
+  assert.equal(user.element('profile-roles-link').hidden, true);
+  assert.equal(user.element('profile-email').textContent, 'person@example.test');
+
+  const teacher = await profileFor('teacher');
+  assert.equal(teacher.element('account-management-panel').hidden, false);
+  assert.equal(teacher.element('new-account-role').innerHTML.includes('value="user"'), true);
+  assert.equal(teacher.element('new-account-role').innerHTML.includes('value="admin"'), false);
+  assert.equal(teacher.element('profile-editor-link').hidden, true);
+
+  const admin = await profileFor('admin');
+  assert.equal(admin.element('profile-editor-link').hidden, false);
+  assert.equal(admin.element('profile-roles-link').hidden, true);
+
+  const superadmin = await profileFor('superadmin');
+  assert.equal(superadmin.element('profile-editor-link').hidden, false);
+  assert.equal(superadmin.element('profile-roles-link').hidden, false);
+  assert.equal(superadmin.element('account-management-panel').hidden, true);
+});
+
+function rolesFor(role) {
+  const elements = new Map();
+  const element = id => {
+    if (!elements.has(id)) elements.set(id, {
+      hidden:true, textContent:'', innerHTML:'', value:'', disabled:false,
+      addEventListener(_type, handler){this.handler=handler},
+      querySelector(){return element('child:' + id)},
+      scrollIntoView(){},
+    });
+    return elements.get(id);
+  };
+  const requests = [];
+  const context = {
+    window:{contentStore:{
+      config:async()=>({url:'https://demo.supabase.co'}),
+      editor:async()=>({editorRole:role,editorStatus:'active'}),
+      accessToken:async()=>'token',
+      request:async(_path,options)=>{
+        const input=JSON.parse(options.body);requests.push(input);
+        if(input.action==='reset')return {temporaryPassword:'TEMP-ONLY-ONCE'};
+        return {admins:[{id:'a'.repeat(36),email:'owner@example.test',role:'superadmin',status:'active'},
+          {id:'b'.repeat(36),email:'learner@example.test',role:'user',status:'active',full_name:'Learner'}]};
+      },
+    }},
+    document:{getElementById:element,baseURI:root},
+    location:{href:root+'pages/admin/roles.html',replace(){}},
+    URL,confirm:()=>true,fetch:async()=>{throw new Error('Local API should not be called')},
+  };
+  vm.runInNewContext(rolesSource,context);
+  return {context,element,requests};
+}
+
+test('role management is superadmin-only and shows reset password once', async () => {
+  const user=rolesFor('user');
+  await vm.runInNewContext('boot()',user.context);
+  assert.equal(user.element('roles-note').hidden,false);
+  assert.equal(user.requests.length,0);
+
+  const admin=rolesFor('superadmin');
+  await vm.runInNewContext('boot()',admin.context);
+  assert.equal(admin.element('roles-panel').hidden,false);
+  assert.match(admin.element('roles-list').innerHTML,/learner@example\.test/);
+  assert.doesNotMatch(admin.element('roles-list').innerHTML,/TEMP-ONLY-ONCE/);
+  const rowStatus={textContent:'User'};
+  const button={dataset:{action:'reset',id:'b'.repeat(36),email:'learner@example.test'},disabled:false,closest:()=>({querySelector:()=>rowStatus})};
+  await admin.element('roles-list').handler({target:{closest:()=>button}});
+  assert.equal(admin.element('reset-password').textContent,'TEMP-ONLY-ONCE');
+  assert.equal(admin.element('reset-result').hidden,false);
+  assert.equal(admin.requests.at(-1).action,'reset');
+});

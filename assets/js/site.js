@@ -29,9 +29,9 @@ function hero(data, badge) {
   return `<header class="hero"><div class="hero__decor hero__decor--one" aria-hidden="true">✧</div><div class="hero__decor hero__decor--two" aria-hidden="true">∑</div><div class="hero__decor hero__decor--three" aria-hidden="true">✦</div><div class="hero__inner"><a class="brand" href="index.html" aria-label="Brain Academy, kembali ke beranda"><strong>BRAIN <span>ACADEMY</span></strong><small>By Ruangguru</small></a><p class="hero__eyebrow">${esc(badge)}</p><h1>${esc(data.title)}</h1><p class="hero__subtitle">Media Pembelajaran <span aria-hidden="true">|</span> <strong>Yuk, Belajar!</strong></p></div></header>`;
 }
 function navigation() {
-  return `<nav class="site-nav" aria-label="Navigasi utama"><button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Daftar halaman <span aria-hidden="true">☰</span></button><div class="nav-links" id="nav-links">${sections.map(([id,label,href])=>`<a href="${href}" ${id===current?'aria-current="page"':''}>${esc(label)}</a>`).join('')}</div></nav>`;
+  return `<nav class="site-nav" aria-label="Navigasi utama"><button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Daftar halaman <span aria-hidden="true">☰</span></button><div class="nav-links" id="nav-links">${sections.map(([id,label,href])=>`<a href="${href}" ${id===current?'aria-current="page"':''}>${esc(label)}</a>`).join('')}<a id="site-login-link" href="pages/login/index.html">Masuk</a><a id="site-profile-link" href="pages/admin/profile.html" hidden>Profil</a></div></nav>`;
 }
-function footer() {return `<footer class="site-footer"><p>Brain Academy by Ruangguru · Tim Pembuat Bahan Ajar</p><a href="pages/admin/index.html">Kelola konten</a><button type="button" id="site-logout" hidden>Keluar</button></footer>`;}
+function footer() {return `<footer class="site-footer"><p>Brain Academy by Ruangguru · Tim Pembuat Bahan Ajar</p><a id="site-editor-link" href="pages/admin/index.html" hidden>Editor halaman</a><button type="button" id="site-logout" hidden>Keluar</button></footer>`;}
 function card(title, icon, body, id='') {return `<section class="card-materi"${id ? ` id="${id}"` : ''}><div class="card-materi__header"><span class="card-materi__icon" aria-hidden="true">${icon}</span><h2>${esc(title)}</h2></div>${body}</section>`;}
 function breadcrumb(title) {return `<div class="breadcrumb"><a href="index.html">Beranda</a><span aria-hidden="true">/</span><a href="${sectionURL(current)}">${esc(sectionName(current))}</a>${number ? `<span aria-hidden="true">/</span><span aria-current="page">${esc(title || `page ${number}`)}</span>` : ''}</div>`;}
 function renderImage(item){const src=window.contentStore?.imageUrl(String(item?.src||''))||'';if(!src)return '';return `<figure class="content-image"><img src="${esc(src)}" alt="${esc(item.alt||'')}" loading="lazy">${item.caption?`<figcaption>${esc(item.caption)}</figcaption>`:''}</figure>`}
@@ -190,14 +190,6 @@ function initQuiz(data) {
   }
   show();
 }
-function showAccess(message){
-  app.innerHTML=`<main class="access-gate"><h1>Akses materi</h1><p>${esc(message)}</p><form id="site-login"><label>Email terdaftar<input type="email" name="email" autocomplete="email" required></label><label>Sandi<input type="password" name="password" autocomplete="current-password" required></label><button type="submit">Masuk</button></form><p id="site-login-status" role="alert"></p><a href="index.html">Kembali ke beranda</a></main>`;
-  document.getElementById('site-login').addEventListener('submit',async event=>{
-    event.preventDefault();const form=event.currentTarget,button=form.querySelector('button');button.disabled=true;
-    try{const user=await window.contentStore.login(form.elements.namedItem('email').value,form.elements.namedItem('password').value);if(user.editorStatus==='pending'){location.href='pages/admin/activate.html';return}location.reload()}
-    catch(error){document.getElementById('site-login-status').textContent=error.message;button.disabled=false}
-  });
-}
 // Ubah angka dan font di sini untuk mengatur tampilan pola watermark.
 const WATERMARK_STYLE = {
   fontSize: 28,             // ukuran teks dalam piksel
@@ -231,5 +223,46 @@ function mountWatermark(account){
   layer.style.backgroundImage=`url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
   content.appendChild(layer);
 }
-async function start(){try{const online=await window.contentStore.ready;const account=number&&online?await window.contentStore.editor():await window.contentStore.editor().catch(()=>null);if(number&&online&&(!account||account.editorStatus!=='active'))throw new Error('Masuk dengan akun aktif untuk mengakses materi.');const id=number?`${current}/page-${number}`:current;const data=await window.contentStore.page(id);document.title=number?`${data.title} · ${sectionName(current)} · Brain Academy`:`${data.title} · Brain Academy`;app.innerHTML=current==='beranda'?renderHome(data):!number?renderHub(data):current==='materi'?renderMaterial(data):current==='contoh-soal'?renderExample(data):renderPractice(data);await renderMath(app);const toggle=document.querySelector('.nav-toggle');toggle.addEventListener('click',()=>{const open=toggle.getAttribute('aria-expanded')!=='true';toggle.setAttribute('aria-expanded',String(open));document.querySelector('.nav-links').classList.toggle('is-open',open)});document.querySelector('#material-jump-select')?.addEventListener('change',event=>{const target=document.getElementById(event.target.value);target?.scrollIntoView({behavior:'smooth',block:'start'})});if(current==='materi'&&number)initMaterialTOC();if(current!=='beranda'&&!number)loadHubTitles();if(current==='contoh-soal'&&number)initExampleToggle();if(current==='latihan-soal'&&number)initQuiz(data);if(account){mountWatermark(account);const logout=document.getElementById('site-logout');logout.hidden=false;logout.addEventListener('click',async()=>{await window.contentStore.logout();location.href='index.html'})}}catch(error){if(number&&await window.contentStore.config()){showAccess(error.message);return}app.innerHTML=`<main class="error-state"><h1>Konten belum dapat dimuat</h1><p>Periksa koneksi dan konfigurasi Supabase, lalu coba lagi.</p><a href="index.html">Coba lagi</a></main>`;console.error(error)}}
+async function start(){
+  try{
+    const online=await window.contentStore.ready;
+    let account=online?await window.contentStore.editor().catch(()=>null):null;
+    if(!online){
+      const response=await fetch('/api/session',{credentials:'same-origin'}).catch(()=>null);
+      const session=response?.ok?await response.json():null;
+      if(session?.authenticated)account={email:session.user.email,editorRole:session.user.role,editorStatus:'active'};
+    }
+    if(number&&account?.editorStatus!=='active'){
+      location.replace(window.contentStore.loginUrl(location.href));
+      return;
+    }
+    const id=number?`${current}/page-${number}`:current;
+    const data=await window.contentStore.page(id);
+    document.title=number?`${data.title} · ${sectionName(current)} · Brain Academy`:`${data.title} · Brain Academy`;
+    app.innerHTML=current==='beranda'?renderHome(data):!number?renderHub(data):current==='materi'?renderMaterial(data):current==='contoh-soal'?renderExample(data):renderPractice(data);
+    await renderMath(app);
+    const toggle=document.querySelector('.nav-toggle');
+    toggle.addEventListener('click',()=>{const open=toggle.getAttribute('aria-expanded')!=='true';toggle.setAttribute('aria-expanded',String(open));document.querySelector('.nav-links').classList.toggle('is-open',open)});
+    document.querySelector('#material-jump-select')?.addEventListener('change',event=>{const target=document.getElementById(event.target.value);target?.scrollIntoView({behavior:'smooth',block:'start'})});
+    if(current==='materi'&&number)initMaterialTOC();
+    if(current!=='beranda'&&!number)loadHubTitles();
+    if(current==='contoh-soal'&&number)initExampleToggle();
+    if(current==='latihan-soal'&&number)initQuiz(data);
+    if(account?.editorStatus==='active'){
+      if(number)mountWatermark(account);
+      document.getElementById('site-login-link').hidden=true;
+      document.getElementById('site-profile-link').hidden=false;
+      if(['superadmin','admin','teacher_admin'].includes(account.editorRole))document.getElementById('site-editor-link').hidden=false;
+      const logout=document.getElementById('site-logout');logout.hidden=false;
+      logout.addEventListener('click',async()=>{
+        if(online)await window.contentStore.logout();
+        else await fetch('/api/logout',{method:'POST',credentials:'same-origin'});
+        location.href='index.html';
+      });
+    }
+  }catch(error){
+    app.innerHTML=`<main class="error-state"><h1>Konten belum dapat dimuat</h1><p>Periksa koneksi dan konfigurasi Supabase, lalu coba lagi.</p><a href="index.html">Coba lagi</a></main>`;
+    console.error(error);
+  }
+}
 start();

@@ -1,5 +1,25 @@
 (function () {
   const base = document.querySelector('base')?.href || location.href;
+  const root = new URL('./', base);
+  const destinationPattern = /^(?:index\.html|pages\/(?:materi|contoh-soal|latihan-soal)(?:\/page-(?:[1-9]|1\d|20))?\/index\.html|pages\/admin\/(?:index|profile|roles)\.html)$/;
+  function safeDestination(value) {
+    if (!value) return null;
+    try {
+      const target = new URL(value, root);
+      if (target.origin !== root.origin || !target.pathname.startsWith(root.pathname)) return null;
+      const path = target.pathname.slice(root.pathname.length);
+      return destinationPattern.test(path) ? path + target.search + target.hash : null;
+    } catch { return null }
+  }
+  function loginUrl(next = location.href) {
+    const url = new URL('pages/login/index.html', root);
+    const destination = safeDestination(next);
+    if (destination) url.searchParams.set('next', destination);
+    return url.href;
+  }
+  function postLoginDestination() {
+    return new URL(safeDestination(new URLSearchParams(location.search).get('next')) || 'index.html', root).href;
+  }
   const sessionKey = 'nalar_supabase_session';
   let configPromise;
   const config = () => configPromise ??= fetch(new URL('assets/supabase-config.json', base), {cache:'no-store'})
@@ -110,5 +130,5 @@
     if(token) await request('/auth/v1/logout', {method:'POST', token}).catch(()=>{});
     remember(null);
   }
-  window.contentStore = {ready, config, page, summaries, editor, login, acceptInvite, save, upload, imageUrl, logout, accessToken, request};
+  window.contentStore = {ready, config, page, summaries, editor, login, loginUrl, postLoginDestination, acceptInvite, save, upload, imageUrl, logout, accessToken, request};
 })();
