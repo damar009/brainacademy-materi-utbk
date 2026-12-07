@@ -191,7 +191,7 @@ function showAccess(message){
   app.innerHTML=`<main class="access-gate"><h1>Akses materi</h1><p>${esc(message)}</p><form id="site-login"><label>Email terdaftar<input type="email" name="email" autocomplete="email" required></label><label>Sandi<input type="password" name="password" autocomplete="current-password" required></label><button type="submit">Masuk</button></form><p id="site-login-status" role="alert"></p><a href="index.html">Kembali ke beranda</a></main>`;
   document.getElementById('site-login').addEventListener('submit',async event=>{
     event.preventDefault();const form=event.currentTarget,button=form.querySelector('button');button.disabled=true;
-    try{await window.contentStore.login(form.elements.namedItem('email').value,form.elements.namedItem('password').value);location.reload()}
+    try{const user=await window.contentStore.login(form.elements.namedItem('email').value,form.elements.namedItem('password').value);if(user.editorStatus==='pending'){location.href='pages/admin/activate.html';return}location.reload()}
     catch(error){document.getElementById('site-login-status').textContent=error.message;button.disabled=false}
   });
 }
