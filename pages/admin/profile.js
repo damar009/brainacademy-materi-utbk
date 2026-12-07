@@ -35,7 +35,7 @@ async function boot(){
     const canManage=onlineMode&&roleRank[currentRole]>=2&&currentRole!=='superadmin';
     document.getElementById('account-management-panel').hidden=!canManage;
     if(canManage){
-      document.getElementById('account-management-description').textContent=currentRole==='teacher'?'Daftarkan user dengan nama dan email. Sandi awal dibuat otomatis.':'Buat akun dengan peran di bawah peran Anda. Sandi awal dibuat otomatis.';
+      document.getElementById('account-management-description').textContent=({teacher:'Daftar ini hanya memuat user yang Anda tambahkan.',teacher_admin:'Daftar ini memuat teacher dan user yang Anda tambahkan, termasuk user dari teacher di bawah Anda.',admin:'Daftar ini memuat seluruh teacher admin, teacher, dan user.'})[currentRole]+' Sandi awal akun baru dibuat otomatis.';
       document.getElementById('add-admin-button').textContent='Buat akun';
       const select=document.getElementById('new-account-role');
       select.hidden=false;select.required=true;
@@ -79,7 +79,7 @@ document.getElementById('add-admin-form').addEventListener('submit',async event=
   }catch(error){toast(error.message,true)}finally{button.disabled=false}
 });
 document.getElementById('admin-list').addEventListener('click',async event=>{
-  const button=event.target.closest('[data-action="remove"]');if(!button||!confirm('Hapus akun '+button.dataset.email+' dari Supabase Auth dan database? Email ini dapat didaftarkan kembali sebagai akun baru.'))return;button.disabled=true;
+  const button=event.target.closest('[data-action="remove"]');if(!button||!confirm('Hapus akun '+button.dataset.email+' dari Supabase Auth dan database? Email ini dapat didaftarkan kembali sebagai akun baru. Akun di bawahnya tetap ada.'))return;button.disabled=true;
   try{showAccounts((await manageEditors({action:'remove',id:button.dataset.id})).admins);toast('Akun dihapus. Email dapat didaftarkan kembali.')}
   catch(error){toast(error.message,true);button.disabled=false}
 });

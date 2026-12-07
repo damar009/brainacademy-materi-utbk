@@ -41,10 +41,25 @@ const initialPasswords: Record<string, string> = {
   user: 'user123456', teacher: 'teacher123', teacher_admin: 'teacher_admin123', admin: 'admin123',
 };
 
-async function listEditors(viewerRole: string) {
-  const { data: memberships, error } = await admin.from('editors').select('user_id,role,status,full_name').order('role', { ascending: false });
+async function visibleMemberships(viewerRole: string, viewerId: string) {
+  const { data: memberships, error } = await admin.from('editors')
+    .select('user_id,role,status,full_name,created_by').order('role', { ascending: false });
   if (error) throw error;
-  return await Promise.all((memberships || []).filter(m => (rank[m.role] || 0) <= rank[viewerRole]).map(async membership => {
+  const rows = memberships || [];
+  if (viewerRole === 'superadmin') return rows;
+  if (viewerRole === 'admin') return rows.filter(m => (rank[m.role] || 0) < rank.admin);
+  const teachers = new Set(rows.filter(m => m.role === 'teacher' && m.created_by === viewerId).map(m => m.user_id));
+  return rows.filter(m => {
+    if (viewerRole === 'teacher') return m.role === 'user' && m.created_by === viewerId;
+    if (viewerRole === 'teacher_admin') return (m.role === 'teacher' || m.role === 'user')
+      && (m.created_by === viewerId || m.role === 'user' && teachers.has(m.created_by));
+    return false;
+  });
+}
+
+async function listEditors(viewerRole: string, viewerId: string) {
+  const memberships = await visibleMemberships(viewerRole, viewerId);
+  return await Promise.all(memberships.map(async membership => {
     const { data, error: userError } = await admin.auth.admin.getUserById(membership.user_id);
     if (userError) throw userError;
     return { id: membership.user_id, email: data.user.email, role: membership.role, status: membership.status, full_name: membership.full_name, created_at: data.user.created_at };
@@ -92,7 +107,7 @@ Deno.serve(async request => {
 
     if (roleError || !membership || membership.status !== 'active' || (rank[membership.role] || 0) < 2)
       return response({ error: 'Akun ini tidak dapat mengelola pengguna.' }, 403, corsOrigin);
-    if (input?.action === 'list') return response({ admins: await listEditors(membership.role) }, 200, corsOrigin);
+    if (input?.action === 'list') return response({ admins: await listEditors(membership.role, auth.user.id) }, 200, corsOrigin);
 
     if (input?.action === 'create') {
       const role = String(input.role || 'admin');
@@ -114,13 +129,13 @@ Deno.serve(async request => {
       const userId = created.data.user?.id;
       if (!userId) throw new Error('Akun admin gagal dibuat.');
       const { error: membershipError } = await admin.from('editors').insert({
-        user_id: userId, role, status: 'pending', full_name: fullName || null,
+        user_id: userId, role, status: 'pending', full_name: fullName || null, created_by: auth.user.id,
       });
       if (membershipError) {
         await admin.auth.admin.deleteUser(userId);
         throw membershipError;
       }
-      return response({ admins: await listEditors(membership.role) }, 200, corsOrigin);
+      return response({ admins: await listEditors(membership.role, auth.user.id) }, 200, corsOrigin);
     }
 
     if (input?.action === 'change-role' || input?.action === 'reset') {
@@ -144,7 +159,7 @@ Deno.serve(async request => {
         const { error } = await admin.from('editors').update({ role, full_name: fullName || null })
           .eq('user_id', id).neq('role', 'superadmin');
         if (error) throw error;
-        return response({ admins: await listEditors('superadmin') }, 200, corsOrigin);
+        return response({ admins: await listEditors('superadmin', auth.user.id) }, 200, corsOrigin);
       }
       const temporaryPassword = `BA-${crypto.randomUUID().replaceAll('-', '')}!`;
       const { error: statusError } = await admin.from('editors').update({ status: 'pending' })
@@ -165,9 +180,11 @@ Deno.serve(async request => {
       const { data: target, error: lookupError } = await admin.from('editors')
         .select('role').eq('user_id', id).maybeSingle();
       if (lookupError) throw lookupError;
-      if (!target || (rank[target.role] || 0) >= rank[membership.role])
+      const visible = await visibleMemberships(membership.role, auth.user.id);
+      if (!target || (rank[target.role] || 0) >= rank[membership.role] || !visible.some(m => m.user_id === id))
         return response({ error: 'Akun ini tidak dapat dihapus oleh peran Anda.' }, 403, corsOrigin);
       // editors.user_id memiliki ON DELETE CASCADE ke auth.users.id.
+      // created_by memakai ON DELETE SET NULL: akun bawahan tetap ada.
       // Hapus akun Auth agar email bisa dipakai lagi saat pendaftaran ulang.
       const { error: deleteError } = await admin.auth.admin.deleteUser(id, false);
       if (deleteError) {
@@ -175,7 +192,7 @@ Deno.serve(async request => {
           return response({ error: 'Akun belum dihapus karena masih memiliki berkas di Storage. Pindahkan kepemilikan berkas tersebut terlebih dahulu, lalu coba lagi.' }, 409, corsOrigin);
         throw deleteError;
       }
-      return response({ admins: await listEditors(membership.role) }, 200, corsOrigin);
+      return response({ admins: await listEditors(membership.role, auth.user.id) }, 200, corsOrigin);
     }
     return response({ error: 'Aksi tidak dikenal.' }, 400, corsOrigin);
   } catch (error) {

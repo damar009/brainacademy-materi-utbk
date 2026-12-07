@@ -10,8 +10,11 @@ create table if not exists public.editors (
   user_id uuid primary key references auth.users(id) on delete cascade,
   role text not null default 'admin' check (role in ('superadmin','admin','teacher_admin','teacher','user')),
   status text not null default 'active' check (status in ('active', 'pending')),
-  full_name text check (full_name is null or char_length(trim(full_name)) between 2 and 120)
+  full_name text check (full_name is null or char_length(trim(full_name)) between 2 and 120),
+  created_by uuid references auth.users(id) on delete set null
 );
+
+create index if not exists editors_created_by_idx on public.editors(created_by);
 
 create unique index if not exists one_superadmin on public.editors (role)
   where role = 'superadmin';

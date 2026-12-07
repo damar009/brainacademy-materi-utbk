@@ -12,9 +12,9 @@ const edgeSource = (await readFile(new URL('../supabase/functions/editor-managem
   .replace(/:\s*(?:Record<string, (?:number|string)>|string(?: \| null)?|unknown)/g, '')
   .replace(/Deno\.env\.get\('SUPABASE_URL'\)!/, "Deno.env.get('SUPABASE_URL')");
 
-function edgeFor(role = 'superadmin', status = 'active') {
+function edgeFor(role = 'superadmin', status = 'active', rows = []) {
   let handler;
-  const created = [], inserted = [], changed = [];
+  const created = [], inserted = [], changed = [], deleted = [];
   const owner = {id:'owner',email:'owner@example.test',created_at:'2025-01-01T00:00:00Z'};
   const client = {
     auth:{
@@ -22,14 +22,15 @@ function edgeFor(role = 'superadmin', status = 'active') {
       admin:{
         listUsers:async()=>({data:{users:[]}}),
         createUser:async input=>{created.push(input);return {data:{user:{id:'new-user'}}}},
-        getUserById:async()=>({data:{user:owner}}),
+        getUserById:async id=>({data:{user:{...owner,id,email:id+'@example.test'}}}),
+        deleteUser:async id=>{deleted.push(id);return {}},
         updateUserById:async(_id,input)=>{changed.push(input);return {}},
       },
     },
     from:()=>({
       select:()=>({
-        eq:()=>({single:async()=>({data:{role,status}})}),
-        order:async()=>({data:[{user_id:'owner',role,status}]}),
+        eq:(_column,id)=>({single:async()=>({data:{role,status}}),maybeSingle:async()=>({data:rows.find(row=>row.user_id===id)||null})}),
+        order:async()=>({data:rows.length?rows:[{user_id:'owner',role,status}]}),
       }),
       insert:async input=>{inserted.push(input);return {}},
       update:()=>({eq:()=>({eq:()=>({select:async()=>({data:[{user_id:'owner'}]})})})}),
@@ -40,7 +41,7 @@ function edgeFor(role = 'superadmin', status = 'active') {
     Deno:{env:{get:key=>key==='SUPABASE_URL'?'https://example.test':key==='SUPABASE_SERVICE_ROLE_KEY'?'test-secret':undefined},serve:fn=>{handler=fn}},
     Response,console,
   });
-  return {created,inserted,changed,request:async input=>{
+  return {created,inserted,changed,deleted,request:async input=>{
     const response=await handler(new Request('https://example.test/functions/v1/editor-management', {
       method:'POST',headers:{Authorization:'Bearer token','Content-Type':'application/json'},body:JSON.stringify(input),
     }));
@@ -57,6 +58,7 @@ test('all new account roles use the requested server defaults, ignoring submitte
     assert.equal(edge.created[0].password,password);
     assert.equal(edge.inserted[0].role,role);
     assert.equal(edge.inserted[0].status,'pending');
+    assert.equal(edge.inserted[0].created_by,'owner');
     assert.equal(result.body.admins[0].created_at,'2025-01-01T00:00:00Z');
   }
 });
@@ -111,4 +113,56 @@ test('each role has its own group and sorting retains missing dates last',()=>{
   assert.match(html,/data-sort-role="user"/);
   assert.match(html,/Belum ada akun pada role ini/);
   assert.equal(context.accounts[0].id,'1');
+});
+
+const accountId = number => `00000000-0000-4000-8000-${String(number).padStart(12,'0')}`;
+const hierarchy = [
+  {user_id:accountId(1),role:'teacher',created_by:'owner'},
+  {user_id:accountId(2),role:'user',created_by:'owner'},
+  {user_id:accountId(3),role:'user',created_by:accountId(1)},
+  {user_id:accountId(4),role:'teacher',created_by:'other'},
+  {user_id:accountId(5),role:'user',created_by:accountId(4)},
+  {user_id:accountId(6),role:'teacher_admin',created_by:'other'},
+  {user_id:accountId(7),role:'admin',created_by:'other'},
+  {user_id:accountId(8),role:'superadmin',created_by:null},
+  {user_id:accountId(9),role:'user',created_by:null},
+];
+
+test('account lists are scoped by creator and teacher descendants on the server', async()=>{
+  for (const [role,numbers] of [
+    ['teacher',[2]], ['teacher_admin',[1,2,3]],
+    ['admin',[1,2,3,4,5,6,9]], ['superadmin',[1,2,3,4,5,6,7,8,9]],
+  ]) {
+    const result=await edgeFor(role,'active',hierarchy).request({action:'list'});
+    assert.equal(result.status,200);
+    assert.deepEqual(result.body.admins.map(item=>item.id),numbers.map(accountId));
+  }
+});
+
+test('forged deletion requests cannot reach accounts outside the visible hierarchy', async()=>{
+  for (const [role,allowed,blocked] of [
+    ['teacher',[2],[1,3,4,5,6,7,8,9]],
+    ['teacher_admin',[1,2,3],[4,5,6,7,8,9]],
+    ['admin',[1,2,3,4,5,6,9],[7,8]],
+  ]) {
+    const edge=edgeFor(role,'active',hierarchy);
+    for (const number of blocked) assert.equal((await edge.request({action:'remove',id:accountId(number)})).status,403);
+    assert.equal(edge.deleted.length,0);
+    for (const number of allowed) assert.equal((await edge.request({action:'remove',id:accountId(number)})).status,200);
+    assert.deepEqual(edge.deleted,allowed.map(accountId));
+  }
+});
+
+test('deletion unlinks the creator without cascading to subordinate accounts', async()=>{
+  const migration=await readFile(new URL('../supabase/upgrade-account-ownership.sql',import.meta.url),'utf8');
+  assert.match(migration,/created_by uuid references auth\.users\(id\) on delete set null/i);
+  const source=await readFile(new URL('../supabase/setup.sql',import.meta.url),'utf8');
+  assert.match(source,/created_by uuid references auth\.users\(id\) on delete set null/i);
+  for (const number of [1,6,7]) {
+    const rows=hierarchy.map(row=>({...row}));
+    rows.push({user_id:accountId(10),role:'user',created_by:accountId(number)});
+    const edge=edgeFor('superadmin','active',rows);
+    assert.equal((await edge.request({action:'remove',id:accountId(number)})).status,200);
+    assert.deepEqual(edge.deleted,[accountId(number)]);
+  }
 });

@@ -210,7 +210,7 @@ list.addEventListener('click', async event => {
     return;
   }
   status.textContent = '';
-  if (action === 'remove' && !confirm(`Hapus akun ${email} dari Supabase Auth dan database? Email ini dapat didaftarkan kembali sebagai akun baru.`)) return;
+  if (action === 'remove' && !confirm(`Hapus akun ${email} dari Supabase Auth dan database? Email ini dapat didaftarkan kembali sebagai akun baru. Akun di bawahnya tetap ada.`)) return;
   if (action === 'reset' && !confirm(`Reset sandi ${email}? Sandi lama tidak akan berlaku.`)) return;
   if (action === 'change-role' && !confirm(`Simpan perubahan data ${email}?`)) return;
   button.disabled = true;
