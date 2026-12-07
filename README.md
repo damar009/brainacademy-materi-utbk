@@ -21,6 +21,16 @@ Situs materi Penalaran Umum berbasis HTML, CSS, JavaScript, dan JSON. Tampilan h
 
 Perubahan editor online **tidak otomatis menjadi commit GitHub**. Simpan cadangan database dan Storage di Supabase sesuai kebutuhan. Untuk menambah atau mencabut akses editor, gunakan Supabase Authentication dan tabel `public.editors`. Panel manajemen admin lama hanya berlaku untuk server lokal.
 
+Untuk proyek yang sudah memakai setup awal, jalankan [supabase/upgrade-superadmin.sql](supabase/upgrade-superadmin.sql) sekali. Setelah mengundang `achmad.damanhuri@ruangguru.id` melalui **Authentication → Users**, beri peran superadmin:
+
+```sql
+insert into public.editors (user_id, role)
+select id, 'superadmin' from auth.users
+where email = 'achmad.damanhuri@ruangguru.id';
+```
+
+Hanya satu akun dapat memiliki peran superadmin. Sandi akun dibuat oleh penerima melalui tautan email Supabase; tidak ada sandi bawaan online.
+
 ### Server lokal
 
 Butuh Node.js 18 atau lebih baru. Jalankan `npm install` jika dependensi belum terpasang.

@@ -7,8 +7,22 @@ create table if not exists public.pages (
 );
 
 create table if not exists public.editors (
-  user_id uuid primary key references auth.users(id) on delete cascade
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  role text not null default 'admin' check (role in ('admin', 'superadmin'))
 );
+
+create unique index if not exists one_superadmin on public.editors (role)
+  where role = 'superadmin';
+
+create or replace function public.is_superadmin()
+returns boolean language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1 from public.editors
+    where user_id = (select auth.uid()) and role = 'superadmin'
+  );
+$$;
+revoke all on function public.is_superadmin() from public, anon;
+grant execute on function public.is_superadmin() to authenticated;
 
 alter table public.pages enable row level security;
 alter table public.editors enable row level security;
@@ -16,7 +30,7 @@ revoke all on public.pages from anon, authenticated;
 revoke all on public.editors from anon, authenticated;
 grant select on public.pages to anon, authenticated;
 grant insert, update on public.pages to authenticated;
-grant select on public.editors to authenticated;
+grant select, insert, delete on public.editors to authenticated;
 
 create policy "Public can read pages" on public.pages
   for select to anon, authenticated using (true);
@@ -32,6 +46,16 @@ create policy "Editors can update pages" on public.pages
   );
 create policy "Editors can read own access" on public.editors
   for select to authenticated using (user_id = (select auth.uid()));
+create policy "Superadmin can read editors" on public.editors
+  for select to authenticated using ((select public.is_superadmin()));
+create policy "Superadmin can add admins" on public.editors
+  for insert to authenticated with check (
+    role = 'admin' and (select public.is_superadmin())
+  );
+create policy "Superadmin can remove admins" on public.editors
+  for delete to authenticated using (
+    role = 'admin' and (select public.is_superadmin())
+  );
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('materi-images', 'materi-images', true, 5242880,
