@@ -39,12 +39,12 @@ async function findUser(email: string) {
 const rank: Record<string, number> = {superadmin: 5, admin: 4, teacher_admin: 3, teacher: 2, user: 1};
 
 async function listEditors(viewerRole: string) {
-  const { data: memberships, error } = await admin.from('editors').select('user_id,role,status').order('role', { ascending: false });
+  const { data: memberships, error } = await admin.from('editors').select('user_id,role,status,full_name').order('role', { ascending: false });
   if (error) throw error;
   return await Promise.all((memberships || []).filter(m => (rank[m.role] || 0) <= rank[viewerRole]).map(async membership => {
     const { data, error: userError } = await admin.auth.admin.getUserById(membership.user_id);
     if (userError) throw userError;
-    return { id: membership.user_id, email: data.user.email, role: membership.role, status: membership.status };
+    return { id: membership.user_id, email: data.user.email, role: membership.role, status: membership.status, full_name: membership.full_name };
   }));
 }
 
@@ -95,6 +95,9 @@ Deno.serve(async request => {
       if (!rank[role] || rank[role] >= rank[membership.role])
         return response({ error: 'Peran yang dipilih harus berada di bawah peran Anda.' }, 403, corsOrigin);
       const email = String(input.email || '').trim().toLowerCase();
+      const fullName = typeof input.fullName === 'string' ? input.fullName.trim().replace(/\s+/g, ' ') : '';
+      if (role === 'user' && (fullName.length < 2 || fullName.length > 120))
+        return response({ error: 'Nama lengkap user wajib diisi (2–120 karakter).' }, 400, corsOrigin);
       const password = String(input.password || '');
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254)
         return response({ error: 'Alamat email tidak valid.' }, 400, corsOrigin);
@@ -108,7 +111,7 @@ Deno.serve(async request => {
       const userId = created.data.user?.id;
       if (!userId) throw new Error('Akun admin gagal dibuat.');
       const { error: membershipError } = await admin.from('editors').insert({
-        user_id: userId, role, status: 'pending',
+        user_id: userId, role, status: 'pending', full_name: fullName || null,
       });
       if (membershipError) {
         await admin.auth.admin.deleteUser(userId);
