@@ -107,13 +107,12 @@ Profil akun berada di `/pages/admin/profile.html`. Di sana admin dapat mengganti
 
 - `index.html` dan `pages/beranda/`: beranda umum tujuh subtes.
 - `pages/belajar/`: halaman bersama untuk semua daftar dan isi konten subtes.
-- `pages/materi/`: konten Materi Penalaran Umum serta tautan HTML lama.
-- `pages/contoh-soal/`: konten Contoh Soal Penalaran Umum serta tautan HTML lama.
-- `pages/latihan-soal/`: konten Latihan Soal Penalaran Umum serta tautan HTML lama.
+- `pages/pu/materi/`, `pages/pu/contoh-soal/`, `pages/pu/latihan-soal/`: konten Penalaran Umum, seragam dengan folder subtes lain.
+- `pages/materi/`, `pages/contoh-soal/`, `pages/latihan-soal/`: pintu masuk HTML dan salinan gambar untuk kompatibilitas URL lama; bukan lokasi penyimpanan konten baru.
 
 Konten lokal disimpan dalam `file.json` dan folder `images/`; halaman bersama membacanya sesuai ID. Halaman lama juga memiliki `index.html`. Semua halaman publik merujuk ke stylesheet umum `assets/css/style.css` dan renderer umum `assets/js/site.js`. Admin cukup mengedit `file.json` setiap halaman; tidak perlu mengubah HTML atau CSS untuk mengatur konten. Panel admin memiliki CSS dan JavaScript khusus untuk antarmuka editornya. Perubahan ditulis ke `file.json` secara atomik.
 
-Pada halaman Materi, `sections[].content[]` menentukan urutan serta jenis kontainer. Nilai `type` yang didukung ialah `paragraph`, `subheading`, `definition`, `note`, `list`, `table`, `formula`, dan `image`. Rumus LaTeX inline memakai `$...$` dalam teks; blok `formula` memakai LaTeX tanpa pembatas dolar. KaTeX disimpan lokal di `assets/vendor/katex/`. Daftar dapat berisi `details` agar premis dan simpulan tampil pada baris tersendiri. `heading` adalah judul lengkap materi; `navTitle` dan `navGroup` opsional untuk membuat daftar isi singkat dan berkelompok. Contoh lengkap format JSON ada di [panduan konversi](</Users/achmaddamanhuri/Documents/Hasil Konversi Bahan Ajar/dokumentasi/panduan-konversi.md>) dan `pages/materi/page-1/file.json`.
+Pada halaman Materi, `sections[].content[]` menentukan urutan serta jenis kontainer. Nilai `type` yang didukung ialah `paragraph`, `subheading`, `definition`, `note`, `list`, `table`, `formula`, dan `image`. Rumus LaTeX inline memakai `$...$` dalam teks; blok `formula` memakai LaTeX tanpa pembatas dolar. KaTeX disimpan lokal di `assets/vendor/katex/`. Daftar dapat berisi `details` agar premis dan simpulan tampil pada baris tersendiri. `heading` adalah judul lengkap materi; `navTitle` dan `navGroup` opsional untuk membuat daftar isi singkat dan berkelompok. Contoh lengkap format JSON ada di [panduan konversi](</Users/achmaddamanhuri/Documents/Hasil Konversi Bahan Ajar/dokumentasi/panduan-konversi.md>) dan `pages/pu/materi/page-1/file.json`.
 
 Editor admin mendukung unggah gambar PNG, JPG, dan WebP. Berkas sumber sampai 20 MB dikecilkan di browser jika ukurannya besar; berkas yang dikirim ke server tetap dibatasi 5 MB. Beranda menyimpan gambar pada `images[]`, Materi memakai blok `type: "image"`, sedangkan Contoh Soal dan Latihan Soal memakai `questions[].images[]`. File disimpan di folder `images/` halaman terkait; simpan perubahan halaman setelah unggah agar gambar tampil. Teks alternatif (`alt`) dan keterangan (`caption`) dapat diedit di panel gambar.
 
@@ -202,3 +201,31 @@ Admin dan superadmin dapat membuka **Pengaturan navigasi** di toolbar editor, me
 Untuk situs Supabase yang sudah terpasang, jalankan [supabase/upgrade-navigation-visibility.sql](supabase/upgrade-navigation-visibility.sql) sekali di SQL Editor sebelum memakai pengaturan ini. Instalasi baru sudah mencakup tabel dan kebijakan tersebut dalam `supabase/setup.sql`. Kebijakan database membatasi perubahan ke role aktif `admin` dan `superadmin`; preferensi tersimpan di tabel `subtest_navigation`. Server lokal menyimpan preferensi di `.data/navigation-<subtes>.json`. Pengaturan hanya menghilangkan tombol kategori pada navigasi pengguna desktop dan mobile. Konten, daftar editor, breadcrumb, dan akses melalui URL langsung tetap tersedia.
 
 **Lihat Situs** pada header editor membuka tab baru menuju versi tersimpan dari halaman yang sedang diedit, termasuk subtes, kategori, dan ID halamannya. Gunakan **Pratinjau laman** untuk melihat perubahan yang belum disimpan. Pertanyaan, pilihan jawaban, dan pembahasan pada contoh/latihan memakai bobot teks biasa sehingga **bold**, *italic*, dan ~~coret~~ terlihat jelas. Latihan memakai kartu kuning dengan susunan pertanyaan, gambar, lalu opsi secara vertikal seperti contoh soal; navigasi nomor, isian singkat, penyelesaian, dan riwayat jawaban tetap tersedia.
+
+
+### Migrasi struktur PU ke `pages/pu/`
+
+Semua subtes kini memakai ID `<subtes>/<kategori>/<halaman>`. Contoh: `materi/page-1` menjadi `pu/materi/page-1`, `contoh-soal/page-1` menjadi `pu/contoh-soal/page-1`, dan `latihan-soal` menjadi `pu/latihan-soal`. Beranda tetap `beranda`. ID lama masih diterima oleh editor, pembaca, dan API server lokal sebagai alias ke ID baru. Tautan `pages/belajar/index.html?subtes=pu&kategori=materi&halaman=page-1` tetap sama. HTML lama di `pages/materi/`, `pages/contoh-soal/`, serta `pages/latihan-soal/` tetap bekerja, termasuk login yang kembali ke halaman tersebut dan anchor bagian materi.
+
+**Untuk Supabase yang sudah berisi konten:**
+
+1. Siapkan backup tabel `public.pages` melalui fasilitas backup/ekspor yang biasa dipakai. Hentikan sementara pengeditan PU dan tutup tab editor lama selama penerapan.
+2. Terbitkan kode baru ini terlebih dahulu. Pembaca baru dapat membaca ID PU lama sebagai fallback selama SQL belum dijalankan; jangan menyimpan, menambah, atau menghapus konten PU pada masa transisi ini.
+3. Buka proyek Supabase website di Dashboard → **SQL Editor → New query**. Migrasi ini ditujukan untuk proyek yang sudah memakai hierarki role, multi-subtes, dan Sampah halaman (`upgrade-multi-subtests.sql` dan `upgrade-page-purge.sql`).
+4. Salin seluruh [supabase/upgrade-pu-prefix.sql](supabase/upgrade-pu-prefix.sql), lalu klik **Run**. Skrip berjalan dalam transaksi: mengubah ID PU aktif dan Sampah, memperbarui constraint, daftar publik, aturan baca, serta fungsi hapus permanen. Isi JSON, timestamp Sampah, akun, dan pengaturan navigasi tidak diubah. Instalasi baru cukup memakai `supabase/setup.sql` terbaru.
+5. Jika ada pesan **Konflik ID PU**, transaksi dibatalkan. Artinya, misalnya `materi/page-1` dan `pu/materi/page-1` sama-sama ada. Bandingkan dan cadangkan kedua konten melalui pengelola database sebelum menentukan versi yang dipertahankan. Skrip tidak memilih atau menimpa salah satunya secara otomatis. Bila SQL Editor masih berada dalam transaksi gagal, jalankan `rollback;` sebelum query selanjutnya.
+6. Setelah berhasil, verifikasi lewat query berikut. Hasil query pertama harus `0`; query kedua menunjukkan ID baru beserta status Sampahnya:
+
+   ```sql
+   select count(*) as sisa_id_lama from public.pages
+   where id ~ '^(materi|contoh-soal|latihan-soal)(/|$)';
+
+   select id, content->>'title' as title, deleted_at from public.pages
+   where id like 'pu/%' order by id;
+   ```
+
+7. Refresh website dan buka ulang editor. Periksa ketiga kategori PU, gambar di dalam soal/materi, preview, Simpan, dan Sampah. Coba tautan lama seperti `pages/materi/page-1/index.html` serta tautan baru `pages/pu/materi/page-1/index.html`. Semua tab kategori tetap mengikuti pengaturan navigasi PU yang sudah disimpan. Subtes lain tidak berpindah ID.
+
+Migrasi boleh dijalankan kembali bila sudah sukses. Jangan menjalankan ulang skrip upgrade struktur lama setelah migrasi ini, karena skrip tersebut masih menggambarkan struktur sebelum prefix PU. Tidak perlu memindahkan objek Supabase Storage: URL gambar lama disimpan utuh dalam JSON. Unggahan baru memakai prefix `pu/`, sementara gambar lama tetap diambil melalui URL semula.
+
+**Untuk data server lokal:** hentikan server, lalu jalankan `npm run migrate:pu` dari folder proyek sebelum `npm start`. Perintah ini memindahkan `file.json` aktif dan Sampah ke folder `pu/`, menyalin aset ke lokasi baru, dan mempertahankan gambar lama untuk kompatibilitas URL. Semua benturan diperiksa sebelum pemindahan; berkas yang berbeda tidak ditimpa. Perintah dapat dijalankan kembali. Data lokal tetap diabaikan Git melalui `/pages/pu/**/file.json`; jangan memasukkan JSON materi privat ke commit. Struktur pada workspace ini sudah dimigrasikan.

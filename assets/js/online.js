@@ -2,7 +2,7 @@
   const base = document.querySelector('base')?.href || location.href;
   const root = new URL('./', base);
   const catalog = globalThis.learningCatalog;
-  const destinationPattern = /^(?:index\.html|pages\/(?:materi|contoh-soal|latihan-soal)(?:\/page-(?:[1-9]|1\d|20))?\/index\.html|pages\/belajar\/index\.html|pages\/admin\/(?:index|profile|roles)\.html)$/;
+  const destinationPattern = /^(?:index\.html|pages\/(?:pu\/)?(?:materi|contoh-soal|latihan-soal)(?:\/page-[1-9][0-9]{0,8})?\/index\.html|pages\/belajar\/index\.html|pages\/admin\/(?:index|profile|roles)\.html)$/;
   function safeDestination(value) {
     if (!value) return null;
     try {
@@ -54,12 +54,14 @@
     return response.json();
   };
   async function page(id) {
+    id=catalog.canonicalId(id);
     if (id!=='beranda' && !catalog.parse(id)) throw new Error('Halaman tidak valid.');
     if (await config()) {
       const publicPage = id==='beranda' || !catalog.parse(id)?.slot;
       const token = publicPage ? null : await accessToken();
       if (!publicPage && !token) throw new Error('Masuk untuk mengakses materi.');
-      const rows = await request(`/rest/v1/pages?id=eq.${encodeURIComponent(id)}&select=content,deleted_at`, {token});
+      let rows = await request(`/rest/v1/pages?id=eq.${encodeURIComponent(id)}&select=content,deleted_at`, {token});
+      if(!rows.length&&id.startsWith('pu/'))rows=await request(`/rest/v1/pages?id=eq.${encodeURIComponent(catalog.legacyId(id))}&select=content,deleted_at`,{token});
       if (rows.length && rows[0].deleted_at) throw new Error('Halaman sudah dipindahkan ke Sampah.');
       if (rows.length) return catalog.cleanContent(rows[0].content);
       const fallback=catalog.starter(id,id.endsWith('/pengenalan')?await page('beranda'):{});
@@ -77,6 +79,7 @@
       if(!response.ok)throw new Error('Daftar konten belum dapat dimuat.');
       rows=await response.json();
     }
+    rows=rows.map(row=>({...row,id:catalog.canonicalId(row.id)}));
     if(section==='materi') {
       const id=catalog.pageId(subtest,section,'pengenalan');
       if(!rows.some(item=>item.id===id))rows.unshift({id,title:'Pengenalan Subtes '+catalog.get(subtest).title,description:catalog.get(subtest).description});
@@ -139,6 +142,7 @@
     } catch (error) { remember(null); throw error }
   }
   async function save(id, content) {
+    id=catalog.canonicalId(id);
     const token = await accessToken();
     if (!token) throw new Error('Sesi habis. Masuk kembali.');
     const account = await editor();
@@ -160,6 +164,7 @@
     return request(`/rest/v1/pages?deleted_at=not.is.null&id=like.${prefix}*&select=id,title:content->>title,deleted_at&order=deleted_at.desc`,{token});
   }
   async function archivePage(id, restore=false) {
+    id=catalog.canonicalId(id);
     if (!catalog.canRemovePage(id)) throw new Error('Halaman sistem tidak dapat dihapus atau dipulihkan.');
     const token = await accessToken();
     const account = token ? await editor() : null;
@@ -171,6 +176,7 @@
     if (!rows.length) throw new Error('Halaman tidak ditemukan atau statusnya sudah berubah. Muat ulang daftar.');
   }
   async function purge(id) {
+    id=catalog.canonicalId(id);
     if (!catalog.canRemovePage(id)) throw new Error('Halaman sistem tidak dapat dihapus permanen.');
     const token = await accessToken();
     const account = token ? await editor() : null;
@@ -178,6 +184,7 @@
     await request('/rest/v1/rpc/purge_page', {method:'POST',token,headers:{'Content-Type':'application/json'},body:JSON.stringify({page_id:id})});
   }
   async function upload(id, file) {
+    id=catalog.canonicalId(id);
     const token = await accessToken();
     if (!token) throw new Error('Sesi habis. Masuk kembali.');
     const account = await editor();

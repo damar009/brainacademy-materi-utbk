@@ -19,3 +19,6 @@ node_modules/
 /pages/lbi/**/file.json
 /pages/lbe/**/file.json
 /pages/pm/**/file.json
+
+# Konten PU memakai struktur subtes yang seragam.
+/pages/pu/**/file.json

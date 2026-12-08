@@ -3,7 +3,7 @@ create table if not exists public.pages (
   id text primary key,
   content jsonb not null,
   updated_at timestamptz not null default now(),
-  constraint valid_page_id check (id ~ '^(beranda|((ppu|pbm|pk|lbi|lbe|pm)/)?(materi|contoh-soal|latihan-soal)(/page-[1-9][0-9]{0,8})?|((ppu|pbm|pk|lbi|lbe|pm)/)?materi/pengenalan)$')
+  constraint valid_page_id check (id ~ '^(beranda|(pu|ppu|pbm|pk|lbi|lbe|pm)/(materi|contoh-soal|latihan-soal)(/page-[1-9][0-9]{0,8})?|(pu|ppu|pbm|pk|lbi|lbe|pm)/materi/pengenalan)$')
 );
 
 create table if not exists public.editors (
@@ -51,7 +51,7 @@ grant execute on function public.role_rank() to anon, authenticated;
 -- Beranda dan daftar setiap kategori dapat dibaca semua pengunjung.
 create policy "Members can read pages" on public.pages
   for select to anon, authenticated using (
-    id = 'beranda' or id ~ '^((ppu|pbm|pk|lbi|lbe|pm)/)?(materi|contoh-soal|latihan-soal)$'
+    id = 'beranda' or id ~ '^(pu|ppu|pbm|pk|lbi|lbe|pm)/(materi|contoh-soal|latihan-soal)$'
     or (select public.role_rank()) >= 1
   );
 -- Hanya judul dan deskripsi halaman isi yang dibuka untuk daftar publik.
@@ -62,7 +62,7 @@ language sql stable security definer set search_path = '' as $$
   from public.pages as p
   where section_id in ('materi', 'contoh-soal', 'latihan-soal')
     and subtest_id in ('pu','ppu','pbm','pk','lbi','lbe','pm')
-    and p.id ~ ('^' || case when subtest_id='pu' then '' else subtest_id || '/' end || section_id || '/(page-[1-9][0-9]{0,8}|pengenalan)$');
+    and p.id ~ ('^' || subtest_id || '/' || section_id || '/(page-[1-9][0-9]{0,8}|pengenalan)$');
 $$;
 revoke all on function public.page_summaries(text,text) from public;
 grant execute on function public.page_summaries(text,text) to anon, authenticated;
@@ -96,7 +96,7 @@ begin;
 alter table public.pages add column if not exists deleted_at timestamptz;
 alter table public.pages drop constraint if exists only_content_pages_in_trash;
 alter table public.pages add constraint only_content_pages_in_trash check (
-  deleted_at is null or id ~ '^((ppu|pbm|pk|lbi|lbe|pm)/)?(materi|contoh-soal|latihan-soal)/page-[1-9][0-9]{0,8}$'
+  deleted_at is null or id ~ '^(pu|ppu|pbm|pk|lbi|lbe|pm)/(materi|contoh-soal|latihan-soal)/page-[1-9][0-9]{0,8}$'
 );
 create or replace function public.clean_page_number()
 returns trigger language plpgsql set search_path = '' as $$
@@ -115,7 +115,7 @@ create policy "Members can read pages" on public.pages
   for select to anon, authenticated using (
     (select public.role_rank()) >= 3
     or (deleted_at is null and (
-      id = 'beranda' or id ~ '^((ppu|pbm|pk|lbi|lbe|pm)/)?(materi|contoh-soal|latihan-soal)$'
+      id = 'beranda' or id ~ '^(pu|ppu|pbm|pk|lbi|lbe|pm)/(materi|contoh-soal|latihan-soal)$'
       or (select public.role_rank()) >= 1
     ))
   );
@@ -127,7 +127,7 @@ language sql stable security definer set search_path = '' as $$
   where p.deleted_at is null
     and section_id in ('materi', 'contoh-soal', 'latihan-soal')
     and subtest_id in ('pu','ppu','pbm','pk','lbi','lbe','pm')
-    and p.id ~ ('^' || case when subtest_id='pu' then '' else subtest_id || '/' end || section_id || '/(page-[1-9][0-9]{0,8}|pengenalan)$');
+    and p.id ~ ('^' || subtest_id || '/' || section_id || '/(page-[1-9][0-9]{0,8}|pengenalan)$');
 $$;
 revoke all on function public.page_summaries(text,text) from public;
 grant execute on function public.page_summaries(text,text) to anon, authenticated;
@@ -141,7 +141,7 @@ begin
   if (select public.role_rank()) < 3 then
     raise exception 'Peran ini tidak dapat menghapus halaman permanen.' using errcode = '42501';
   end if;
-  if page_id is null or page_id !~ '^((ppu|pbm|pk|lbi|lbe|pm)/)?(materi|contoh-soal|latihan-soal)/page-[1-9][0-9]{0,8}$' then
+  if page_id is null or page_id !~ '^(pu|ppu|pbm|pk|lbi|lbe|pm)/(materi|contoh-soal|latihan-soal)/page-[1-9][0-9]{0,8}$' then
     raise exception 'Halaman sistem tidak dapat dihapus permanen.' using errcode = '42501';
   end if;
   delete from public.pages where id = page_id and deleted_at is not null;

@@ -21,8 +21,8 @@ test('all subtests have separate routes, introduction first, and legacy PU IDs',
     }
     assert.equal(catalog.starter(catalog.pageId(subtest.id,'materi','pengenalan')).title,'Pengenalan Subtes '+subtest.title);
   }
-  assert.equal(catalog.pageId('pu','materi','page-1'),'materi/page-1');
-  for(const id of ['pk/../beranda','foo/materi/page-1','pk/materi/page-0','pu/materi','pk/latihan-soal/pengenalan'])assert.equal(catalog.parse(id),null);
+  assert.equal(catalog.pageId('pu','materi','page-1'),'pu/materi/page-1');
+  for(const id of ['pk/../beranda','foo/materi/page-1','pk/materi/page-0','pk/latihan-soal/pengenalan'])assert.equal(catalog.parse(id),null);
 });
 
 test('online metadata stays public while introduction requires a session; login preserves subtest',async()=>{

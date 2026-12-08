@@ -11,14 +11,16 @@
     {id:'pm', title:'Penalaran Matematika', group:'Tes Literasi', description:'Menggunakan matematika untuk menalar dan menyelesaikan masalah kontekstual.'}
   ];
   const get = id => subtests.find(item => item.id === id);
-  const pageId = (subtest, category, slot='') => `${subtest==='pu'?'':subtest+'/'}${category}${slot?'/'+slot:''}`;
+  const pageId = (subtest, category, slot='') => `${subtest}/${category}${slot?'/'+slot:''}`;
   const parse = id => {
     const parts=id.split('/');
-    const subtest=get(parts[0]) && parts[0]!=='pu' ? parts.shift() : 'pu';
+    const subtest=get(parts[0]) ? parts.shift() : 'pu';
     const [category, slot='']=parts;
     if (!categories.includes(category) || parts.length>2 || slot && !/^(pengenalan|page-[1-9][0-9]{0,8})$/.test(slot) || slot==='pengenalan' && category!=='materi') return null;
     return {subtest,category,slot};
   };
+  const canonicalId = id => {const route=parse(id);return route?pageId(route.subtest,route.category,route.slot):id};
+  const legacyId = id => canonicalId(id).startsWith('pu/')?canonicalId(id).slice(3):id;
   const url = (subtest, category='materi', slot='') => `pages/belajar/index.html?subtes=${subtest}&kategori=${category}${slot?'&halaman='+slot:''}`;
   function starter(id, home={}) {
     const route=parse(id); if(!route)return null;
@@ -43,5 +45,5 @@
   const navigationDefaults = () => Object.fromEntries(categories.map(category=>[category,true]));
   const navigationVisibility = value => Object.fromEntries(categories.map(category=>[category,value?.[category]!==false]));
   const validNavigation = value => !!value && typeof value==='object' && !Array.isArray(value) && Object.keys(value).length===categories.length && categories.every(category=>typeof value[category]==='boolean');
-  globalThis.learningCatalog={categories,subtests,get,pageId,parse,url,starter,cleanContent,canRemovePage,navigationDefaults,navigationVisibility,validNavigation};
+  globalThis.learningCatalog={categories,subtests,get,pageId,parse,url,starter,cleanContent,canRemovePage,canonicalId,legacyId,navigationDefaults,navigationVisibility,validNavigation};
 })();
