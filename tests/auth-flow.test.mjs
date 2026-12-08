@@ -7,7 +7,7 @@ const onlineSource = await readFile(new URL('../assets/js/online.js', import.met
 const loginSource = await readFile(new URL('../pages/login/login.js', import.meta.url), 'utf8');
 const profileSource = (await readFile(new URL('../pages/admin/profile.js', import.meta.url), 'utf8')).replace(/boot\(\);\s*$/, '');
 const rolesSource = (await readFile(new URL('../pages/admin/roles.js', import.meta.url), 'utf8')).replace(/boot\(\);\s*$/, '');
-const root = 'https://example.test/pu_testing/';
+const root = 'https://example.test/brainacademy-materi-utbk/';
 const defaultsContext={};
 vm.runInNewContext(await readFile(new URL('../assets/js/account-defaults.js', import.meta.url), 'utf8'), defaultsContext);
 const accountDefaults=defaultsContext.accountDefaults;
@@ -24,7 +24,7 @@ test('login keeps only safe same-site destinations', async () => {
   const store = context.window.contentStore;
   await store.ready;
   const login = new URL(store.loginUrl(location.href));
-  assert.equal(login.pathname, '/pu_testing/pages/login/index.html');
+  assert.equal(login.pathname, '/brainacademy-materi-utbk/pages/login/index.html');
   assert.equal(login.searchParams.get('next'), 'pages/materi/page-1/index.html');
   location.search = '?next=pages%2Fmateri%2Fpage-1%2Findex.html%23bagian-2';
   assert.equal(store.postLoginDestination(), root + 'pages/materi/page-1/index.html#bagian-2');
@@ -61,7 +61,7 @@ async function submitLogin(roleStatus, destination) {
 test('successful login returns to the requested page', async () => {
   assert.equal(await submitLogin('active', root + 'pages/materi/page-1/index.html'), root + 'pages/materi/page-1/index.html');
   const pending = new URL(await submitLogin('pending', root + 'pages/contoh-soal/page-2/index.html'));
-  assert.equal(pending.pathname, '/pu_testing/pages/admin/activate.html');
+  assert.equal(pending.pathname, '/brainacademy-materi-utbk/pages/admin/activate.html');
   assert.equal(pending.searchParams.get('next'), 'pages/contoh-soal/page-2/index.html');
 });
 
