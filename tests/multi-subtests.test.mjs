@@ -54,7 +54,8 @@ test('local editor saves beyond 20 pages and metadata stays isolated between sub
   const dir=await fs.mkdtemp(path.join(os.tmpdir(),'subtests-test-'));
   try{
     const source=(await fs.readFile(new URL('../server.mjs',import.meta.url),'utf8')).replace(/^import .*;\n/gm,'').replace(/server.listen\([^\n]+\n?/,'');
-    const ctx={...fs,...crypto,...path,process:{env:{},cwd:()=>dir},console,http:{createServer:handler=>handler},Buffer,URL};
+    const bootstrap={NALAR_BOOTSTRAP_EMAIL:'owner@example.test',NALAR_BOOTSTRAP_PASSWORD:crypto.randomBytes(24).toString('base64url')};
+    const ctx={...fs,...crypto,...path,process:{env:bootstrap,cwd:()=>dir},console,http:{createServer:handler=>handler},Buffer,URL};
     ctx.resolve=(...args)=>path.resolve(dir,...args);
     vm.runInNewContext(catalogSource,ctx);
     const handler=await vm.runInNewContext('(async()=>{'+source+';return server})()',ctx);
@@ -65,7 +66,7 @@ test('local editor saves beyond 20 pages and metadata stays isolated between sub
       return {status,result,headers};
     };
     assert.equal((await invoke('/api/pages/pk/materi/page-21')).status,401);
-    const login=await invoke('/api/login',{method:'POST',body:{email:'superadmin@example.com',password:'Admin12345!'}});
+    const login=await invoke('/api/login',{method:'POST',body:{email:bootstrap.NALAR_BOOTSTRAP_EMAIL,password:bootstrap.NALAR_BOOTSTRAP_PASSWORD}});
     assert.equal(login.status,200);const cookie=login.headers['Set-Cookie'].split(';')[0];
     const added=await invoke('/api/admins',{method:'POST',cookie,body:{email:'new-admin@example.test',password:'custom-password-ignored'}});
     assert.equal(added.status,201);

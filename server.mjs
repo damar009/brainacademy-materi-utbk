@@ -9,13 +9,25 @@ const root = resolve('.');
 const port = Number(process.env.PORT || 3000);
 const host = process.env.HOST || '127.0.0.1';
 const accountFile=join(root,'.data','admin-users.json');
-const bootstrapEmail='superadmin@example.com';
-const bootstrapPassword='Admin12345!';
 let accounts=[];
 function hashPassword(password){const salt=randomBytes(16).toString('hex');return `${salt}:${scryptSync(password,salt,64).toString('hex')}`}
 function verifyPassword(password,stored){try{const [salt,hash]=stored.split(':');const actual=scryptSync(password,salt,64);const expected=Buffer.from(hash,'hex');return expected.length===actual.length&&timingSafeEqual(actual,expected)}catch{return false}}
 async function saveAccounts(){const temp=`${accountFile}.${randomBytes(6).toString('hex')}.tmp`;await writeFile(temp,JSON.stringify(accounts,null,2)+'\n',{mode:0o600});await rename(temp,accountFile)}
-async function initAccounts(){await mkdir(join(root,'.data'),{recursive:true,mode:0o700});try{accounts=JSON.parse(await readFile(accountFile,'utf8'))}catch(error){if(error.code!=='ENOENT')throw error;accounts=[{id:randomBytes(16).toString('hex'),email:bootstrapEmail,role:'superadmin',created_at:new Date().toISOString(),passwordHash:hashPassword(bootstrapPassword)}];await saveAccounts()}if(!Array.isArray(accounts)||accounts.filter(a=>a.role==='superadmin').length!==1)throw new Error('Harus ada tepat satu super admin.')}
+async function initAccounts(){
+  await mkdir(join(root,'.data'),{recursive:true,mode:0o700});
+  try{accounts=JSON.parse(await readFile(accountFile,'utf8'))}
+  catch(error){
+    if(error.code!=='ENOENT')throw error;
+    const email=String(process.env.NALAR_BOOTSTRAP_EMAIL||'').trim().toLowerCase();
+    const password=process.env.NALAR_BOOTSTRAP_PASSWORD;
+    if(!email||!password)throw new Error('Instalasi lokal baru memerlukan NALAR_BOOTSTRAP_EMAIL dan NALAR_BOOTSTRAP_PASSWORD. Lihat panduan Server lokal di README.');
+    if(!emailPattern.test(email))throw new Error('NALAR_BOOTSTRAP_EMAIL harus berupa alamat email yang valid.');
+    if(password.length<10)throw new Error('NALAR_BOOTSTRAP_PASSWORD minimal 10 karakter.');
+    accounts=[{id:randomBytes(16).toString('hex'),email,role:'superadmin',created_at:new Date().toISOString(),passwordHash:hashPassword(password)}];
+    await saveAccounts();
+  }
+  if(!Array.isArray(accounts)||accounts.filter(a=>a.role==='superadmin').length!==1)throw new Error('Harus ada tepat satu super admin.');
+}
 const emailPattern=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const categories = ['materi','contoh-soal','latihan-soal'];
 const validPage = id => id==='beranda' || !!catalog.parse(id);

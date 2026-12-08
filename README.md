@@ -64,15 +64,15 @@ Untuk proyek Supabase yang sudah berjalan, jalankan [supabase/upgrade-public-ind
 
 Untuk proyek yang sudah memakai setup sebelumnya, jalankan [supabase/upgrade-pending-admins.sql](supabase/upgrade-pending-admins.sql) sekali sebelum menerbitkan versi baru Edge Function. Migrasi ini membuat akun lama tetap aktif dan membatasi akun `pending` pada tingkat database.
 
-Untuk proyek yang sudah memakai setup awal, jalankan [supabase/upgrade-superadmin.sql](supabase/upgrade-superadmin.sql) sekali. Setelah mengundang `achmad.damanhuri@ruangguru.id` melalui **Authentication → Users**, beri peran superadmin:
+Untuk proyek yang sudah memakai setup awal, jalankan [supabase/upgrade-superadmin.sql](supabase/upgrade-superadmin.sql) sekali. Undang akun Anda melalui **Authentication → Users**, lalu ganti placeholder email berikut dengan email akun tersebut untuk memberi peran superadmin:
 
 ```sql
 insert into public.editors (user_id, role)
 select id, 'superadmin' from auth.users
-where email = 'achmad.damanhuri@ruangguru.id';
+where email = 'email-anda@example.com';
 ```
 
-Hanya satu akun dapat memiliki peran superadmin. Tidak ada sandi bawaan online. Superadmin membuat sandi sementara saat menambahkan admin; pemilik akun menggantinya saat pertama kali masuk.
+Hanya satu akun dapat memiliki peran superadmin. Sandi superadmin online ditentukan melalui Supabase Auth atau undangan aktivasi, terpisah dari konfigurasi awal server lokal. Akun lain memakai sandi awal sesuai default per role dan pemilik menggantinya saat pertama kali masuk; reset tetap tersedia melalui panel web.
 
 ### Server lokal
 
@@ -84,7 +84,22 @@ npm start
 
 Buka `http://127.0.0.1:3000`. Panel admin berada di `/pages/admin/index.html`. Server hanya mendengarkan `127.0.0.1` secara default. Set `HOST` dan `PORT` jika perlu menjalankannya di lingkungan lain; gunakan HTTPS dan kontrol akses jaringan sebelum membuka panel admin ke internet.
 
-Pada startup pertama, server membuat satu akun super admin sementara: **superadmin@example.com** dengan sandi **Admin12345!**. Masuk lalu ganti sandinya melalui Pengaturan akun. Data akun tersimpan di `.data/admin-users.json` dalam bentuk hash sandi dan tidak disajikan oleh server sebagai file publik. Super admin dapat menambah admin lain; peran super admin tidak dapat diberikan melalui panel. Setelah akun dibuat, restart server tidak mereset sandinya.
+Pada instalasi lokal baru, isi `NALAR_BOOTSTRAP_EMAIL` dan `NALAR_BOOTSTRAP_PASSWORD` melalui variabel lingkungan privat untuk membuat satu akun superadmin. Sandi minimal 10 karakter. Tidak ada kredensial superadmin bawaan di kode; server menolak startup pertama bila konfigurasi belum diisi atau tidak valid. Contoh berikut meminta input di terminal tanpa menuliskan sandi dalam riwayat perintah (sandi tidak ditampilkan saat diketik):
+
+```sh
+printf 'Email superadmin lokal: '
+read -r NALAR_BOOTSTRAP_EMAIL
+printf 'Sandi superadmin lokal: '
+read -rs NALAR_BOOTSTRAP_PASSWORD
+printf '\n'
+export NALAR_BOOTSTRAP_EMAIL NALAR_BOOTSTRAP_PASSWORD
+npm start
+unset NALAR_BOOTSTRAP_EMAIL NALAR_BOOTSTRAP_PASSWORD
+```
+
+Setelah akun dibuat, startup berikutnya cukup memakai `npm start` tanpa variabel bootstrap. Data akun tersimpan di `.data/admin-users.json` dalam bentuk hash sandi dan tidak disajikan oleh server sebagai file publik. Restart tidak mengganti email atau sandi akun yang sudah ada, termasuk bila variabel bootstrap diisi lagi. Jangan commit konfigurasi privat atau data akun; `.env`, `.env.*`, dan `.data/` sudah diabaikan Git. Server tidak membaca file `.env` secara otomatis, sehingga variabel bootstrap harus tersedia di lingkungan proses Node.
+
+Pembersihan ini tidak mengubah sandi default per role atau fitur reset melalui panel web. Kredensial yang pernah dipublikasikan masih dapat ditemukan pada commit lama; apabila akun lokal pernah memakai kredensial awal tersebut, ganti email/sandinya melalui Profil akun. Perubahan ini tidak menulis ulang riwayat Git atau mengganti sandi akun secara otomatis.
 
 Profil akun berada di `/pages/admin/profile.html`. Di sana admin dapat mengganti email dan sandi sendiri. Super admin dapat menambah admin, mereset sandi admin, dan menghapus admin. Akun super admin tunggal tidak dapat dihapus atau direset dari daftar tersebut. Editor Beranda memakai bagian yang dapat dilipat; `homeCopy` mengatur judul dan label informasi umum tes.
 

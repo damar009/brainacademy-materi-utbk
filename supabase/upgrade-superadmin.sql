@@ -29,6 +29,7 @@ create policy "Superadmin can remove admins" on public.editors
   );
 
 -- Setelah user baru dibuat di Authentication > Users, jalankan:
+-- Ganti placeholder dengan email akun Anda:
 -- insert into public.editors (user_id, role)
 -- select id, 'superadmin' from auth.users
--- where email = 'achmad.damanhuri@ruangguru.id';
+-- where email = 'email-anda@example.com';

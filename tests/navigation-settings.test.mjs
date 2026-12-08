@@ -71,7 +71,8 @@ test('local navigation API enforces roles and persists independent subtest setti
   const dir=await fs.mkdtemp(path.join(os.tmpdir(),'navigation-test-'));
   try{
     const source=(await read('server.mjs')).replace(/^import .*;\n/gm,'').replace(/server.listen\([^\n]+\n?/,'');
-    const ctx={...fs,...crypto,...path,process:{env:{},cwd:()=>dir},console,http:{createServer:handler=>handler},Buffer,URL};
+    const bootstrap={NALAR_BOOTSTRAP_EMAIL:'owner@example.test',NALAR_BOOTSTRAP_PASSWORD:crypto.randomBytes(24).toString('base64url')};
+    const ctx={...fs,...crypto,...path,process:{env:bootstrap,cwd:()=>dir},console,http:{createServer:handler=>handler},Buffer,URL};
     ctx.resolve=(...args)=>path.resolve(dir,...args);vm.runInNewContext(catalogSource,ctx);
     const server=await vm.runInNewContext('(async()=>{'+source+';return {handler:server,accounts,sessions}})()',ctx);
     const invoke=async(url,{method='GET',body,cookie,origin='http://localhost:3000'}={})=>{
