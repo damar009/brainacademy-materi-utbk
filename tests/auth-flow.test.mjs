@@ -12,6 +12,28 @@ const defaultsContext={};
 vm.runInNewContext(await readFile(new URL('../assets/js/account-defaults.js', import.meta.url), 'utf8'), defaultsContext);
 const accountDefaults=defaultsContext.accountDefaults;
 
+test('password recovery explicitly targets the reset page inside the deployed project', async () => {
+  const source = await readFile(new URL('../pages/admin/forgot.js', import.meta.url), 'utf8');
+  for (const baseURI of [root, 'https://example.test/another-project/']) {
+    let sent;
+    const button = {disabled:false};
+    const form = {querySelector:()=>button, addEventListener(_type, fn){this.submit=fn}, reset(){}};
+    const elements = {'forgot-form':form, 'forgot-status':{textContent:''}, 'recovery-email':{value:'person@example.test'}};
+    const context = {URL, encodeURIComponent,
+      document:{baseURI, getElementById:id=>elements[id]},
+      window:{contentStore:{config:async()=>({}), request:async(path, options)=>{sent={path,options}}}},
+    };
+    vm.runInNewContext(source, context);
+    await form.submit({preventDefault(){}});
+    const endpoint = new URL(sent.path, 'https://demo.supabase.co');
+    assert.equal(endpoint.pathname, '/auth/v1/recover');
+    assert.equal(endpoint.searchParams.get('redirect_to'), baseURI+'pages/admin/accept.html');
+    assert.equal(sent.options.method, 'POST');
+    assert.deepEqual(JSON.parse(sent.options.body), {email:'person@example.test'});
+    assert.equal(button.disabled, false);
+  }
+});
+
 test('login keeps only safe same-site destinations', async () => {
   const location = {href:root + 'pages/materi/page-1/index.html', search:''};
   const context = {

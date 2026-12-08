@@ -8,7 +8,8 @@ form.addEventListener('submit', async event => {
   try {
     if (!await window.contentStore.config()) throw new Error('Pemulihan sandi hanya tersedia untuk akun online.');
     const email = document.getElementById('recovery-email').value.trim();
-    await window.contentStore.request('/auth/v1/recover', {
+    const redirect = new URL('pages/admin/accept.html', document.baseURI);
+    await window.contentStore.request('/auth/v1/recover?redirect_to=' + encodeURIComponent(redirect.href), {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({email}),
