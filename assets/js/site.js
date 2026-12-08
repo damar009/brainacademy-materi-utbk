@@ -206,7 +206,19 @@ function mountWatermark(account){
   layer.style.backgroundImage=`url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
   content.appendChild(layer);
 }
+function renderLearningPage(data){return current==='beranda'?renderHome(data):!number?renderHub(data):current==='materi'?renderMaterial(data):current==='contoh-soal'?renderExample(data):renderPractice(data)}
+function initPageInteractions(data){
+    const toggle=document.querySelector('.nav-toggle');
+    toggle.addEventListener('click',()=>{const open=toggle.getAttribute('aria-expanded')!=='true';toggle.setAttribute('aria-expanded',String(open));document.querySelector('.nav-links').classList.toggle('is-open',open)});
+    document.querySelector('#material-jump-select')?.addEventListener('change',event=>{const target=document.getElementById(event.target.value);target?.scrollIntoView({behavior:'smooth',block:'start'})});
+    if(current==='materi'&&number)initMaterialTOC();
+    document.getElementById('subtest-switch')?.addEventListener('change',event=>{location.href=catalog.url(event.target.value)});
+    if(current==='contoh-soal'&&number)initExampleToggle();
+    if(current==='latihan-soal'&&number)initQuiz(data);
+}
+globalThis.learningPageRenderer={render:renderLearningPage,initialize:initPageInteractions};
 async function start(){
+  if(document.body.dataset.editorPreview==='true')return;
   try{
     if(current!=='beranda' && (!subtest || !catalog.parse(catalog.pageId(subtestId,current,slot))))throw new Error('Tujuan belajar tidak valid.');
     const online=await window.contentStore.ready;
@@ -224,15 +236,9 @@ async function start(){
     const data=await window.contentStore.page(id);
     if(current!=='beranda'&&!slot)data.items=await window.contentStore.summaries(current,subtestId);
     document.title=current==='beranda'?'Bahan Ajar UTBK-SNBT · Brain Academy':number?`${data.title} · ${sectionName(current)} · Brain Academy`:`${data.title} · Brain Academy`;
-    app.innerHTML=current==='beranda'?renderHome(data):!number?renderHub(data):current==='materi'?renderMaterial(data):current==='contoh-soal'?renderExample(data):renderPractice(data);
+    app.innerHTML=renderLearningPage(data);
     await renderMath(app);
-    const toggle=document.querySelector('.nav-toggle');
-    toggle.addEventListener('click',()=>{const open=toggle.getAttribute('aria-expanded')!=='true';toggle.setAttribute('aria-expanded',String(open));document.querySelector('.nav-links').classList.toggle('is-open',open)});
-    document.querySelector('#material-jump-select')?.addEventListener('change',event=>{const target=document.getElementById(event.target.value);target?.scrollIntoView({behavior:'smooth',block:'start'})});
-    if(current==='materi'&&number)initMaterialTOC();
-    document.getElementById('subtest-switch')?.addEventListener('change',event=>{location.href=catalog.url(event.target.value)});
-    if(current==='contoh-soal'&&number)initExampleToggle();
-    if(current==='latihan-soal'&&number)initQuiz(data);
+    initPageInteractions(data);
     if(account?.editorStatus==='active'){
       if(number)mountWatermark(account);
       document.getElementById('site-login-link').hidden=true;

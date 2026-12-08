@@ -95,5 +95,13 @@
     return {...clone(section),content};
   }
   function move(list,index,direction){const next=index+direction;if(index<0||index>=list.length||next<0||next>=list.length)return index;[list[index],list[next]]=[list[next],list[index]];return next}
-  globalThis.editorDocument={prepare,editable,serialize,parse,applyMarkdown,move};
+  function previewSnapshot(id,page,{sectionIndex=0,markdown,json}={}){
+    const snapshot=prepare(id,json===undefined?page:JSON.parse(json));
+    if(markdown!==undefined){
+      if(!snapshot.sections?.[sectionIndex])fail('Bagian untuk pratinjau Markdown tidak ditemukan.');
+      snapshot.sections[sectionIndex]=applyMarkdown(snapshot.sections[sectionIndex],markdown);
+    }
+    return snapshot;
+  }
+  globalThis.editorDocument={prepare,editable,serialize,parse,applyMarkdown,move,previewSnapshot};
 })();

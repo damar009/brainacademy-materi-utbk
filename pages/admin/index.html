@@ -8,7 +8,7 @@
     <title>Kelola Konten · Nalar UTBK</title>
     <link rel="stylesheet" href="assets/css/site.css">
     <link rel="stylesheet" href="pages/admin/style.css?v=4">
-    <link rel="stylesheet" href="pages/admin/workspace.css?v=1">
+    <link rel="stylesheet" href="pages/admin/workspace.css?v=2">
 </head>
 
 <body class="content-editor-page">
@@ -33,7 +33,7 @@
             <div class="admin-toolbar">
                 <div class="page-picker-summary"><span>Halaman yang diedit</span><strong id="selected-page-name">Memuat...</strong><button id="toggle-page-picker" type="button" aria-expanded="false" aria-controls="page-picker">Ganti halaman <span class="picker-chevron" aria-hidden="true"></span></button><select id="page-select" hidden aria-label="Halaman aktif"></select></div>
                 <div class="admin-toolbar-actions"><span id="current-account"></span><a href="pages/admin/profile.html">Profil akun</a><button id="delete-content-page" type="button" hidden>Hapus halaman</button><a id="preview-link" target="_blank" rel="noopener"
-                        href="index.html">Pratinjau halaman</a><button id="logout-button" type="button">Keluar</button>
+                        href="index.html">Buka versi tersimpan</a><button id="logout-button" type="button">Keluar</button>
                 </div>
             </div>
             <section id="page-picker" class="page-picker" aria-label="Pilih halaman untuk diedit" hidden>
@@ -50,11 +50,12 @@
             </section>
             <div class="workspace-tools">
                 <span id="workspace-page-kind">Memuat halaman…</span>
-                <div><button id="import-json-open" type="button">Impor JSON</button><button id="workspace-preview-toggle" type="button" aria-pressed="false">Pratinjau bagian</button><button id="writing-guide-open" type="button">Panduan penulisan</button></div>
+                <div><button id="import-json-open" type="button">Impor JSON</button><button id="workspace-preview-toggle" type="button" aria-haspopup="dialog" aria-controls="full-page-preview">Pratinjau laman</button><button id="writing-guide-open" type="button">Panduan penulisan</button></div>
             </div>
             <div id="editor-workspace" class="editor-workspace" inert>
                 <aside class="workspace-outline" aria-label="Daftar bagian halaman"><div class="workspace-outline-inner">
                     <div class="workspace-outline-heading"><strong id="outline-title">Bagian halaman</strong><span id="outline-count"></span></div>
+                    <div id="outline-order-tools" class="outline-order-tools" role="group" aria-label="Urutan bagian yang dipilih"><span id="outline-active-label"></span><div><button id="outline-move-up" type="button">↑ Naik</button><button id="outline-move-down" type="button">↓ Turun</button></div></div>
                     <nav id="section-outline" aria-label="Pilih bagian yang diedit"></nav>
                     <button id="workspace-add-section" type="button">+ Tambah bagian</button></div>
                 </aside>
@@ -71,12 +72,15 @@
                     </section>
                     <details class="json-advanced" id="json-advanced" role="tabpanel" aria-labelledby="mode-json" hidden><summary hidden>JSON seluruh halaman</summary><p>Struktur lengkap halaman. Terapkan ke editor untuk memeriksa hasil sebelum menyimpan ke website.</p><p class="json-writing-hint">Di JSON, tulis kutip dua dalam kalimat sebagai <code>\&quot;</code>, backslash sebagai <code>\\</code>, dan baris baru sebagai <code>\n</code>. Editor visual menangani penulisan ini secara otomatis. <button type="button" data-writing-guide="json">Lihat contoh JSON</button></p><textarea id="json-editor" spellcheck="false" aria-label="Data JSON halaman"></textarea><div class="workspace-mode-actions"><span id="json-error" class="workspace-error" role="alert"></span><button id="json-apply" type="button">Terapkan JSON ke editor</button></div></details>
                 </div>
-                <aside id="workspace-preview" class="workspace-preview" aria-label="Pratinjau bagian aktif" hidden><div class="workspace-preview-heading"><strong>Pratinjau siswa</strong><span>Belum disimpan</span></div><div id="workspace-preview-body"></div><p id="workspace-preview-error" class="workspace-error" role="status"></p></aside>
             </div>
             <div class="fold-toolbar" id="legacy-fold-tools" hidden><button id="expand-all" type="button">Buka semua rincian</button><button id="collapse-all" type="button">Tutup semua rincian</button></div>
             <div class="editor-bottom"><span id="editor-status" role="status"></span><button id="save-button" disabled
                     class="button button-dark" type="button">Simpan perubahan</button></div>
         </section>
+        <dialog id="full-page-preview" class="full-page-preview" aria-labelledby="full-preview-title">
+            <header class="full-preview-heading"><div><h2 id="full-preview-title">Pratinjau laman</h2><p id="full-preview-status" role="status" aria-live="polite">Menyiapkan pratinjau…</p></div><button id="full-preview-close" type="button">Tutup pratinjau</button></header>
+            <iframe id="full-preview-frame" title="Pratinjau seluruh halaman siswa" sandbox="allow-scripts allow-same-origin allow-modals" referrerpolicy="same-origin"></iframe>
+        </dialog>
         <dialog id="import-json-dialog" class="workspace-dialog" aria-labelledby="import-json-title">
             <div class="workspace-dialog-heading"><h2 id="import-json-title">Impor JSON</h2><button id="import-json-close" type="button">Tutup</button></div>
             <p>Masukkan hasil konversi PDF. Impor mengganti isi editor halaman aktif setelah Anda mengonfirmasi, dan belum disimpan ke website.</p>
@@ -91,9 +95,10 @@
     <script defer src="assets/js/catalog.js?v=2"></script>
     <script defer src="assets/js/online.js?v=10"></script>
     <script defer src="pages/admin/formatting.js?v=3"></script>
-    <script defer src="pages/admin/document.js?v=1"></script>
-    <script defer src="pages/admin/script.js?v=13"></script>
-    <script defer src="pages/admin/workspace.js?v=1"></script>
+    <script defer src="pages/admin/document.js?v=2"></script>
+    <script defer src="pages/admin/script.js?v=14"></script>
+    <script defer src="pages/admin/workspace.js?v=2"></script>
+    <script defer src="pages/admin/full-preview.js?v=1"></script>
 </body>
 
 </html>

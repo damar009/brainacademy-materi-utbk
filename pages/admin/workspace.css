@@ -9,7 +9,7 @@
 .workspace-tools>div,.workspace-modebar>div,.workspace-mode-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .workspace-tools button,.workspace-modebar button,.workspace-mode-actions button,.workspace-dialog button,.workspace-outline-inner>button{border:1px solid #cbdbe9;background:#fff;color:#294c77;border-radius:8px;padding:8px 12px;font:inherit;font-size:12px;font-weight:650;min-height:38px;cursor:pointer}
 .workspace-tools button[aria-pressed=true],.workspace-modebar button[aria-selected=true]{background:#e6f1fc;border-color:#9cbedf;color:#245d94}
-.editor-workspace{display:grid;grid-template-columns:210px minmax(0,1fr);align-items:stretch;min-height:460px}
+.editor-workspace{display:grid;grid-template-columns:260px minmax(0,1fr);align-items:stretch;min-height:460px}
 .editor-workspace.with-preview{grid-template-columns:205px minmax(0,1fr) minmax(260px,.7fr)}
 .workspace-outline{padding:22px 13px;border-right:1px solid #dce6f0;background:#f7faff;min-width:0}
 .workspace-outline-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 6px 18px;color:#294c77;font-size:12px}
@@ -117,3 +117,29 @@
 .workspace-preview{position:sticky;top:16px;align-self:start;max-height:calc(100dvh - 32px);overflow:auto}
 @media(max-width:1100px){.workspace-preview{position:static;max-height:none;overflow:visible}}
 @media(max-width:700px){.workspace-outline-inner{position:static;max-height:280px}}
+
+/* Ordering belongs to the selected section; list rows stay compact. */
+.workspace-outline-inner{display:flex;flex-direction:column;min-height:0;max-height:calc(100dvh - 32px);overflow:visible}
+.workspace-outline-heading,.outline-order-tools,.workspace-outline-inner>button{flex:none}
+#section-outline{display:block;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:2px 5px 2px 0}
+.outline-entry{margin-bottom:6px}
+.outline-order-tools{padding:0 6px 14px;margin-bottom:8px;border-bottom:1px solid #dce6ef}
+.outline-order-tools>span{display:block;color:#647e99;font-size:11px;margin-bottom:8px}
+.outline-order-tools>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.outline-order-tools button{border:1px solid #c4d7e9;border-radius:8px;background:#fff;color:#315a85;font:inherit;font-size:12px;font-weight:650;padding:8px;min-height:38px;cursor:pointer}
+.outline-order-tools button:hover:not(:disabled){background:#e7f2fd}
+.outline-order-tools button:disabled{opacity:.35;cursor:default}
+.content-editor-page #visual-editor textarea.editor-title-textarea{display:block;width:100%;max-width:100%;min-height:40px;height:auto;resize:none;overflow:hidden;white-space:pre-wrap;border-color:transparent;border-radius:0;background:transparent;padding:3px 0;color:#29446f;font-family:inherit;line-height:1.4}
+.content-editor-page #visual-editor>.field-grid>.form-field:first-child textarea.editor-title-textarea{font-size:25px;font-weight:750}
+.content-editor-page .workspace-section>.field-grid textarea.editor-title-textarea{font-size:21px;font-weight:700}
+.full-page-preview{width:min(1480px,calc(100vw - 32px));height:calc(100dvh - 32px);max-width:none;max-height:none;padding:0;border:1px solid #bfd1e3;border-radius:14px;background:#fff;color:#29446f;overflow:hidden}
+.full-page-preview[open]{display:flex;flex-direction:column}
+.full-page-preview::backdrop{background:#132c4c99}
+.full-preview-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;flex:none;padding:16px 22px;border-bottom:1px solid #d8e4f0;background:#f8fbff}
+.full-preview-heading>div{min-width:0}
+.full-preview-heading h2{margin:0;font-size:19px;line-height:1.4}
+.full-preview-heading p{margin:5px 0 0;font-size:12px;color:#607a96;overflow-wrap:anywhere}
+#full-preview-close{flex:none;min-height:42px;padding:9px 14px;border:1px solid #c1d5e8;border-radius:8px;background:#fff;color:#294c77;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+#full-preview-frame{display:block;flex:1;min-height:0;width:100%;border:0;background:#fff}
+html.full-preview-open{overflow:hidden}
+@media(max-width:700px){.workspace-outline-inner{position:static;max-height:330px}.outline-order-tools{padding-inline:0}.outline-order-tools button{min-height:44px}.full-page-preview{width:calc(100vw - 16px);height:calc(100dvh - 16px);border-radius:10px}.full-preview-heading{padding:12px;gap:10px;align-items:flex-start}.full-preview-heading h2{font-size:17px}.full-preview-heading p{font-size:11px}#full-preview-close{min-height:44px;padding:8px 10px}.content-editor-page #visual-editor>.field-grid>.form-field:first-child textarea.editor-title-textarea{font-size:23px}}
