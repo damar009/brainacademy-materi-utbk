@@ -87,12 +87,12 @@ test('successful login returns to the requested page', async () => {
   assert.equal(pending.searchParams.get('next'), 'pages/contoh-soal/page-2/index.html');
 });
 
-function profileFor(role) {
-  const elements = new Map();
+function profileFor(role, accounts=[]) {
+  const elements = new Map(), requests=[];
   const element = id => {
     if (!elements.has(id)) elements.set(id, {
       hidden:true, textContent:'', innerHTML:'', value:'', required:false,
-      addEventListener(){}, setAttribute(){},
+      addEventListener(_type,handler){this.handler=handler}, setAttribute(){},
       classList:{add(){},remove(){},toggle(){}},
       querySelector(){return element('child:' + id)},
     });
@@ -104,13 +104,13 @@ function profileFor(role) {
       config:async()=>({url:'https://demo.supabase.co'}),
       editor:async()=>({email:'person@example.test',fullName:'Nama Pengguna',editorRole:role,editorStatus:'active'}),
       accessToken:async()=>'token',
-      request:async()=>({admins:[]}),
+      request:async(_path,options)=>{const input=JSON.parse(options.body);requests.push(input);return input.action==='reset'?{temporaryPassword:accountDefaults.user}:{admins:accounts}},
     }},
     document:{getElementById:element,querySelector:()=>element('confirm'),baseURI:root},
     location, URL, FormData, setTimeout, clearTimeout, confirm:()=>true,
   };
   vm.runInNewContext(profileSource, context);
-  return vm.runInNewContext('boot()', context).then(() => ({element,location}));
+  return vm.runInNewContext('boot()', context).then(() => ({element,location,requests}));
 }
 
 test('profile exposes controls according to role', async () => {
@@ -197,4 +197,27 @@ test('role management is superadmin-only and shows reset password once', async (
   assert.equal(admin.requests.at(-1).action,'remove');
   assert.doesNotMatch(admin.element('roles-list').innerHTML,/learner@example\.test/);
   assert.equal(admin.element('account-count').textContent,1);
+});
+
+
+test('profile reset is available to teacher admins and admins, and shows the default with pending status',async()=>{
+  const account={id:'00000000-0000-4000-8000-000000000002',email:'learner@example.test',role:'user',status:'active'};
+  for(const role of ['teacher_admin','admin']){
+    const profile=await profileFor(role,[account]);
+    assert.match(profile.element('admin-list').innerHTML,/data-action="reset"/);
+    const button={dataset:{action:'reset',id:account.id,email:account.email},disabled:false};
+    await profile.element('admin-list').handler({target:{closest:()=>button}});
+    assert.equal(profile.requests.at(-1).action,'reset');
+    assert.equal(profile.element('manual-reset-password').textContent,accountDefaults.user);
+    assert.equal(profile.element('manual-reset-result').hidden,false);
+    assert.match(profile.element('admin-list').innerHTML,/Menunggu ganti sandi/);
+    profile.element('dismiss-manual-reset').handler();
+    assert.equal(profile.element('manual-reset-result').hidden,true);
+    assert.equal(profile.element('manual-reset-password').textContent,'');
+  }
+  const teacher=await profileFor('teacher',[account]);
+  assert.doesNotMatch(teacher.element('admin-list').innerHTML,/data-action="reset"/);
+  const before=teacher.requests.length;
+  await teacher.element('admin-list').handler({target:{closest:()=>({dataset:{action:'reset',id:account.id,email:account.email}})}});
+  assert.equal(teacher.requests.length,before);
 });

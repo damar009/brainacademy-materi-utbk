@@ -138,9 +138,9 @@ Deno.serve(async request => {
       return response({ admins: await listEditors(membership.role, auth.user.id) }, 200, corsOrigin);
     }
 
-    if (input?.action === 'change-role' || input?.action === 'reset') {
+    if (input?.action === 'change-role') {
       if (membership.role !== 'superadmin')
-        return response({ error: 'Hanya superadmin yang dapat mengubah role atau mereset sandi akun lain.' }, 403, corsOrigin);
+        return response({ error: 'Hanya superadmin yang dapat mengubah role akun lain.' }, 403, corsOrigin);
       const id = String(input.id || '');
       if (!/^[0-9a-f-]{36}$/i.test(id) || id === auth.user.id)
         return response({ error: 'Akun tidak valid untuk tindakan ini.' }, 400, corsOrigin);
@@ -149,19 +149,31 @@ Deno.serve(async request => {
       if (lookupError) throw lookupError;
       if (!target || target.role === 'superadmin')
         return response({ error: 'Akun ini tidak dapat diubah.' }, 403, corsOrigin);
-      if (input.action === 'change-role') {
-        const role = String(input.role || '');
-        if (!rank[role] || role === 'superadmin')
-          return response({ error: 'Role tidak valid.' }, 400, corsOrigin);
-        const fullName = typeof input.fullName === 'string' ? input.fullName.trim().replace(/\s+/g, ' ') : '';
-        if (role === 'user' && (fullName.length < 2 || fullName.length > 120))
-          return response({ error: 'Nama lengkap user wajib diisi (2–120 karakter).' }, 400, corsOrigin);
-        const { error } = await admin.from('editors').update({ role, full_name: fullName || null })
-          .eq('user_id', id).neq('role', 'superadmin');
-        if (error) throw error;
-        return response({ admins: await listEditors('superadmin', auth.user.id) }, 200, corsOrigin);
-      }
-      const temporaryPassword = `BA-${crypto.randomUUID().replaceAll('-', '')}!`;
+      const role = String(input.role || '');
+      if (!rank[role] || role === 'superadmin')
+        return response({ error: 'Role tidak valid.' }, 400, corsOrigin);
+      const fullName = typeof input.fullName === 'string' ? input.fullName.trim().replace(/\s+/g, ' ') : '';
+      if (role === 'user' && (fullName.length < 2 || fullName.length > 120))
+        return response({ error: 'Nama lengkap user wajib diisi (2–120 karakter).' }, 400, corsOrigin);
+      const { error } = await admin.from('editors').update({ role, full_name: fullName || null })
+        .eq('user_id', id).neq('role', 'superadmin');
+      if (error) throw error;
+      return response({ admins: await listEditors('superadmin', auth.user.id) }, 200, corsOrigin);
+    }
+
+    if (input?.action === 'reset') {
+      if ((rank[membership.role] || 0) < rank.teacher_admin)
+        return response({ error: 'Hanya teacher admin, admin, dan superadmin yang dapat mereset sandi akun lain.' }, 403, corsOrigin);
+      const id = String(input.id || '');
+      if (!/^[0-9a-f-]{36}$/i.test(id) || id === auth.user.id)
+        return response({ error: 'Akun tidak valid untuk tindakan ini.' }, 400, corsOrigin);
+      const { data: target, error: lookupError } = await admin.from('editors')
+        .select('role,status').eq('user_id', id).maybeSingle();
+      if (lookupError) throw lookupError;
+      const visible = await visibleMemberships(membership.role, auth.user.id);
+      if (!target || !initialPasswords[target.role] || rank[target.role] >= rank[membership.role] || !visible.some(m => m.user_id === id))
+        return response({ error: 'Akun ini tidak dapat direset oleh peran Anda.' }, 403, corsOrigin);
+      const temporaryPassword = initialPasswords[target.role];
       const { error: statusError } = await admin.from('editors').update({ status: 'pending' })
         .eq('user_id', id).neq('role', 'superadmin');
       if (statusError) throw statusError;

@@ -95,7 +95,7 @@ function renderCards(accounts) {
       ? '<span class="role-card__badge">Akun utama</span>'
       : `<div class="role-card__actions">
           ${canEdit ? `<button type="button" data-action="edit" data-id="${id}" aria-expanded="false" aria-controls="role-edit-${id}">Ubah data</button>` : ''}
-          <button type="button" data-action="reset" data-id="${id}" data-email="${email}">Reset sandi</button>
+          <button type="button" data-action="reset" data-id="${id}" data-email="${email}">Reset sandi ke default</button>
           <button type="button" class="danger" data-action="remove" data-id="${id}" data-email="${email}">Hapus akun</button>
         </div>`;
     const edit = canEdit ? `<div id="role-edit-${id}" class="role-card__edit" hidden>
@@ -211,7 +211,7 @@ list.addEventListener('click', async event => {
   }
   status.textContent = '';
   if (action === 'remove' && !confirm(`Hapus akun ${email} dari Supabase Auth dan database? Email ini dapat didaftarkan kembali sebagai akun baru. Akun di bawahnya tetap ada.`)) return;
-  if (action === 'reset' && !confirm(`Reset sandi ${email}? Sandi lama tidak akan berlaku.`)) return;
+  if (action === 'reset' && !confirm(`Reset sandi ${email} ke sandi default sesuai role? Pemilik akun wajib menggantinya saat masuk kembali.`)) return;
   if (action === 'change-role' && !confirm(`Simpan perubahan data ${email}?`)) return;
   button.disabled = true;
   try {

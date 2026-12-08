@@ -2,12 +2,13 @@ const panel=document.getElementById('profile-panel');
 const notice=document.getElementById('profile-login-note');
 const roleRank={superadmin:5,admin:4,teacher_admin:3,teacher:2,user:1};
 const roleLabel={superadmin:'Super admin',admin:'Admin',teacher_admin:'Teacher admin',teacher:'Teacher',user:'User'};
-let onlineMode=false,currentRole='',toastTimer;
+let onlineMode=false,currentRole='',toastTimer,managedAccounts=[];
 const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 function toast(message,error=false){const el=document.getElementById('toast');el.textContent=message;el.classList.toggle('error',error);el.setAttribute('role',error?'alert':'status');el.hidden=false;el.classList.add('is-visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>{el.hidden=true;el.classList.remove('is-visible')},4800)}
 async function localApi(path,options={}){const response=await fetch(path,{credentials:'same-origin',...options});const body=await response.json().catch(()=>({}));if(!response.ok)throw new Error(body.error||'Permintaan gagal.');return body}
 async function manageEditors(input){const token=await window.contentStore.accessToken();if(!token)throw new Error('Sesi habis. Masuk kembali.');return window.contentStore.request('/functions/v1/editor-management',{method:'POST',token,headers:{'Content-Type':'application/json'},body:JSON.stringify(input)})}
-function showAccounts(accounts){document.getElementById('admin-list').innerHTML=accounts.filter(item=>roleRank[item.role]<roleRank[currentRole]).map(item=>'<div class="admin-account"><div><strong>'+esc(item.full_name||item.email)+'</strong>'+(item.full_name?'<span class="account-email">'+esc(item.email)+'</span>':'')+'<small>'+esc(roleLabel[item.role]||item.role)+(item.status==='pending'?' · Menunggu ganti sandi':'')+'</small></div><div class="account-actions"><button type="button" class="danger" data-action="remove" data-id="'+esc(item.id)+'" data-email="'+esc(item.email)+'">Hapus akun</button></div></div>').join('')}
+function hideResetResult(){document.getElementById('manual-reset-result').hidden=true;document.getElementById('manual-reset-password').textContent='';document.getElementById('manual-reset-email').textContent=''}
+function showAccounts(accounts){managedAccounts=accounts;document.getElementById('admin-list').innerHTML=accounts.filter(item=>roleRank[item.role]<roleRank[currentRole]).map(item=>'<div class="admin-account"><div><strong>'+esc(item.full_name||item.email)+'</strong>'+(item.full_name?'<span class="account-email">'+esc(item.email)+'</span>':'')+'<small>'+esc(roleLabel[item.role]||item.role)+(item.status==='pending'?' · Menunggu ganti sandi':'')+'</small></div><div class="account-actions">'+(['teacher_admin','admin','superadmin'].includes(currentRole)?'<button type="button" data-action="reset" data-id="'+esc(item.id)+'" data-email="'+esc(item.email)+'">Reset sandi ke default</button>':'')+'<button type="button" class="danger" data-action="remove" data-id="'+esc(item.id)+'" data-email="'+esc(item.email)+'">Hapus akun</button></div></div>').join('')}
 function syncNameRequirement(){const isUser=document.getElementById('new-account-role').value==='user';const label=document.getElementById('new-account-name-label');const input=label.querySelector('input');label.hidden=!isUser;input.required=isUser;if(!isUser)input.value='';document.getElementById('new-account-password').textContent=window.accountDefaults[document.getElementById('new-account-role').value]||''}
 async function boot(){
   try{
@@ -78,10 +79,27 @@ document.getElementById('add-admin-form').addEventListener('submit',async event=
     showAccounts(result.admins);form.reset();syncNameRequirement();toast('Akun dibuat. Sandi awal: '+window.accountDefaults[input.role]+'. Wajib diganti saat pertama masuk.');
   }catch(error){toast(error.message,true)}finally{button.disabled=false}
 });
+document.getElementById('dismiss-manual-reset').addEventListener('click',hideResetResult);
 document.getElementById('admin-list').addEventListener('click',async event=>{
-  const button=event.target.closest('[data-action="remove"]');if(!button||!confirm('Hapus akun '+button.dataset.email+' dari Supabase Auth dan database? Email ini dapat didaftarkan kembali sebagai akun baru. Akun di bawahnya tetap ada.'))return;button.disabled=true;
-  try{showAccounts((await manageEditors({action:'remove',id:button.dataset.id})).admins);toast('Akun dihapus. Email dapat didaftarkan kembali.')}
-  catch(error){toast(error.message,true);button.disabled=false}
+  const button=event.target.closest('[data-action]');if(!button)return;
+  const {action,id,email}=button.dataset;
+  if(!['reset','remove'].includes(action))return;
+  if(action==='reset'&&!['teacher_admin','admin','superadmin'].includes(currentRole))return;
+  const message=action==='reset'
+    ?'Reset sandi '+email+' ke sandi default sesuai role? Pemilik akun wajib menggantinya saat masuk kembali.'
+    :'Hapus akun '+email+' dari Supabase Auth dan database? Email ini dapat didaftarkan kembali sebagai akun baru. Akun di bawahnya tetap ada.';
+  if(!confirm(message))return;
+  hideResetResult();button.disabled=true;
+  try{
+    const result=await manageEditors({action,id});
+    if(action==='reset'){
+      showAccounts(managedAccounts.map(item=>item.id===id?{...item,status:'pending'}:item));
+      document.getElementById('manual-reset-email').textContent=email;
+      document.getElementById('manual-reset-password').textContent=result.temporaryPassword;
+      document.getElementById('manual-reset-result').hidden=false;
+      toast('Sandi dikembalikan ke default. Pemilik akun wajib menggantinya saat masuk kembali.');
+    }else{showAccounts(result.admins);toast('Akun dihapus. Email dapat didaftarkan kembali.')}
+  }catch(error){toast(error.message,true)}finally{button.disabled=false}
 });
 document.getElementById('profile-logout').addEventListener('click',async()=>{if(onlineMode)await window.contentStore.logout();else await localApi('/api/logout',{method:'POST'});location.href='index.html'});
 boot();

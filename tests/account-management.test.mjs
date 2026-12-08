@@ -12,9 +12,9 @@ const edgeSource = (await readFile(new URL('../supabase/functions/editor-managem
   .replace(/:\s*(?:Record<string, (?:number|string)>|string(?: \| null)?|unknown)/g, '')
   .replace(/Deno\.env\.get\('SUPABASE_URL'\)!/, "Deno.env.get('SUPABASE_URL')");
 
-function edgeFor(role = 'superadmin', status = 'active', rows = []) {
+function edgeFor(role = 'superadmin', status = 'active', rows = [], options = {}) {
   let handler;
-  const created = [], inserted = [], changed = [], deleted = [];
+  const created = [], inserted = [], changed = [], deleted = [], updates = [];
   const owner = {id:'owner',email:'owner@example.test',created_at:'2025-01-01T00:00:00Z'};
   const client = {
     auth:{
@@ -24,16 +24,25 @@ function edgeFor(role = 'superadmin', status = 'active', rows = []) {
         createUser:async input=>{created.push(input);return {data:{user:{id:'new-user'}}}},
         getUserById:async id=>({data:{user:{...owner,id,email:id+'@example.test'}}}),
         deleteUser:async id=>{deleted.push(id);return {}},
-        updateUserById:async(_id,input)=>{changed.push(input);return {}},
+        updateUserById:async(_id,input)=>{changed.push(input);return {error:options.passwordError}},
       },
     },
     from:()=>({
       select:()=>({
-        eq:(_column,id)=>({single:async()=>({data:{role,status}}),maybeSingle:async()=>({data:rows.find(row=>row.user_id===id)||null})}),
+        eq:(_column,id)=>({single:async()=>({data:{role,status}}),maybeSingle:async()=>({data:rows.find(row=>row.user_id===id)?{...rows.find(row=>row.user_id===id)}:null})}),
         order:async()=>({data:rows.length?rows:[{user_id:'owner',role,status}]}),
       }),
       insert:async input=>{inserted.push(input);return {}},
-      update:()=>({eq:()=>({eq:()=>({select:async()=>({data:[{user_id:'owner'}]})})})}),
+      update:values=>{
+        let id='owner';
+        const query={
+          eq(column,value){if(column==='user_id')id=value;return query},
+          neq(){return query},
+          async select(){updates.push({id,values:{...values}});const row=rows.find(row=>row.user_id===id);if(row)Object.assign(row,values);return {data:[{user_id:id}]}},
+          then(resolve,reject){return query.select().then(resolve,reject)},
+        };
+        return query;
+      },
     }),
   };
   vm.runInNewContext(edgeSource, {
@@ -41,7 +50,7 @@ function edgeFor(role = 'superadmin', status = 'active', rows = []) {
     Deno:{env:{get:key=>key==='SUPABASE_URL'?'https://example.test':key==='SUPABASE_SERVICE_ROLE_KEY'?'test-secret':undefined},serve:fn=>{handler=fn}},
     Response,console,
   });
-  return {created,inserted,changed,deleted,request:async input=>{
+  return {created,inserted,changed,deleted,updates,request:async input=>{
     const response=await handler(new Request('https://example.test/functions/v1/editor-management', {
       method:'POST',headers:{Authorization:'Bearer token','Content-Type':'application/json'},body:JSON.stringify(input),
     }));
@@ -165,4 +174,44 @@ test('deletion unlinks the creator without cascading to subordinate accounts', a
     assert.equal((await edge.request({action:'remove',id:accountId(number)})).status,200);
     assert.deepEqual(edge.deleted,[accountId(number)]);
   }
+});
+
+
+test('manual reset enforces role and ownership, uses role defaults, and requires activation', async()=>{
+  for (const [role,allowed,blocked] of [
+    ['teacher_admin',[1,2,3],[4,5,6,7,8,9]],
+    ['admin',[1,2,3,4,5,6,9],[7,8]],
+    ['superadmin',[1,2,3,4,5,6,7,9],[8]],
+    ['teacher',[],[1,2,3,4,5,6,7,8,9]],
+    ['user',[],[1,2,3,4,5,6,7,8,9]],
+  ]) {
+    const rows=hierarchy.map(row=>({...row,status:'active'}));
+    const edge=edgeFor(role,'active',rows);
+    for (const number of blocked) assert.equal((await edge.request({action:'reset',id:accountId(number)})).status,403);
+    assert.equal(edge.changed.length,0);
+    assert.equal(edge.updates.length,0);
+    for (const number of allowed) {
+      const result=await edge.request({action:'reset',id:accountId(number),password:'ignored-custom-password'});
+      assert.equal(result.status,200);
+      const target=rows.find(row=>row.user_id===accountId(number));
+      assert.equal(result.body.temporaryPassword,defaults[target.role]);
+      assert.equal(edge.changed.at(-1).password,defaults[target.role]);
+      assert.equal(target.status,'pending');
+    }
+  }
+  const inactive=edgeFor('admin','pending',hierarchy);
+  assert.equal((await inactive.request({action:'reset',id:accountId(1)})).status,403);
+  assert.equal(inactive.changed.length,0);
+  const self=edgeFor();
+  assert.equal((await self.request({action:'reset',id:'owner'})).status,400);
+  assert.equal(self.changed.length,0);
+});
+
+test('failed manual password reset restores the previous activation status',async()=>{
+  const rows=[{user_id:accountId(2),role:'user',status:'active'}];
+  const edge=edgeFor('admin','active',rows,{passwordError:new Error('Auth update failed')});
+  const result=await edge.request({action:'reset',id:accountId(2)});
+  assert.equal(result.status,500);
+  assert.equal(rows[0].status,'active');
+  assert.deepEqual(edge.updates.map(update=>update.values.status),['pending','active']);
 });
