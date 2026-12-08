@@ -11,7 +11,7 @@ function contentFor(subtest, category, number) {
   const label = labels[category];
   const title = `${label} Dummy ${number}`;
   const description = `Halaman dummy ${label.toLowerCase()} ${number} untuk subtes ${subtest.title}. Ganti konten ini melalui editor.`;
-  const common = {title, eyebrow:label.toUpperCase(), description, category, number};
+  const common = {title, eyebrow:label.toUpperCase(), description, category};
   if (category === 'materi') return {...common, sections:[
     {heading:'Pengenalan Topik', content:[{type:'paragraph', text:`Ini adalah materi sementara untuk subtes ${subtest.title}. Ganti paragraf ini dengan penjelasan topik yang sebenarnya.`}]},
     {heading:'Poin Penting', content:[{type:'paragraph', text:'Tambahkan konsep, strategi, rumus, atau ilustrasi yang perlu dipelajari siswa.'}]},

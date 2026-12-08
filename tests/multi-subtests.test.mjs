@@ -79,5 +79,71 @@ test('local editor saves beyond 20 pages and metadata stays isolated between sub
     assert.equal((await invoke('/api/summaries?subtest=pu&section=materi')).result.length,0);
     assert.equal((await invoke('/api/pages/pk/materi/page-21',{cookie})).result.sections[0].content[0].text,'ISI PRIVAT');
     assert.equal((await invoke('/api/pages/pk/materi',{method:'PUT',cookie,body:{title:'Daftar PK',description:'Daftar dinamis'}})).status,200);
+    assert.equal(Object.hasOwn((await invoke('/api/pages/pk/materi/page-21',{cookie})).result,'number'),false);
+    assert.equal((await invoke('/api/pages/pk/materi/page-21',{method:'DELETE'})).status,401);
+    for(const id of ['beranda','pk/materi','pk/materi/pengenalan'])assert.equal((await invoke('/api/pages/'+id,{method:'DELETE',cookie})).status,403);
+    assert.equal((await invoke('/api/pages/pk/materi/page-21',{method:'DELETE',cookie})).status,200);
+    assert.equal((await invoke('/api/summaries?subtest=pk&section=materi')).result.length,0);
+    assert.equal((await invoke('/api/pages/pk/materi/page-21',{cookie})).status,404);
+    const trash=await invoke('/api/trash?subtest=pk&section=materi',{cookie});
+    assert.equal(trash.status,200);assert.equal(trash.result[0].id,'pk/materi/page-21');
+    assert.equal((await invoke('/api/trash?subtest=ppu&section=materi',{cookie})).result.length,0);
+    assert.equal((await invoke('/api/pages/pk/materi/page-21',{method:'PUT',cookie,body:content})).status,409);
+    assert.equal((await invoke('/api/pages/pk/materi/page-21',{method:'PATCH',cookie,body:{restore:true}})).status,200);
+    assert.equal((await invoke('/api/summaries?subtest=pk&section=materi')).result.length,1);
+    assert.equal((await invoke('/api/pages/pk/materi/page-21',{cookie})).result.sections[0].content[0].text,'ISI PRIVAT');
+    assert.equal((await invoke('/api/trash?subtest=pk&section=materi',{cookie})).result.length,0);
+
   }finally{await fs.rm(dir,{recursive:true,force:true})}
+});
+
+
+test('removing root number preserves routes, nested numbers, and all three content renderers',()=>{
+  const legacy={title:'Judul',number:87,category:'materi',nested:{number:4},answer:2};
+  const clean=catalog.cleanContent(legacy);
+  assert.equal(Object.hasOwn(clean,'number'),false);assert.equal(clean.nested.number,4);assert.equal(clean.answer,2);
+  assert.equal(legacy.number,87);
+  for(const id of ['beranda','materi','materi/pengenalan','pk/materi/pengenalan','unknown/materi/page-1'])assert.equal(catalog.canRemovePage(id),false);
+  for(const category of catalog.categories){
+    const id=catalog.pageId('pk',category,'page-87');assert.equal(catalog.canRemovePage(id),true);
+    const ctx={URLSearchParams,location:{search:`?subtes=pk&kategori=${category}&halaman=page-87`},document:{body:{dataset:{learning:'true'}},getElementById:()=>({})},window:{contentStore:{imageUrl:x=>x}}};
+    vm.runInNewContext(formatSource+'\n'+catalogSource+'\n'+siteSource.replace(/start\(\);\s*$/,''),ctx);
+    ctx.content={title:'Tanpa field nomor',description:'Deskripsi',category,sections:[{heading:'Konsep',content:[{type:'list',style:'number',items:[{text:'Satu'},{text:'Dua'}]}]}],questions:[{prompt:'Berapa?',options:['Satu','Dua'],answer:'B',explanation:'Dua'}],settings:{showAnswerReview:true}};
+    const render=category==='materi'?'renderMaterial':category==='contoh-soal'?'renderExample':'renderPractice';
+    const html=vm.runInNewContext(render+'(content)',ctx);
+    assert.match(html,/Tanpa field nomor/);assert.match(html,/subtes=pk/);
+    assert.equal(catalog.parse(id).slot,'page-87');
+  }
+});
+
+test('online trash obeys role boundaries, protects system pages, and keeps archived content unavailable',async()=>{
+  for(const [role,status] of [['superadmin','active'],['admin','active'],['teacher_admin','active'],['teacher','active'],['user','active'],['admin','pending']]){
+    const calls=[];
+    const ctx={URL,URLSearchParams,location:{href:'https://example.test/site/',search:''},window:{},document:{querySelector:()=>({href:'https://example.test/site/'})},localStorage:{getItem:()=>JSON.stringify({access_token:'fixture-only',expires_at:Date.now()/1000+3600})},fetch:async(url,options={})=>{
+      const path=String(url);calls.push({url:path,options});let body;
+      if(path.includes('config.json'))body={url:'https://demo.supabase.co',publishableKey:'public'};
+      else if(path.includes('/auth/v1/user'))body={id:'fixture-user'};
+      else if(path.includes('/rest/v1/editors'))body=[{role,status}];
+      else if(options.method==='PATCH')body=[{id:'pk/materi/page-87'}];
+      else if(path.includes('select=content'))body=[{content:{title:'Archived',number:87},deleted_at:'2026-01-01T00:00:00Z'}];
+      else body=[];
+      return {ok:true,json:async()=>body};
+    }};
+    vm.runInNewContext(catalogSource+'\n'+onlineSource,ctx);const store=ctx.window.contentStore;await store.ready;
+    for(const id of ['beranda','pk/materi','pk/materi/pengenalan'])await assert.rejects(store.remove(id),/Halaman sistem/);
+    const allowed=status==='active'&&['superadmin','admin','teacher_admin'].includes(role);
+    if(allowed){
+      await store.remove('pk/materi/page-87');assert.ok(JSON.parse(calls.at(-1).options.body).deleted_at);
+      await store.restore('pk/materi/page-87');assert.equal(JSON.parse(calls.at(-1).options.body).deleted_at,null);
+      await store.trash('materi','pk');assert.match(calls.at(-1).url,/deleted_at=not.is.null/);
+      await store.save('pk/materi/page-88',{title:'Saved',number:88});
+      assert.equal(Object.hasOwn(JSON.parse(calls.at(-1).options.body).content,'number'),false);
+    }else{
+      await assert.rejects(store.remove('pk/materi/page-87'),/tidak dapat/);
+      await assert.rejects(store.restore('pk/materi/page-87'),/tidak dapat/);
+      await assert.rejects(store.trash('materi','pk'),/tidak dapat/);
+      assert.equal(calls.some(call=>call.options.method==='PATCH'),false);
+    }
+    await assert.rejects(store.page('pk/materi/page-87'),/Sampah/);
+  }
 });

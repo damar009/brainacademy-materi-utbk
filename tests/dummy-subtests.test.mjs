@@ -9,6 +9,7 @@ test('six other subtests have five complete dummy pages in each content category
   for (const {id, content} of pages) {
     assert.match(id, /^(ppu|pbm|pk|lbi|lbe|pm)\/(materi|contoh-soal|latihan-soal)\/page-[1-5]$/);
     assert.match(content.title, /Dummy [1-5]$/);
+    assert.equal(Object.hasOwn(content,'number'),false);
     assert.equal(content.category, id.split('/')[1]);
     if (content.category === 'materi') assert.ok(content.sections.length >= 1 && content.sections.every(section => section.content.length));
     else assert.ok(content.questions.length >= 1 && content.questions.every(question => question.options.length >= 2));

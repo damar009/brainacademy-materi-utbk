@@ -34,5 +34,11 @@
     sections.push({heading:'Mulai belajar',content:[{type:'paragraph',text:'Pelajari materi yang tersedia, amati contoh soal beserta pembahasannya, kemudian kerjakan latihan soal.'}]});
     return {title:'Pengenalan Subtes '+subtest.title,description:subtest.description,category:'materi',sections};
   }
-  globalThis.learningCatalog={categories,subtests,get,pageId,parse,url,starter};
+  const cleanContent = value => {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return value;
+    const {number, ...content} = value;
+    return content;
+  };
+  const canRemovePage = id => !!parse(id)?.slot.startsWith('page-');
+  globalThis.learningCatalog={categories,subtests,get,pageId,parse,url,starter,cleanContent,canRemovePage};
 })();

@@ -59,13 +59,14 @@
       const publicPage = id==='beranda' || !catalog.parse(id)?.slot;
       const token = publicPage ? null : await accessToken();
       if (!publicPage && !token) throw new Error('Masuk untuk mengakses materi.');
-      const rows = await request(`/rest/v1/pages?id=eq.${encodeURIComponent(id)}&select=content`, {token});
-      if (rows.length) return rows[0].content;
+      const rows = await request(`/rest/v1/pages?id=eq.${encodeURIComponent(id)}&select=content,deleted_at`, {token});
+      if (rows.length && rows[0].deleted_at) throw new Error('Halaman sudah dipindahkan ke Sampah.');
+      if (rows.length) return catalog.cleanContent(rows[0].content);
       const fallback=catalog.starter(id,id.endsWith('/pengenalan')?await page('beranda'):{});
       if(fallback)return fallback;
       throw new Error('Konten belum tersedia di Supabase.');
     }
-    return localPage(id);
+    return catalog.cleanContent(await localPage(id));
   }
   async function summaries(section, subtest='pu') {
     if (!catalog.categories.includes(section) || !catalog.get(subtest)) throw new Error('Kategori atau subtes tidak valid.');
@@ -112,7 +113,32 @@
     if (!token) throw new Error('Sesi habis. Masuk kembali.');
     const account = await editor();
     if (!account || account.editorStatus !== 'active' || !['superadmin','admin','teacher_admin'].includes(account.editorRole)) throw new Error('Peran ini tidak dapat mengelola konten.');
-    await request('/rest/v1/pages?on_conflict=id', {method:'POST', token, headers:{'Content-Type':'application/json', Prefer:'resolution=merge-duplicates,return=minimal'}, body:JSON.stringify({id,content})});
+    await request('/rest/v1/pages?on_conflict=id', {method:'POST', token, headers:{'Content-Type':'application/json', Prefer:'resolution=merge-duplicates,return=minimal'}, body:JSON.stringify({id,content:catalog.cleanContent(content)})});
+  }
+  async function trash(category, subtest='pu') {
+    if (!catalog.categories.includes(category) || !catalog.get(subtest)) throw new Error('Kategori atau subtes tidak valid.');
+    if (!await config()) {
+      const response = await fetch(new URL(`api/trash?section=${category}&subtest=${subtest}`,root),{credentials:'same-origin',cache:'no-store'});
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.error || 'Sampah halaman tidak dapat dimuat.');
+      return body;
+    }
+    const token = await accessToken();
+    const account = token ? await editor() : null;
+    if (!account || account.editorStatus !== 'active' || !['superadmin','admin','teacher_admin'].includes(account.editorRole)) throw new Error('Akun ini tidak dapat mengelola Sampah halaman.');
+    const prefix = catalog.pageId(subtest,category)+'/page-';
+    return request(`/rest/v1/pages?deleted_at=not.is.null&id=like.${prefix}*&select=id,title:content->>title,deleted_at&order=deleted_at.desc`,{token});
+  }
+  async function archivePage(id, restore=false) {
+    if (!catalog.canRemovePage(id)) throw new Error('Halaman sistem tidak dapat dihapus atau dipulihkan.');
+    const token = await accessToken();
+    const account = token ? await editor() : null;
+    if (!account || account.editorStatus !== 'active' || !['superadmin','admin','teacher_admin'].includes(account.editorRole)) throw new Error('Akun ini tidak dapat menghapus atau memulihkan halaman.');
+    const rows = await request(`/rest/v1/pages?id=eq.${encodeURIComponent(id)}&deleted_at=${restore?'not.is.null':'is.null'}&select=id`, {
+      method:'PATCH',token,headers:{'Content-Type':'application/json',Prefer:'return=representation'},
+      body:JSON.stringify({deleted_at:restore?null:new Date().toISOString()}),
+    });
+    if (!rows.length) throw new Error('Halaman tidak ditemukan atau statusnya sudah berubah. Muat ulang daftar.');
   }
   async function upload(id, file) {
     const token = await accessToken();
@@ -139,5 +165,5 @@
     if(token) await request('/auth/v1/logout', {method:'POST', token}).catch(()=>{});
     remember(null);
   }
-  window.contentStore = {ready, config, page, summaries, editor, login, loginUrl, postLoginDestination, acceptInvite, save, upload, imageUrl, logout, accessToken, request};
+  window.contentStore = {ready, config, page, summaries, editor, login, loginUrl, postLoginDestination, acceptInvite, save, trash, remove:id=>archivePage(id), restore:id=>archivePage(id,true), upload, imageUrl, logout, accessToken, request};
 })();

@@ -87,17 +87,17 @@ Kode subtes: `pu` Penalaran Umum; `ppu` Pengetahuan dan Pemahaman Umum; `pbm` Pe
 
 Aturan slot dan penyimpanan:
 
-1. Slot tidak lagi dibatasi 1–20. Rute saat ini menerima `page-N` dengan `N` dari 1 sampai 999999999, tanpa nol awal. `number` berupa bilangan JSON dan harus sama dengan `N`. Nomor antar kategori tidak wajib sama.
+1. Slot tidak lagi dibatasi 1–20. Rute saat ini menerima `page-N` dengan `N` dari 1 sampai 999999999, tanpa nol awal. ID rute menentukan nomor halaman; jangan menambahkan field root `number` ke JSON. Nomor ID antar kategori tidak wajib sama.
 2. Jika tujuan diketahui, gunakan slotnya dan pertahankan judul persis dari pengguna. Sebelum menulis, periksa halaman yang sudah ada. Jangan menimpa konten final tanpa instruksi mengganti. Judul `page N` saja tidak membuktikan slot kosong; periksa isi/deskripsi dummy juga.
 3. Untuk penyimpanan otomatis tanpa slot, gunakan dummy yang terverifikasi di subtes/kategori yang tepat; jika tidak ada, buat nomor setelah nomor terbesar yang sudah tersimpan, seperti tombol **Tambah halaman**. Periksa ulang tujuan sebelum menulis.
-4. Untuk **kode di chat tanpa akses katalog**, tetap berikan JSON: gunakan `number: 1` sebagai nomor sementara bila nomor belum diketahui. Beri catatan di luar JSON bahwa nomor/ID harus disesuaikan dengan halaman tujuan. Jangan mengklaim slot itu tersedia dan jangan meminta slot hanya untuk menghasilkan kode.
-5. Halaman khusus `materi/pengenalan` (atau `SUBTES/materi/pengenalan`) juga didukung, tetapi bukan slot otomatis untuk hasil konversi. Gunakan hanya jika dituju secara spesifik; `number` dapat dihilangkan karena tidak ada `page-N`. Jangan mengubah Beranda atau halaman daftar untuk memasukkan isi hasil konversi.
+4. Untuk **kode di chat tanpa akses katalog**, tetap berikan JSON: jangan menambahkan field root `number`. Bila ID tujuan belum diketahui, nyatakan ID sementara `page-1` di luar JSON dan sesuaikan saat memilih halaman tujuan. Jangan mengklaim slot itu tersedia dan jangan meminta slot hanya untuk menghasilkan kode.
+5. Halaman khusus `materi/pengenalan` (atau `SUBTES/materi/pengenalan`) juga didukung, tetapi bukan slot otomatis untuk hasil konversi. Gunakan hanya jika dituju secara spesifik; field root `number` tidak digunakan, sama seperti halaman lainnya. Jangan mengubah Beranda atau halaman daftar untuk memasukkan isi hasil konversi.
 6. Pada **server lokal**, konten dibaca dari file lokal di atas. Pada **laman online**, konten dibaca dari Supabase melalui editor: pilih subtes dan halaman yang benar, tempel objek pada editor JSON lanjutan, lalu Simpan. File lokal tidak otomatis memperbarui laman online. Gunakan **Tambah halaman** jika tujuan online belum ada. Jangan menerbitkan/menulis online hanya karena diminta membuat kode.
 
 ### Aturan JSON, teks, dan matematika
 
 1. Gunakan JSON UTF-8 valid: nama properti dan string dengan kutip dua, koma antaritem/properti, tanpa komentar, trailing comma, key ganda, `undefined`, `NaN`, atau teks di luar objek dalam berkas `.json`. Nilai `null`, `true`, `false`, dan angka bukan string.
-2. `title` wajib string tidak kosong, `description` string ringkas satu kalimat, `category` persis salah satu kategori. Untuk `page-N`, sertakan `number` sesuai slot. Field `eyebrow` lama boleh dipertahankan sebagai string, tetapi label kategori pada laman ditentukan rute; field ini tidak perlu dibuat.
+2. `title` wajib string tidak kosong, `description` string ringkas satu kalimat, `category` persis salah satu kategori. Nomor diambil dari ID/rute `page-N`; field root `number` tidak digunakan. Field `eyebrow` lama boleh dipertahankan sebagai string, tetapi label kategori pada laman ditentukan rute; field ini tidak perlu dibuat.
 3. Jangan memakai HTML, kelas CSS/FontAwesome, Markdown penuh, atau tipe blok yang tidak didukung. Tabel Markdown, heading `#`, link `[teks](url)`, gambar `![alt](src)`, dan list Markdown tidak dikonversi menjadi komponen. Gunakan blok struktural yang didukung.
 4. **Format inline terbatas didukung**: `**tebal**`, `*miring*`, `~~coret~~`, dan gabungannya, misalnya `***tebal miring***`. Pakai seperlunya sesuai sumber. `_garis bawah_` bukan penanda miring. HTML tampil sebagai teks literal.
 5. Format inline tersebut dirender pada `description`, teks `paragraph`/`definition`/`note`, `list.items[].text`, `details[].text`, header/sel tabel, `prompt`, `options[]`, dan `explanation`. `title`, `heading`, `navTitle`, `navGroup`, teks `subheading`, `label`, `topic`, `answer`, `alt`, dan `caption` tidak memproses penanda tebal/miring/coret. `label` Materi sudah ditampilkan tebal otomatis. Jangan menaruh penanda format pada field yang tidak memprosesnya.
@@ -134,7 +134,7 @@ Contoh escaping yang valid (contoh string, bukan objek halaman):
 
 ### Skema Materi
 
-Field root: `title`, `description`, `category: "materi"`, `number` untuk slot bernomor, dan `sections` tidak kosong. Setiap section berisi `heading` string dan `content` tidak kosong; `navTitle` dan `navGroup` opsional string. Kelompokkan bab dengan `navGroup` yang sama; `heading` tetap judul lengkap. Jangan gunakan `body` sebagai pengganti `content`.
+Field root: `title`, `description`, `category: "materi"`, dan `sections` tidak kosong. Setiap section berisi `heading` string dan `content` tidak kosong; `navTitle` dan `navGroup` opsional string. Kelompokkan bab dengan `navGroup` yang sama; `heading` tetap judul lengkap. Jangan gunakan `body` sebagai pengganti `content`.
 
 Semua tipe blok yang didukung:
 
@@ -145,7 +145,7 @@ Semua tipe blok yang didukung:
 | `definition` | `text` string, `label` opsional string. |
 | `note` | `text` string, `label` opsional string. |
 | `formula` | `text` string LaTeX tidak kosong, tanpa pembatas rumus. |
-| `list` | `style` bernilai `bullet`, `number`, atau `letter`; `items` array tidak kosong. Tiap item wajib `text` string, boleh `label` string dan `details` array. Tiap detail wajib `text` string dan boleh `label` string. Tidak ada `details` bertingkat lagi. `text: ""` pada item boleh bila label/rinciannya memuat isi. |
+| `list` | `style` bernilai `bullet`, atau `letter`; `items` array tidak kosong. Tiap item wajib `text` string, boleh `label` string dan `details` array. Tiap detail wajib `text` string dan boleh `label` string. Tidak ada `details` bertingkat lagi. `text: ""` pada item boleh bila label/rinciannya memuat isi. |
 | `table` | `headers` array string minimal satu kolom, `rows` array dari array string. Jumlah sel setiap baris harus sama dengan jumlah header. Gunakan tabel berisi data nyata; tidak ada merge sel/`rowspan`/`colspan`. |
 | `image` | `src` string valid, `alt` string, `caption` opsional string. |
 
@@ -158,7 +158,6 @@ Contoh objek halaman Materi yang lengkap (angka dan isi hanya ilustrasi skema):
   "title": "Implikasi dan Kontraposisi",
   "description": "Materi tentang hubungan implikasi dan kontraposisi.",
   "category": "materi",
-  "number": 1,
   "sections": [
     {
       "heading": "Memahami Implikasi",
@@ -214,7 +213,7 @@ Kunci/pembahasan yang tidak tersedia memakai `null`, bukan string `"null"`, `"be
 
 ### Skema Contoh Soal
 
-Field root: `title`, `description`, `category: "contoh-soal"`, `number`, dan `questions` tidak kosong. Masukkan seluruh contoh yang relevan ke array yang sama. Kunci/pembahasan dapat `null`: laman/editor mendukung contoh yang belum mempunyai solusi lengkap. Berikan catatan kekurangan di luar JSON; jangan memblokir semua kategori lain hanya karena satu pembahasan belum tersedia.
+Field root: `title`, `description`, `category: "contoh-soal"`, dan `questions` tidak kosong. Masukkan seluruh contoh yang relevan ke array yang sama. Kunci/pembahasan dapat `null`: laman/editor mendukung contoh yang belum mempunyai solusi lengkap. Berikan catatan kekurangan di luar JSON; jangan memblokir semua kategori lain hanya karena satu pembahasan belum tersedia.
 
 Bila salah satu dari kunci atau pembahasan terisi, tombol **View Solution** muncul dan menampilkan bagian solusi, lalu dapat ditutup melalui **Hide Solution**. Bila keduanya `null`, tombol tidak muncul. Untuk pengalaman solusi yang lengkap, idealnya keduanya terisi; jika hanya satu tersedia, tampilan solusi bisa mempunyai bagian kosong. Jangan mengisi bagian kosong dengan rekaan.
 
@@ -223,7 +222,6 @@ Bila salah satu dari kunci atau pembahasan terisi, tombol **View Solution** munc
   "title": "Contoh Penerapan Implikasi",
   "description": "Contoh soal penerapan aturan modus ponens.",
   "category": "contoh-soal",
-  "number": 1,
   "questions": [
     {
       "prompt": "Jika hujan, jalan basah. Hari ini hujan.\nKesimpulan yang tepat adalah …",
@@ -239,7 +237,7 @@ Bentuk gambar soal setelah aset tersedia: `"images": [{"src":"pages/contoh-soal/
 
 ### Skema Latihan Soal
 
-Field root: `title`, `description`, `category: "latihan-soal"`, `number`, `settings: {"showAnswerReview": false}`, dan `questions` tidak kosong. Pengaturan harus boolean, bukan string `"false"`/`"true"`.
+Field root: `title`, `description`, `category: "latihan-soal"`, `settings: {"showAnswerReview": false}`, dan `questions` tidak kosong. Pengaturan harus boolean, bukan string `"false"`/`"true"`.
 
 Bawaan `false`: siswa dapat memilih nomor, mengubah jawaban, menyelesaikan latihan, dan melihat riwayat jawabannya. Kunci, nilai benar/salah, dan pembahasan tidak ditampilkan. Kunci/pembahasan boleh disimpan jika tersedia, tetap `null` bila tidak ada. **Tersembunyi di antarmuka bukan berarti dirahasiakan dari pembaca JSON**; pengaturan ini mengatur tampilan.
 
@@ -250,7 +248,6 @@ Jika pengguna secara eksplisit meminta ulasan/penilaian, `showAnswerReview` bole
   "title": "Latihan Implikasi",
   "description": "Latihan mandiri tentang implikasi dan perhitungan sederhana.",
   "category": "latihan-soal",
-  "number": 1,
   "settings": { "showAnswerReview": false },
   "questions": [
     {
@@ -277,7 +274,7 @@ Isi contoh di panduan ini hanya menunjukkan skema, bukan sumber yang wajib dimas
 
 1. **Cakupan dan klasifikasi:** setiap bagian relevan sumber sudah ditempatkan atau dicatat hambatannya. Tidak ada soal hilang, pembahasan salah pasangan, duplikasi soal antarkategori, atau kategori kosong yang dipaksakan. Permintaan kategori spesifik dipatuhi. Soal yang tak dapat ditampilkan setara ditandai di luar JSON.
 2. **JSON akhir:** parse setiap objek/file hasil akhir, bukan hanya template. Periksa tipe nilai, kutip, backslash, baris baru, key ganda, dan tidak ada pembungkus paket. Jika alat parse tidak tersedia, jangan mengaku sudah menjalankan parser.
-3. **Tujuan:** `category`, subtes pada ID, `number`, dan slot folder/halaman sesuai. Judul pengguna dipertahankan. Slot sementara dinyatakan di luar JSON. Tidak ada klaim sudah tersimpan/online bila baru menghasilkan kode.
+3. **Tujuan:** `category`, subtes pada ID, dan slot folder/halaman sesuai. Judul pengguna dipertahankan. Slot sementara dinyatakan di luar JSON. Tidak ada klaim sudah tersimpan/online bila baru menghasilkan kode.
 4. **Materi:** `sections` dan `content` tidak kosong, semua tipe blok ada dalam daftar dukungan; `heading` dan field teks berupa string. `list.items` tidak kosong, detail memiliki `text`, header tabel tidak kosong, seluruh baris memiliki jumlah sel sama. Tidak ada HTML/Markdown struktural sebagai pengganti blok.
 5. **Soal:** `questions` tidak kosong; prompt dan opsi pilihan ganda tidak kosong; jumlah opsi nol atau minimal dua. Kunci huruf sesuai urutan opsi; kunci isian berupa string. Missing answer/explanation memakai `null`. Tidak ada properti yang diharapkan tampil tetapi tidak dirender.
 6. **Format dan matematika:** penanda inline hanya pada field yang mendukung; LaTeX diparse dengan backslash utuh dan dirender tanpa kesalahan KaTeX. Rumus blok Materi tidak memuat pembatas ganda. Kunci untuk penilaian tetap teks biasa. Periksa hasil parse agar tidak ada karakter kontrol akibat salah escape.

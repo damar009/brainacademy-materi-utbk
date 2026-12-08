@@ -11,7 +11,7 @@ function setup(){
     document:{getElementById:id=>id==='save-button'?save:subtest},
     api:id=>new Promise((resolve,reject)=>pending.set(id,{resolve,reject})),
     data:{title:'Halaman semula'},selectedId:'materi/page-1',editorSubtest:'pu',dirty:false,jsonDirty:false,advanced:{open:false},pageTitles:new Map(),
-    catalog:{parse:id=>({subtest:id.startsWith('pk/')?'pk':'pu'})},pagePath:id=>'preview/'+id,
+    catalog:{cleanContent:value=>{const {number,...content}=value;return content},canRemovePage:id=>/page-[1-9]/.test(id),parse:id=>({subtest:id.startsWith('pk/')?'pk':'pu'})},pagePath:id=>'preview/'+id,
     render(){},syncPicker(){},renderPicker(){},message:(...args)=>messages.push(args),
   };
   vm.createContext(context);vm.runInContext(loadingSource,context);
@@ -21,8 +21,8 @@ test('loading locks editing and only the latest requested page becomes active',a
   const {context:c,pending,save,load}=setup();
   const first=load();assert.equal(c.visual.inert,true);assert.equal(save.disabled,true);assert.equal(c.editor.disabled,true);
   c.select.value='pk/materi/page-1';const second=load();
-  pending.get('/api/pages/pk/materi/page-1').resolve({title:'PK'});await second;
-  assert.equal(c.selectedId,'pk/materi/page-1');assert.equal(c.data.title,'PK');assert.equal(c.preview.href,'preview/pk/materi/page-1');
+  pending.get('/api/pages/pk/materi/page-1').resolve({title:'PK',number:21});await second;
+  assert.equal(c.selectedId,'pk/materi/page-1');assert.equal(c.data.title,'PK');assert.equal(Object.hasOwn(c.data,'number'),false);assert.equal(c.preview.href,'preview/pk/materi/page-1');
   assert.equal(save.disabled,false);assert.equal(c.visual.inert,false);
   pending.get('/api/pages/materi/page-1').resolve({title:'Hasil lama'});await first;
   assert.equal(c.data.title,'PK');assert.equal(c.selectedId,'pk/materi/page-1');
@@ -32,4 +32,35 @@ test('failed page loading preserves the open page and restores controls',async()
   const request=load();pending.get('/api/pages/pk/materi/page-2').reject(new Error('Koneksi terputus'));await request;
   assert.equal(c.data.title,'Halaman semula');assert.equal(c.select.value,'materi/page-1');assert.equal(save.disabled,false);assert.equal(c.editor.disabled,false);
   assert.equal(messages.at(-1)[0],'Koneksi terputus');
+});
+
+
+function trashEditor({id='pk/materi/page-7',rejectDelete=false}={}){
+  const catalogContext={};
+  vm.runInNewContext(catalogSource,catalogContext);
+  const elements=new Map(),calls=[],notices=[];
+  const el=id=>{if(!elements.has(id))elements.set(id,{hidden:true,disabled:false,innerHTML:'',textContent:'',addEventListener(_type,handler){this.handler=handler}});return elements.get(id)};
+  const option={value:id,remove(){c.select.options=c.select.options.filter(item=>item!==option)}};
+  const c={catalog:catalogContext.learningCatalog,selectedId:id,select:{value:id,options:[option],appendChild(item){this.options.push(item)}},data:{title:'Selected',number:7},visual:{innerHTML:'old'},editor:{value:'old'},dirty:true,jsonDirty:true,pageLoading:false,editorPanel:{inert:false},editorSubtest:'pk',pickerCategory:'materi',pageIds:['pk/materi',id],pageTitles:new Map([[id,'Selected']]),document:{getElementById:el,createElement:()=>({})},window:{contentStore:{trash:async()=>[{id,title:'Selected'}]}},confirm:()=>true,esc:String,pageName:String,toast:(...args)=>notices.push(args),message:(...args)=>notices.push(args),renderPicker(){},setEditorLoading(busy){c.pageLoading=busy},api:async(path,options)=>{calls.push({path,options});if(rejectDelete)throw new Error('Delete unavailable')},loadPage:async()=>{c.data={title:'Category'};return true}};
+  vm.createContext(c);vm.runInContext(source.slice(source.indexOf('async function loadPageTrash()')),c);
+  return {c,el,calls,notices};
+}
+const catalogSource=await readFile(new URL('../assets/js/catalog.js',import.meta.url),'utf8');
+test('delete editor action switches to the category and restore keeps the same page ID',async()=>{
+  const {c,el,calls}=trashEditor();
+  await el('delete-content-page').handler();
+  assert.equal(calls[0].options.method,'DELETE');assert.equal(c.selectedId,'pk/materi');
+  assert.equal(c.pageIds.includes('pk/materi/page-7'),false);assert.equal(c.editor.value,'');assert.equal(c.dirty,false);
+  assert.equal(c.editorPanel.inert,false);
+  const button={dataset:{restorePage:'pk/materi/page-7'}};
+  await el('page-trash-list').handler({target:{closest:()=>button}});
+  assert.equal(calls.at(-1).options.method,'PATCH');assert.equal(c.pageIds.includes('pk/materi/page-7'),true);
+});
+test('failed deletion retains current data and system pages never issue a delete request',async()=>{
+  const failed=trashEditor({rejectDelete:true});
+  await failed.el('delete-content-page').handler();
+  assert.equal(failed.c.selectedId,'pk/materi/page-7');assert.equal(failed.c.data.title,'Selected');assert.equal(failed.c.dirty,true);assert.equal(failed.c.editorPanel.inert,false);
+  for(const id of ['beranda','pk/materi','pk/materi/pengenalan']){
+    const test=trashEditor({id});await test.el('delete-content-page').handler();assert.equal(test.calls.length,0);
+  }
 });
