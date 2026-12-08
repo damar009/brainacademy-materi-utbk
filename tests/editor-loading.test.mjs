@@ -54,7 +54,7 @@ test('delete editor action switches to the category and restore keeps the same p
   assert.equal(c.editorPanel.inert,false);
   const button={dataset:{restorePage:'pk/materi/page-7'}};
   await el('page-trash-list').handler({target:{closest:()=>button}});
-  assert.equal(calls.at(-1).options.method,'PATCH');assert.equal(c.pageIds.includes('pk/materi/page-7'),true);
+  assert.equal(calls.at(-1).options.method,'PATCH');assert.equal(c.pageIds.includes('pk/materi/page-7'),true);assert.equal(c.pageTitles.get('pk/materi/page-7'),'Selected');
 });
 test('failed deletion retains current data and system pages never issue a delete request',async()=>{
   const failed=trashEditor({rejectDelete:true});

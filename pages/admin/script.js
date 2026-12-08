@@ -138,6 +138,7 @@ async function loadPageTrash(){
   try{
     const rows=await window.contentStore.trash(category,subtest);
     if(subtest!==editorSubtest||category!==pickerCategory)return;
+    for(const item of rows)pageTitles.set(item.id,item.title||pageName(item.id));
     list.innerHTML=rows.length?rows.map(item=>`<div class="admin-account"><div><strong>${esc(item.title||pageName(item.id))}</strong><small>${esc(pageName(item.id))}</small></div><div class="account-actions"><button type="button" data-restore-page="${esc(item.id)}">Pulihkan halaman</button></div></div>`).join(''):'Sampah halaman kosong untuk kategori ini.';
   }catch(error){list.textContent=error.message;throw error}
 }
