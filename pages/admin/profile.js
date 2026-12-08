@@ -46,6 +46,24 @@ async function boot(){
     }
   }catch(error){notice.hidden=false;toast(error.message,true)}
 }
+function setProfileFormOpen(kind,open){
+  const form=document.getElementById(kind+'-form');
+  form.replaceChildren();
+  if(open){
+    form.append(document.getElementById(kind+'-fields').content.cloneNode(true));
+    form.querySelector('[name="username"]').value=document.getElementById('profile-email').textContent;
+    form.querySelector('[data-cancel-profile]').addEventListener('click',()=>setProfileFormOpen(kind,false));
+  }
+  form.hidden=!open;
+  document.getElementById('toggle-'+kind+'-form').setAttribute('aria-expanded',String(open));
+  if(open)form.querySelector('input:not([readonly])').focus();
+}
+for(const kind of ['email','password'])document.getElementById('toggle-'+kind+'-form').addEventListener('click',()=>{
+  const open=document.getElementById(kind+'-form').hidden;
+  for(const other of ['email','password'])setProfileFormOpen(other,false);
+  setProfileFormOpen(kind,open);
+});
+window.addEventListener('pageshow',()=>{for(const kind of ['email','password'])setProfileFormOpen(kind,false)});
 document.getElementById('email-form').addEventListener('submit',async event=>{
   event.preventDefault();const form=event.currentTarget;
   try{const input=Object.fromEntries(new FormData(form));
@@ -58,7 +76,7 @@ document.getElementById('email-form').addEventListener('submit',async event=>{
       const result=await localApi('/api/account/email',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(input)});
       document.getElementById('profile-email').textContent=result.email;toast('Email berhasil diperbarui.');
     }
-    form.reset();
+    form.reset();setProfileFormOpen('email',false);
   }catch(error){toast(error.message,true)}
 });
 document.getElementById('password-form').addEventListener('submit',async event=>{
@@ -69,7 +87,7 @@ document.getElementById('password-form').addEventListener('submit',async event=>
       const token=await window.contentStore.accessToken();
       await window.contentStore.request('/auth/v1/user',{method:'PUT',token,headers:{'Content-Type':'application/json'},body:JSON.stringify({password:input.newPassword})});
     }else await localApi('/api/account/password',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(input)});
-    form.reset();toast('Sandi berhasil diperbarui.');
+    form.reset();setProfileFormOpen('password',false);toast('Sandi berhasil diperbarui.');
   }catch(error){toast(error.message,true)}
 });
 document.getElementById('add-admin-form').addEventListener('submit',async event=>{

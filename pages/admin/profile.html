@@ -30,19 +30,16 @@
                 <section class="profile-card" id="email-card">
                     <h2>Ganti email</h2>
                     <p>Masukkan sandi saat ini untuk mengonfirmasi perubahan.</p>
-                    <form id="email-form" class="account-form"><label>Email baru<input name="email" type="email"
-                                autocomplete="email" required></label><label>Sandi saat ini<input name="password"
-                                type="password" autocomplete="current-password" required></label><button
-                            class="button button-dark" type="submit">Simpan email</button></form>
+                    <button type="button" class="button button-dark" id="toggle-email-form" aria-expanded="false" aria-controls="email-form">Ubah email</button>
+                    <form id="email-form" class="account-form" method="post" autocomplete="off" hidden></form>
+                    <template id="email-fields"><label>Akun saat ini<input name="username" type="email" autocomplete="section-profile-email username" readonly></label><label>Email baru<input name="email" type="email" autocomplete="off" required></label><label>Sandi saat ini<input name="password" type="password" autocomplete="section-profile-email current-password" required></label><button class="button button-dark" type="submit">Simpan email</button><button type="button" data-cancel-profile="email">Batal</button></template>
                 </section>
                 <section class="profile-card">
                     <h2>Ganti sandi</h2>
                     <p>Gunakan sandi baru minimal 10 karakter.</p>
-                    <form id="password-form" class="account-form"><label>Sandi saat ini<input name="currentPassword"
-                                type="password" autocomplete="current-password" required></label><label>Sandi baru<input
-                                name="newPassword" type="password" autocomplete="new-password" minlength="10"
-                                required></label><button class="button button-dark" type="submit">Simpan sandi</button>
-                    </form>
+                    <button type="button" class="button button-dark" id="toggle-password-form" aria-expanded="false" aria-controls="password-form">Ubah sandi</button>
+                    <form id="password-form" class="account-form" method="post" autocomplete="off" hidden></form>
+                    <template id="password-fields"><label>Akun saat ini<input name="username" type="email" autocomplete="section-profile-password username" readonly></label><label>Sandi saat ini<input name="currentPassword" type="password" autocomplete="section-profile-password current-password" required></label><label>Sandi baru<input name="newPassword" type="password" autocomplete="section-profile-password new-password" minlength="10" required></label><button class="button button-dark" type="submit">Simpan sandi</button><button type="button" data-cancel-profile="password">Batal</button></template>
                 </section>
             </div>
             <section id="account-management-panel" class="profile-card" hidden>
@@ -68,7 +65,7 @@
     <script defer src="assets/js/catalog.js?v=1"></script>
     <script defer src="assets/js/online.js?v=8"></script>
     <script defer src="assets/js/account-defaults.js?v=1"></script>
-    <script defer src="pages/admin/profile.js?v=12"></script>
+    <script defer src="pages/admin/profile.js?v=13"></script>
 </body>
 
 </html>

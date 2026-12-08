@@ -144,3 +144,10 @@ Tampilan mobile merapatkan padding kartu, memperbesar area sentuh toolbar dan ko
 
 
 Pengelolaan akun menyimpan `public.editors.created_by` ketika akun dibuat. Teacher hanya melihat user buatannya; teacher admin melihat teacher/user buatannya dan user yang dibuat teacher tersebut; admin melihat semua teacher admin, teacher, dan user. Pembatasan yang sama berlaku pada tindakan hapus di Edge Function. Jalankan `supabase/upgrade-account-ownership.sql` sebelum deploy ulang `editor-management` untuk pembaruan ini. Relasi pembuat memakai `ON DELETE SET NULL`, sehingga menghapus admin, teacher admin, atau teacher tidak menghapus akun bawahannya. Akun yang kehilangan pembuat tetap dapat dikelola admin/superadmin. Akun lama tanpa catatan pembuat tidak otomatis dikaitkan dengan teacher/teacher admin tertentu.
+
+
+### Autofill profil dan pemulihan akun lama
+
+Formulir ganti email dan sandi baru dipasang saat tombol Ubah email/Ubah sandi dibuka. Kolom akun saat ini mengikuti akun yang sedang masuk; pembatalan, penyimpanan berhasil, dan pemulihan halaman dari cache browser membersihkan kolom. Form login memakai nama kolom username/password serta autocomplete standar; prompt simpan sandi tetap mengikuti pengaturan browser/password manager.
+
+Superadmin dapat membuka **Pulihkan akun** di Kelola semua role. Daftar hanya memuat akun yang masih ada di Supabase Auth tetapi tidak memiliki baris akses di public.editors. Pilih role, nama lengkap (wajib untuk user), dan pengelola aktif dengan role lebih tinggi. Pemulihan mempertahankan ID Auth, mengembalikan sandi default role, dan memberi status pending sampai pemilik membuat sandi pribadi. Akun yang sudah memiliki role ditolak; pengelolaan akun normal tetap digunakan. Teacher/admin tidak dapat memanggil fitur ini melalui UI maupun API. Jika pembaruan sandi gagal, baris akses yang baru dibuat dibatalkan. Deploy Edge Function editor-management sebelum website; tidak memerlukan migrasi database.

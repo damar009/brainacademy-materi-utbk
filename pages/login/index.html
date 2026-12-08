@@ -15,9 +15,9 @@
       <p class="login-eyebrow">AKUN PEMBELAJARAN</p>
       <h1 id="login-title">Masuk</h1>
       <p id="login-intro">Masuk dengan email dan sandi akun Anda.</p>
-      <form id="login-form">
-        <label for="login-email">Email</label><input id="login-email" type="email" autocomplete="username" required>
-        <label for="login-password">Sandi</label><input id="login-password" type="password" autocomplete="current-password" required>
+      <form id="login-form" method="post" action="pages/login/index.html" autocomplete="on">
+        <label for="login-email">Email</label><input id="login-email" name="username" type="email" autocomplete="username" required>
+        <label for="login-password">Sandi</label><input id="login-password" name="password" type="password" autocomplete="current-password" required>
         <button type="submit">Masuk</button>
       </form>
       <p id="login-status" role="alert" aria-live="polite"></p>

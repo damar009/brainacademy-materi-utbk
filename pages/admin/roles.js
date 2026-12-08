@@ -4,6 +4,7 @@ const status = document.getElementById('roles-status');
 const list = document.getElementById('roles-list');
 let onlineMode = false;
 let currentAccounts = [];
+let recoverableAccounts = [];
 const groupState = new Map();
 const sortOptions = {
   'name-asc':'Nama A–Z', 'name-desc':'Nama Z–A',
@@ -146,6 +147,7 @@ async function boot() {
     if (!onlineMode) {
       document.getElementById('create-account-panel').hidden = true;
       document.getElementById('show-create').hidden = true;
+      document.getElementById('show-recover').hidden = true;
     }
     syncName();
     await load();
@@ -175,6 +177,52 @@ document.getElementById('create-account-form').addEventListener('submit', async 
     status.textContent = 'Akun dibuat. Sandi awal: '+window.accountDefaults[input.role]+'. Wajib diganti saat pertama masuk.';
   } catch (error) { status.textContent = error.message }
   finally { button.disabled = false }
+});
+
+function syncRecoveryRole(){
+  const role=document.getElementById('recover-role').value;
+  const ranks={superadmin:5,admin:4,teacher_admin:3,teacher:2,user:1};
+  const owner=document.getElementById('recover-owner'),previous=owner.value;
+  const managers=currentAccounts.filter(item=>item.status==='active'&&ranks[item.role]>ranks[role]);
+  owner.innerHTML=managers.map(item=>`<option value="${esc(item.id)}">${esc(item.email)} · ${esc(roleLabel[item.role])}</option>`).join('');
+  if(managers.some(item=>item.id===previous))owner.value=previous;
+  document.getElementById('recover-name').required=role==='user';
+  document.getElementById('recover-name-hint').textContent=role==='user'?'Wajib untuk user':'Opsional';
+  document.getElementById('recover-default-password').textContent=window.accountDefaults[role]||'';
+}
+document.getElementById('recover-role').addEventListener('change',syncRecoveryRole);
+document.getElementById('show-recover').addEventListener('click',async()=>{
+  const panel=document.getElementById('recover-account-panel');
+  const button=document.getElementById('show-recover'),submit=document.getElementById('recover-submit');
+  panel.hidden=false;panel.open=true;button.disabled=true;submit.disabled=true;
+  hidePassword();document.getElementById('recover-status').textContent='Memuat akun yang dapat dipulihkan...';
+  document.getElementById('recover-id').innerHTML='';
+  try{
+    recoverableAccounts=(await manage({action:'recoverable'})).accounts;
+    document.getElementById('recover-id').innerHTML=recoverableAccounts.map(item=>`<option value="${esc(item.id)}">${esc(item.email)}</option>`).join('');
+    syncRecoveryRole();
+    document.getElementById('recover-status').textContent=recoverableAccounts.length?'Pilih akun, role, dan pengelolanya.':'Tidak ada akun tanpa role yang perlu dipulihkan.';
+    submit.disabled=!recoverableAccounts.length;
+    panel.scrollIntoView({block:'nearest'});
+  }catch(error){document.getElementById('recover-status').textContent=error.message}finally{button.disabled=false}
+});
+document.getElementById('recover-account-form').addEventListener('submit',async event=>{
+  event.preventDefault();
+  const form=event.currentTarget,input=Object.fromEntries(new FormData(form));
+  const account=recoverableAccounts.find(item=>item.id===input.id);
+  if(!account||!confirm(`Pulihkan ${account.email} sebagai ${roleLabel[input.role]} ke sandi default? Pemilik akun wajib membuat sandi pribadi saat masuk kembali.`))return;
+  const button=document.getElementById('recover-submit');button.disabled=true;hidePassword();
+  try{
+    const result=await manage({action:'recover',id:input.id,role:input.role,fullName:input.fullName,createdBy:input.createdBy});
+    currentAccounts=[...currentAccounts,{id:result.id,email:result.email,role:result.role,status:'pending',full_name:input.fullName||null,created_at:account.created_at}];
+    render(currentAccounts);
+    document.getElementById('reset-email').textContent=result.email;
+    document.getElementById('reset-password').textContent=result.temporaryPassword;
+    document.getElementById('reset-result').hidden=false;
+    document.getElementById('reset-result').scrollIntoView({block:'nearest'});
+    form.reset();document.getElementById('recover-account-panel').hidden=true;
+    status.textContent='Akun dipulihkan. Pemilik wajib membuat sandi pribadi saat masuk kembali.';
+  }catch(error){document.getElementById('recover-status').textContent=error.message}finally{button.disabled=false}
 });
 
 list.addEventListener('toggle', event => {

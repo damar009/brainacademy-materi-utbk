@@ -15,14 +15,14 @@ const edgeSource = (await readFile(new URL('../supabase/functions/editor-managem
 function edgeFor(role = 'superadmin', status = 'active', rows = [], options = {}) {
   let handler;
   const created = [], inserted = [], changed = [], deleted = [], updates = [];
-  const owner = {id:'owner',email:'owner@example.test',created_at:'2025-01-01T00:00:00Z'};
+  const owner = {id:options.ownerId||'owner',email:'owner@example.test',created_at:'2025-01-01T00:00:00Z'};
   const client = {
     auth:{
       getUser:async()=>({data:{user:owner}}),
       admin:{
-        listUsers:async()=>({data:{users:[]}}),
+        listUsers:async({page,perPage})=>({data:{users:(options.authUsers||[]).slice((page-1)*perPage,page*perPage)}}),
         createUser:async input=>{created.push(input);return {data:{user:{id:'new-user'}}}},
-        getUserById:async id=>({data:{user:{...owner,id,email:id+'@example.test'}}}),
+        getUserById:async id=>options.authUsers?{data:{user:options.authUsers.find(user=>user.id===id)||null}}:{data:{user:{...owner,id,email:id+'@example.test'}}},
         deleteUser:async id=>{deleted.push(id);return {}},
         updateUserById:async(_id,input)=>{changed.push(input);return {error:options.passwordError}},
       },
@@ -32,7 +32,8 @@ function edgeFor(role = 'superadmin', status = 'active', rows = [], options = {}
         eq:(_column,id)=>({single:async()=>({data:{role,status}}),maybeSingle:async()=>({data:rows.find(row=>row.user_id===id)?{...rows.find(row=>row.user_id===id)}:null})}),
         order:async()=>({data:rows.length?rows:[{user_id:'owner',role,status}]}),
       }),
-      insert:async input=>{inserted.push(input);return {}},
+      insert:async input=>{inserted.push(input);if(options.insertError)return {error:options.insertError};if(options.persistMembership)rows.push({...input});return {}},
+      delete:()=>{const filters=[];const query={eq(key,value){filters.push([key,value]);return query},then(resolve,reject){for(let i=rows.length-1;i>=0;i--)if(filters.every(([key,value])=>rows[i][key]===value))rows.splice(i,1);return Promise.resolve({}).then(resolve,reject)}};return query},
       update:values=>{
         let id='owner';
         const query={
@@ -214,4 +215,65 @@ test('failed manual password reset restores the previous activation status',asyn
   assert.equal(result.status,500);
   assert.equal(rows[0].status,'active');
   assert.deepEqual(edge.updates.map(update=>update.values.status),['pending','active']);
+});
+
+
+const orphanId=accountId(40);
+const orphanUser={id:orphanId,email:'former@example.test',created_at:'2026-01-01T00:00:00Z'};
+test('only superadmin can list and recover Auth accounts without application membership',async()=>{
+  for(const role of ['admin','teacher_admin','teacher','user']){
+    const edge=edgeFor(role,'active',[],{authUsers:[orphanUser]});
+    assert.equal((await edge.request({action:'recoverable'})).status,403);
+    assert.equal((await edge.request({action:'recover',id:orphanId,role:'user',fullName:'Former User'})).status,403);
+    assert.equal(edge.inserted.length,0);assert.equal(edge.changed.length,0);
+  }
+  const edge=edgeFor('superadmin','active',[{user_id:accountId(1),role:'teacher'}],{authUsers:[
+    orphanUser,{id:accountId(1),email:'member@example.test'},
+    {id:accountId(41),email:'deleted@example.test',deleted_at:'2026-01-01'},
+  ]});
+  const result=await edge.request({action:'recoverable'});
+  assert.equal(result.status,200);
+  assert.deepEqual(result.body.accounts,[orphanUser]);
+});
+
+test('recovery preserves Auth identity, assigns a valid manager, and requires a new personal password',async()=>{
+  const rows=[{user_id:accountId(1),role:'teacher',status:'active'}];
+  const edge=edgeFor('superadmin','active',rows,{authUsers:[orphanUser],persistMembership:true});
+  const result=await edge.request({action:'recover',id:orphanId,role:'user',fullName:'Former User',createdBy:accountId(1)});
+  assert.equal(result.status,200);assert.equal(result.body.id,orphanId);
+  assert.equal(result.body.temporaryPassword,defaults.user);
+  assert.equal(edge.created.length,0);assert.equal(edge.deleted.length,0);
+  const restored=rows.find(row=>row.user_id===orphanId);
+  assert.equal(restored.created_by,accountId(1));assert.equal(restored.status,'pending');
+  const activation=edgeFor('user','pending',rows,{ownerId:orphanId});
+  assert.equal((await activation.request({action:'activate',password:defaults.user})).status,400);
+  assert.equal((await activation.request({action:'activate',password:'new-personal-password'})).status,200);
+  assert.equal(restored.status,'active');
+});
+
+test('recovery refuses existing memberships, unavailable Auth users, elevated roles, and invalid managers',async()=>{
+  const member=edgeFor('superadmin','active',[{user_id:orphanId,role:'admin'}],{authUsers:[orphanUser]});
+  assert.equal((await member.request({action:'recover',id:orphanId,role:'user',fullName:'Former User'})).status,409);
+  assert.equal(member.changed.length,0);
+  for(const [input,rows,users,expected] of [
+    [{role:'superadmin'},[],[orphanUser],400],
+    [{role:'user',fullName:''},[],[orphanUser],400],
+    [{role:'teacher'},[],[],404],
+    [{role:'teacher',createdBy:accountId(1)},[{user_id:accountId(1),role:'teacher',status:'active'}],[orphanUser],400],
+    [{role:'user',createdBy:accountId(1)},[{user_id:accountId(1),role:'teacher',status:'pending'}],[orphanUser],400],
+  ]){
+    const edge=edgeFor('superadmin','active',rows,{authUsers:users});
+    assert.equal((await edge.request({action:'recover',id:orphanId,...input})).status,expected);
+    assert.equal(edge.changed.length,0);assert.equal(edge.inserted.length,0);
+  }
+});
+
+test('recovery does not change credentials on concurrent insert and rolls back membership on Auth failure',async()=>{
+  const conflict=edgeFor('superadmin','active',[],{authUsers:[orphanUser],insertError:{code:'23505'}});
+  assert.equal((await conflict.request({action:'recover',id:orphanId,role:'teacher'})).status,409);
+  assert.equal(conflict.changed.length,0);
+  const rows=[];
+  const failed=edgeFor('superadmin','active',rows,{authUsers:[orphanUser],persistMembership:true,passwordError:new Error('Auth unavailable')});
+  assert.equal((await failed.request({action:'recover',id:orphanId,role:'teacher'})).status,500);
+  assert.equal(rows.length,0);assert.equal(failed.deleted.length,0);
 });

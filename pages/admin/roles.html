@@ -16,7 +16,7 @@
     <section id="roles-panel" class="admin-panel roles-panel" hidden>
       <div class="roles-toolbar">
         <div><p class="roles-kicker">MANAJEMEN AKUN</p><h2>Daftar akun <span id="account-count" class="account-count"></span></h2><p>Akun yang dihapus akan hilang dari Supabase Auth dan database. Emailnya dapat didaftarkan lagi.</p></div>
-        <button type="button" id="show-create" class="button button-dark">+ Tambah akun</button>
+        <button type="button" id="show-recover" class="button button-dark">Pulihkan akun</button><button type="button" id="show-create" class="button button-dark">+ Tambah akun</button>
       </div>
       <p id="roles-status" class="roles-status" role="status" aria-live="polite"></p>
       <div id="reset-result" class="temporary-password" hidden role="status" aria-live="polite"><strong>Sandi default untuk <span id="reset-email"></span></strong><code id="reset-password"></code><p>Salin sekarang dan bagikan secara privat. Pemilik akun harus menggantinya saat masuk kembali.</p><button type="button" id="dismiss-password">Tutup</button></div>
@@ -30,6 +30,18 @@
           <button class="button button-dark" type="submit">Buat akun</button>
         </form>
       </details>
+      <details id="recover-account-panel" class="roles-create" hidden><summary>Pulihkan akun tanpa role</summary>
+        <p>Akun ini masih ada di Supabase Auth, tetapi belum memiliki akses aplikasi. Pemulihan menetapkan role, mengembalikan sandi default, dan mewajibkan sandi pribadi saat masuk kembali.</p>
+        <p id="recover-status" role="status" aria-live="polite"></p>
+        <form id="recover-account-form" class="account-form" autocomplete="off">
+          <label>Akun<select name="id" id="recover-id" required></select></label>
+          <label>Role<select name="role" id="recover-role"><option value="user">User</option><option value="teacher">Teacher</option><option value="teacher_admin">Teacher admin</option><option value="admin">Admin</option></select></label>
+          <label>Nama lengkap <small id="recover-name-hint">Wajib untuk user</small><input name="fullName" id="recover-name" minlength="2" maxlength="120" autocomplete="off"></label>
+          <label>Pengelola akun<select name="createdBy" id="recover-owner" required></select></label>
+          <p class="account-default-hint">Sandi default: <code id="recover-default-password"></code>. Bagikan secara privat kepada pemilik akun.</p>
+          <button id="recover-submit" class="button button-dark" type="submit">Pulihkan akun ke sandi default</button>
+        </form>
+      </details>
       <div class="role-group-controls"><button type="button" id="expand-roles">Buka semua role</button><button type="button" id="collapse-roles">Tutup semua role</button></div>
       <div id="roles-list" class="roles-list"></div>
     </section>
@@ -39,6 +51,6 @@
   <script defer src="assets/js/catalog.js?v=1"></script>
     <script defer src="assets/js/online.js?v=8"></script>
   <script defer src="assets/js/account-defaults.js?v=1"></script>
-  <script defer src="pages/admin/roles.js?v=4"></script>
+  <script defer src="pages/admin/roles.js?v=5"></script>
 </body>
 </html>

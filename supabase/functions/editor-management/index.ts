@@ -66,6 +66,22 @@ async function listEditors(viewerRole: string, viewerId: string) {
   }));
 }
 
+async function listRecoverableAccounts() {
+  const { data: memberships, error } = await admin.from('editors').select('user_id').order('user_id');
+  if (error) throw error;
+  const members = new Set((memberships || []).map(item => item.user_id));
+  const accounts = [];
+  for (let page = 1; ; page++) {
+    const { data, error: usersError } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
+    if (usersError) throw usersError;
+    for (const user of data.users) {
+      if (user.email && !members.has(user.id) && !('deleted_at' in user && user.deleted_at))
+        accounts.push({ id: user.id, email: user.email, created_at: user.created_at });
+    }
+    if (data.users.length < 1000) return accounts;
+  }
+}
+
 Deno.serve(async request => {
   const origin = request.headers.get('Origin');
   if (origin && !allowedOrigin(origin)) return response({ error: 'Origin tidak diizinkan.' }, 403, siteOrigin);
@@ -108,6 +124,49 @@ Deno.serve(async request => {
     if (roleError || !membership || membership.status !== 'active' || (rank[membership.role] || 0) < 2)
       return response({ error: 'Akun ini tidak dapat mengelola pengguna.' }, 403, corsOrigin);
     if (input?.action === 'list') return response({ admins: await listEditors(membership.role, auth.user.id) }, 200, corsOrigin);
+
+    if (input?.action === 'recoverable' || input?.action === 'recover') {
+      if (membership.role !== 'superadmin')
+        return response({ error: 'Hanya superadmin yang dapat memulihkan akun.' }, 403, corsOrigin);
+      if (input.action === 'recoverable')
+        return response({ accounts: await listRecoverableAccounts() }, 200, corsOrigin);
+      const id = String(input.id || '');
+      const role = String(input.role || '');
+      if (!/^[0-9a-f-]{36}$/i.test(id) || id === auth.user.id || !Object.hasOwn(initialPasswords, role))
+        return response({ error: 'Akun atau role pemulihan tidak valid.' }, 400, corsOrigin);
+      const fullName = typeof input.fullName === 'string' ? input.fullName.trim().replace(/\s+/g, ' ') : '';
+      if (fullName.length > 120 || role === 'user' && fullName.length < 2)
+        return response({ error: 'Nama lengkap user wajib diisi (2–120 karakter).' }, 400, corsOrigin);
+      const { data: existing, error: membershipError } = await admin.from('editors')
+        .select('user_id').eq('user_id', id).maybeSingle();
+      if (membershipError) throw membershipError;
+      if (existing) return response({ error: 'Akun sudah memiliki role. Gunakan pengelolaan akun yang tersedia.' }, 409, corsOrigin);
+      const { data: target, error: userError } = await admin.auth.admin.getUserById(id);
+      if (userError || !target.user?.email || 'deleted_at' in target.user && target.user.deleted_at)
+        return response({ error: 'Akun Auth tidak tersedia untuk dipulihkan.' }, 404, corsOrigin);
+      const createdBy = String(input.createdBy || auth.user.id);
+      const manager = createdBy === auth.user.id ? { data: membership, error: null }
+        : await admin.from('editors').select('role,status').eq('user_id', createdBy).maybeSingle();
+      if (manager.error) throw manager.error;
+      if (!manager.data || manager.data.status !== 'active' || !(rank[manager.data.role] > rank[role]))
+        return response({ error: 'Pengelola harus akun aktif dengan role di atas akun yang dipulihkan.' }, 400, corsOrigin);
+      const { error: insertError } = await admin.from('editors').insert({
+        user_id: id, role, status: 'pending', full_name: fullName || null, created_by: createdBy,
+      });
+      if (insertError) {
+        if (insertError.code === '23505') return response({ error: 'Akun sudah dipulihkan. Muat ulang daftar akun.' }, 409, corsOrigin);
+        throw insertError;
+      }
+      const temporaryPassword = initialPasswords[role];
+      const { error: passwordError } = await admin.auth.admin.updateUserById(id, { password: temporaryPassword });
+      if (passwordError) {
+        const { error: rollbackError } = await admin.from('editors').delete()
+          .eq('user_id', id).eq('status', 'pending').eq('created_by', createdBy);
+        if (rollbackError) throw new Error('Pemulihan belum selesai. Akun tetap menunggu ganti sandi; periksa data akses sebelum mencoba lagi.');
+        throw passwordError;
+      }
+      return response({ id, email: target.user.email, role, temporaryPassword }, 200, corsOrigin);
+    }
 
     if (input?.action === 'create') {
       const role = String(input.role || 'admin');

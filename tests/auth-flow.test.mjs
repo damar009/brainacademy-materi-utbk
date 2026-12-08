@@ -66,7 +66,7 @@ async function submitLogin(roleStatus, destination) {
   };
   const location = {replace(url){this.redirect=url}};
   const context = {
-    window:{accountDefaults,contentStore:{
+    window:{addEventListener(){},accountDefaults,contentStore:{
       postLoginDestination:()=>destination,
       config:async()=>({url:'https://demo.supabase.co'}),
       editor:async()=>null,
@@ -100,7 +100,7 @@ function profileFor(role, accounts=[]) {
   };
   const location = {href:root + 'pages/admin/profile.html', replace(url){this.redirect=url}};
   const context = {
-    window:{accountDefaults,contentStore:{
+    window:{addEventListener(){},accountDefaults,contentStore:{
       config:async()=>({url:'https://demo.supabase.co'}),
       editor:async()=>({email:'person@example.test',fullName:'Nama Pengguna',editorRole:role,editorStatus:'active'}),
       accessToken:async()=>'token',
@@ -137,7 +137,7 @@ test('profile exposes controls according to role', async () => {
   assert.equal(superadmin.element('account-management-panel').hidden, true);
 });
 
-function rolesFor(role) {
+function rolesFor(role, fixtures={}) {
   const elements = new Map();
   const element = id => {
     if (!elements.has(id)) elements.set(id, {
@@ -153,12 +153,14 @@ function rolesFor(role) {
   let accounts=[{id:'a'.repeat(36),email:'owner@example.test',role:'superadmin',status:'active'},
     {id:'b'.repeat(36),email:'learner@example.test',role:'user',status:'active',full_name:'Learner'}];
   const context = {
-    window:{accountDefaults,contentStore:{
+    window:{addEventListener(){},accountDefaults,contentStore:{
       config:async()=>({url:'https://demo.supabase.co'}),
       editor:async()=>({editorRole:role,editorStatus:'active'}),
       accessToken:async()=>'token',
       request:async(_path,options)=>{
         const input=JSON.parse(options.body);requests.push(input);
+        if(input.action==='recoverable')return {accounts:fixtures.recoverable||[]};
+        if(input.action==='recover')return {id:input.id,email:fixtures.recoverable.find(item=>item.id===input.id).email,role:input.role,temporaryPassword:accountDefaults[input.role]};
         if(input.action==='reset')return {temporaryPassword:'TEMP-ONLY-ONCE'};
         if(input.action==='remove')accounts=accounts.filter(item=>item.id!==input.id);
         return {admins:accounts};
@@ -166,7 +168,7 @@ function rolesFor(role) {
     }},
     document:{getElementById:element,querySelector:()=>element('create-name-input'),baseURI:root},
     location:{href:root+'pages/admin/roles.html',replace(){}},
-    URL,confirm:()=>true,fetch:async()=>{throw new Error('Local API should not be called')},
+    URL,FormData:class{constructor(form){return Object.entries(form.values||{})}},confirm:()=>true,fetch:async()=>{throw new Error('Local API should not be called')},
   };
   vm.runInNewContext(rolesSource,context);
   return {context,element,requests};
@@ -220,4 +222,37 @@ test('profile reset is available to teacher admins and admins, and shows the def
   const before=teacher.requests.length;
   await teacher.element('admin-list').handler({target:{closest:()=>({dataset:{action:'reset',id:account.id,email:account.email}})}});
   assert.equal(teacher.requests.length,before);
+});
+
+
+test('superadmin recovery form loads orphan accounts on demand and displays pending restored account',async()=>{
+  const account={id:'00000000-0000-4000-8000-000000000040',email:'former@example.test',created_at:'2026-01-01T00:00:00Z'};
+  const ui=rolesFor('superadmin',{recoverable:[account]});
+  await vm.runInNewContext('boot()',ui.context);
+  assert.equal(ui.requests.some(input=>input.action==='recoverable'),false);
+  ui.element('recover-role').value='user';
+  await ui.element('show-recover').handler();
+  assert.match(ui.element('recover-id').innerHTML,/former@example.test/);
+  assert.match(ui.element('recover-owner').innerHTML,/owner@example.test/);
+  assert.equal(ui.element('recover-default-password').textContent,accountDefaults.user);
+  assert.equal(ui.element('recover-name').required,true);
+  const form={values:{id:account.id,role:'user',fullName:'Former User',createdBy:'a'.repeat(36)},reset(){}};
+  await ui.element('recover-account-form').handler({preventDefault(){},currentTarget:form});
+  assert.equal(ui.requests.at(-1).action,'recover');
+  assert.equal(ui.element('reset-password').textContent,accountDefaults.user);
+  assert.equal(ui.element('recover-account-panel').hidden,true);
+  assert.match(ui.element('roles-list').innerHTML,/Former User/);
+  assert.match(ui.element('roles-list').innerHTML,/Menunggu ganti sandi/);
+});
+
+test('login has password manager semantics and profile credentials are absent until explicitly opened',async()=>{
+  const loginHtml=await readFile(new URL('../pages/login/index.html',import.meta.url),'utf8');
+  assert.match(loginHtml,/<form[^>]*id="login-form"[^>]*method="post"/);
+  assert.match(loginHtml,/<input[^>]*name="username"[^>]*autocomplete="username"/);
+  assert.match(loginHtml,/<input[^>]*name="password"[^>]*autocomplete="current-password"/);
+  const html=await readFile(new URL('../pages/admin/profile.html',import.meta.url),'utf8');
+  for(const kind of ['email','password']){
+    assert.match(html,new RegExp('<form[^>]*id="'+kind+'-form"[^>]*hidden></form>'));
+    assert.match(html,new RegExp('<template id="'+kind+'-fields">'));
+  }
 });
