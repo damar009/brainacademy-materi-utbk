@@ -58,9 +58,9 @@ test('local editor saves beyond 20 pages and metadata stays isolated between sub
     ctx.resolve=(...args)=>path.resolve(dir,...args);
     vm.runInNewContext(catalogSource,ctx);
     const handler=await vm.runInNewContext('(async()=>{'+source+';return server})()',ctx);
-    const invoke=async(url,{method='GET',body,cookie}={})=>{
+    const invoke=async(url,{method='GET',body,raw,cookie}={})=>{
       let status,result,headers={};
-      const req={url,method,headers:{host:'localhost:3000',origin:'http://localhost:3000',cookie},async *[Symbol.asyncIterator](){if(body)yield Buffer.from(JSON.stringify(body))}};
+      const req={url,method,headers:{host:'localhost:3000',origin:'http://localhost:3000',cookie},async *[Symbol.asyncIterator](){if(raw)yield raw;else if(body)yield Buffer.from(JSON.stringify(body))}};
       await handler(req,{setHeader(key,value){headers[key]=value},writeHead(code,value){status=code;Object.assign(headers,value)},end(value){result=value?JSON.parse(value):null}});
       return {status,result,headers};
     };
@@ -74,6 +74,12 @@ test('local editor saves beyond 20 pages and metadata stays isolated between sub
     const adminList=await invoke('/api/admins',{cookie});
     assert.ok(Number.isFinite(Date.parse(adminList.result.admins.find(item=>item.email==='new-admin@example.test').created_at)));
     const content={title:'Materi khusus PK',description:'Metadata publik',category:'materi',number:21,sections:[{heading:'Konsep',content:[{type:'paragraph',text:'ISI PRIVAT'}]}]};
+    const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aM5kAAAAASUVORK5CYII=','base64');
+    assert.equal((await invoke('/api/uploads/pk/materi/page-21',{method:'POST',raw:png})).status,401);
+    const uploaded=await invoke('/api/uploads/pk/materi/page-21',{method:'POST',cookie,raw:png});
+    assert.equal(uploaded.status,201);assert.match(uploaded.result.src,/^pages\/pk\/materi\/page-21\/images\/[a-f0-9]{24}\.png$/);
+    assert.deepEqual(await fs.readFile(path.join(dir,uploaded.result.src)),png);
+    assert.equal((await invoke('/api/uploads/pk/materi/page-21',{method:'POST',cookie,raw:Buffer.from('not an image fixture')})).status,400);
     assert.equal((await invoke('/api/pages/pk/materi/page-21',{method:'PUT',cookie,body:content})).status,200);
     const pk=await invoke('/api/summaries?subtest=pk&section=materi');assert.equal(pk.result.length,1);assert.doesNotMatch(JSON.stringify(pk.result),/ISI PRIVAT/);
     assert.equal((await invoke('/api/summaries?subtest=pu&section=materi')).result.length,0);

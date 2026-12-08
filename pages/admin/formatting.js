@@ -69,7 +69,7 @@
   <details data-guide-section="json" open><summary>Editor JSON lanjutan</summary><p>Nama properti dan nilai teks memakai kutip dua. Kutip satu tidak dapat menggantikan pembatas string JSON. Tulis <code>\"</code> untuk kutip dua di dalam kalimat, <code>\\</code> untuk satu backslash, dan <code>\n</code> untuk baris baru. Gunakan koma antarproperti atau antaritem, tanpa koma setelah item terakhir.</p><pre><code>{
   "text": "Ia berkata, \"Benar\".\nIstilah 'valid' ditulis **tebal**.",
   "formula": "$\\frac{1}{2}$"
-}</code></pre><p>Contoh di atas menjelaskan penulisan string. Untuk konten sebenarnya, pertahankan struktur JSON halaman yang sedang diedit. Perubahan pada JSON dipakai saat Simpan perubahan ditekan. Pratinjau per kolom mengikuti formulir visual. Setelah JSON disimpan melalui Simpan perubahan, formulir dan pratinjau ikut diperbarui.</p></details>`;
+}</code></pre><p>Contoh di atas menjelaskan penulisan string. Untuk konten sebenarnya, pertahankan struktur JSON halaman yang sedang diedit. Gunakan Terapkan JSON ke editor untuk memvalidasi dan memeriksa hasil di Visual sebelum menyimpan. Perpindahan mode juga memvalidasi JSON. Simpan perubahan memperbarui halaman pada website. Pratinjau bagian mengikuti isi yang belum disimpan.</p></details>`;
   document.body.appendChild(guide);
   function openGuide(section='punctuation',trigger){
     guideTrigger=trigger||document.activeElement;

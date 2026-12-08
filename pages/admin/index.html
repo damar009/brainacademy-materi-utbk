@@ -8,17 +8,18 @@
     <title>Kelola Konten · Nalar UTBK</title>
     <link rel="stylesheet" href="assets/css/site.css">
     <link rel="stylesheet" href="pages/admin/style.css?v=4">
+    <link rel="stylesheet" href="pages/admin/workspace.css?v=1">
 </head>
 
-<body>
+<body class="content-editor-page">
     <header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">✦</span><span
                 class="brand-name">BRAIN <span>ACADEMY</span><small>By Ruangguru · PANEL KONTEN</small></span></a><a
             class="admin-back" href="index.html">Lihat situs</a></header>
     <main class="admin-wrap">
         <div class="admin-heading">
             <p class="section-kicker">PENGELOLAAN KONTEN</p>
-            <h1>Ruang admin</h1>
-            <p>Teacher admin ke atas dapat mengelola konten. Teacher dapat mengelola akun user melalui profil.</p>
+            <h1>Editor konten</h1>
+            <p>Pilih halaman, impor hasil konversi, lalu edit satu bagian pada satu waktu.</p>
         </div>
         <section id="login-panel" class="admin-panel" hidden>
             <h2>Masuk ke akun pengelola</h2>
@@ -47,19 +48,52 @@
                 <section id="page-trash" class="profile-card" hidden><h2>Sampah halaman</h2><p>Halaman di sini tidak tampil pada daftar belajar. Pulihkan untuk menampilkannya kembali, atau hapus permanen jika sudah tidak diperlukan.</p><form id="purge-page-form" class="profile-card" hidden><h3>Hapus halaman permanen</h3><p id="purge-page-name"></p><p>Isi halaman akan dihapus dan tidak dapat dipulihkan. Gambar yang mungkin digunakan halaman lain tetap disimpan.</p><label>Ketik HAPUS PERMANEN untuk melanjutkan<input id="purge-page-confirmation" type="text" autocomplete="off" required></label><div class="account-actions"><button type="submit" class="danger">Hapus permanen sekarang</button><button id="cancel-page-purge" type="button">Batal</button></div></form><div id="page-trash-list" role="status" aria-live="polite"></div></section>
                 <div id="page-picker-results" class="page-picker-results"></div>
             </section>
-            <div class="fold-toolbar"><strong>Isi halaman</strong><div><button id="expand-all" type="button">Buka semua</button><button id="collapse-all" type="button">Tutup semua</button><button id="writing-guide-open" type="button">Panduan penulisan</button></div></div>
-            <div id="visual-editor" inert aria-busy="true"></div>
-            <details class="json-advanced" id="json-advanced"><summary>Editor JSON lanjutan</summary><p>Gunakan untuk struktur yang belum tersedia dalam formulir. Perubahan di sini akan dipakai saat disimpan.</p><p class="json-writing-hint">Di JSON, tulis kutip dua dalam kalimat sebagai <code>\&quot;</code>, backslash sebagai <code>\\</code>, dan baris baru sebagai <code>\n</code>. Editor visual menangani penulisan ini secara otomatis. <button type="button" data-writing-guide="json">Lihat contoh JSON</button></p><textarea id="json-editor" spellcheck="false" aria-label="Data JSON halaman"></textarea></details>
+            <div class="workspace-tools">
+                <span id="workspace-page-kind">Memuat halaman…</span>
+                <div><button id="import-json-open" type="button">Impor JSON</button><button id="workspace-preview-toggle" type="button" aria-pressed="false">Pratinjau bagian</button><button id="writing-guide-open" type="button">Panduan penulisan</button></div>
+            </div>
+            <div id="editor-workspace" class="editor-workspace" inert>
+                <aside class="workspace-outline" aria-label="Daftar bagian halaman"><div class="workspace-outline-inner">
+                    <div class="workspace-outline-heading"><strong id="outline-title">Bagian halaman</strong><span id="outline-count"></span></div>
+                    <nav id="section-outline" aria-label="Pilih bagian yang diedit"></nav>
+                    <button id="workspace-add-section" type="button">+ Tambah bagian</button></div>
+                </aside>
+                <div class="workspace-main">
+                    <div class="workspace-modebar"><div role="tablist" aria-label="Mode editor"><button id="mode-visual" role="tab" aria-selected="true" aria-controls="visual-editor" type="button" data-editor-mode="visual">Visual</button><button id="mode-markdown" role="tab" aria-selected="false" aria-controls="markdown-panel" type="button" data-editor-mode="markdown">Markdown</button><button id="mode-json" role="tab" aria-selected="false" aria-controls="json-advanced" type="button" data-editor-mode="json">JSON lanjutan</button></div><button id="workspace-undo" type="button" disabled>Urungkan</button></div>
+                    <div id="visual-editor" role="tabpanel" aria-labelledby="mode-visual" inert aria-busy="true"></div>
+                    <section id="markdown-panel" role="tabpanel" aria-labelledby="mode-markdown" hidden>
+                        <h2 id="markdown-section-name">Markdown bagian aktif</h2>
+                        <p>Perubahan berlaku pada bagian ini. Gunakan <code>### Subjudul</code>, daftar <code>-</code>, dan <code>$$</code> untuk rumus terpisah.</p>
+                        <label for="markdown-editor">Isi Markdown bagian aktif</label><textarea id="markdown-editor" spellcheck="false"></textarea>
+                        <p id="markdown-preserved" hidden></p><p id="markdown-error" class="workspace-error" role="alert"></p>
+                        <div class="workspace-mode-actions"><span id="markdown-status" role="status"></span><button id="markdown-apply" type="button">Terapkan ke bagian</button></div>
+                        <p>Catatan: <code>&gt; [!NOTE] Label</code>. Definisi: <code>&gt; [!DEFINITION] Label</code>. Isi setiap baris berikutnya dengan awalan <code>&gt;</code>.</p>
+                    </section>
+                    <details class="json-advanced" id="json-advanced" role="tabpanel" aria-labelledby="mode-json" hidden><summary hidden>JSON seluruh halaman</summary><p>Struktur lengkap halaman. Terapkan ke editor untuk memeriksa hasil sebelum menyimpan ke website.</p><p class="json-writing-hint">Di JSON, tulis kutip dua dalam kalimat sebagai <code>\&quot;</code>, backslash sebagai <code>\\</code>, dan baris baru sebagai <code>\n</code>. Editor visual menangani penulisan ini secara otomatis. <button type="button" data-writing-guide="json">Lihat contoh JSON</button></p><textarea id="json-editor" spellcheck="false" aria-label="Data JSON halaman"></textarea><div class="workspace-mode-actions"><span id="json-error" class="workspace-error" role="alert"></span><button id="json-apply" type="button">Terapkan JSON ke editor</button></div></details>
+                </div>
+                <aside id="workspace-preview" class="workspace-preview" aria-label="Pratinjau bagian aktif" hidden><div class="workspace-preview-heading"><strong>Pratinjau siswa</strong><span>Belum disimpan</span></div><div id="workspace-preview-body"></div><p id="workspace-preview-error" class="workspace-error" role="status"></p></aside>
+            </div>
+            <div class="fold-toolbar" id="legacy-fold-tools" hidden><button id="expand-all" type="button">Buka semua rincian</button><button id="collapse-all" type="button">Tutup semua rincian</button></div>
             <div class="editor-bottom"><span id="editor-status" role="status"></span><button id="save-button" disabled
                     class="button button-dark" type="button">Simpan perubahan</button></div>
         </section>
+        <dialog id="import-json-dialog" class="workspace-dialog" aria-labelledby="import-json-title">
+            <div class="workspace-dialog-heading"><h2 id="import-json-title">Impor JSON</h2><button id="import-json-close" type="button">Tutup</button></div>
+            <p>Masukkan hasil konversi PDF. Impor mengganti isi editor halaman aktif setelah Anda mengonfirmasi, dan belum disimpan ke website.</p>
+            <p><strong id="import-json-target"></strong></p>
+            <div class="import-layout"><div><label for="import-json-file">Pilih file .json</label><input id="import-json-file" type="file" accept=".json,application/json"><label for="import-json-text">Atau tempel JSON</label><textarea id="import-json-text" spellcheck="false"></textarea><p id="import-json-error" class="workspace-error" role="alert"></p><button id="import-json-check" type="button">Periksa JSON</button></div>
+            <section class="import-review" aria-label="Ringkasan impor"><h3 id="import-review-title">Periksa sebelum mengimpor</h3><p id="import-review-count">Judul dan bagian akan muncul setelah JSON diperiksa.</p><ol id="import-review-sections"></ol><label id="import-json-confirm-label" hidden><input id="import-json-confirm-checkbox" type="checkbox">Saya ingin mengganti isi editor halaman ini dengan JSON tersebut.</label><button id="import-json-apply" type="button" disabled>Gunakan di editor</button></section></div>
+        </dialog>
+        <dialog id="new-page-dialog" class="workspace-dialog workspace-dialog-small" aria-labelledby="new-page-title"><form id="new-page-form"><h2 id="new-page-title">Tambah halaman</h2><label for="new-page-name">Judul halaman baru</label><input id="new-page-name" type="text" required maxlength="200" autocomplete="off"><div class="workspace-mode-actions"><button id="new-page-cancel" type="button">Batal</button><button type="submit">Tambah halaman</button></div></form></dialog>
         <div id="toast" class="admin-toast" role="status" aria-live="polite" hidden></div>
     </main>
     <script defer src="assets/js/formatting.js?v=2"></script>
     <script defer src="assets/js/catalog.js?v=2"></script>
     <script defer src="assets/js/online.js?v=10"></script>
-    <script defer src="pages/admin/formatting.js?v=2"></script>
-    <script defer src="pages/admin/script.js?v=12"></script>
+    <script defer src="pages/admin/formatting.js?v=3"></script>
+    <script defer src="pages/admin/document.js?v=1"></script>
+    <script defer src="pages/admin/script.js?v=13"></script>
+    <script defer src="pages/admin/workspace.js?v=1"></script>
 </body>
 
 </html>
