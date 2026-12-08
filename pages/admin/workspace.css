@@ -155,3 +155,19 @@ html.full-preview-open{overflow:hidden}
 .full-page-preview[data-viewport=mobile] .full-preview-canvas{border-radius:14px;box-shadow:0 5px 24px #1838552b}
 #full-preview-frame{position:absolute;top:0;left:0;flex:none;max-width:none;transform-origin:top left}
 @media(max-width:700px){.full-preview-heading{grid-template-columns:minmax(0,1fr) auto}.full-preview-devices{grid-column:1/-1;grid-row:2}.full-preview-devices button{min-height:44px}#full-preview-close{grid-column:2;grid-row:1}#full-preview-size{margin-left:auto}}
+
+/* Page metadata is its own view; the optional section preview remains independent. */
+.content-editor-page .workspace-outline-inner>#workspace-page-info{margin:0 0 18px;border:1px solid #cbdbe9;background:white;text-align:left;flex:none}
+#workspace-page-info small{display:block;margin-top:5px;font-size:10px;font-weight:400;line-height:1.5;color:#6e849c}
+.content-editor-page .workspace-outline-inner>#workspace-page-info[aria-current=true]{background:#e9f3fe;border-color:#9cbedf;color:#245d94}
+.page-information>h2{margin:0;font-size:21px;color:#29446f}
+.page-information>p{font-size:12px;color:#667f99;margin:8px 0 22px}
+.content-editor-page .page-information>.field-grid{grid-template-columns:minmax(0,1fr)}
+.content-editor-page .page-information textarea[data-path=title]{font-size:25px;font-weight:750}
+.workspace-modebar #workspace-section-preview-toggle{margin-left:auto}
+#workspace-section-preview-toggle[aria-expanded=true]{background:#e9f3fe;border-color:#9cbedf;color:#245d94}
+.workspace-preview-heading>button{border:1px solid #cbdbe9;border-radius:7px;padding:7px 10px;min-height:38px;background:white;color:#294c77;font:inherit;cursor:pointer}
+.workspace-preview-heading{margin-bottom:8px}
+.workspace-preview-hint{font-size:11px;color:#6c829a;margin:0 0 16px}
+@media(min-width:1101px){.editor-workspace.with-preview{grid-template-columns:220px minmax(0,1.1fr) minmax(300px,.9fr)}.with-preview .workspace-main{padding-inline:18px}}
+@media(max-width:700px){#workspace-section-preview-toggle,.workspace-preview-heading>button{min-height:44px}}
