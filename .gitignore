@@ -22,3 +22,6 @@ node_modules/
 
 # Konten PU memakai struktur subtes yang seragam.
 /pages/pu/**/file.json
+
+# Berkas sementara migrasi dapat memuat konten privat.
+/pages/**/*.json.pu-tmp

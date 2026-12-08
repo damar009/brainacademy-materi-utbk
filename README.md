@@ -108,7 +108,7 @@ Profil akun berada di `/pages/admin/profile.html`. Di sana admin dapat mengganti
 - `index.html` dan `pages/beranda/`: beranda umum tujuh subtes.
 - `pages/belajar/`: halaman bersama untuk semua daftar dan isi konten subtes.
 - `pages/pu/materi/`, `pages/pu/contoh-soal/`, `pages/pu/latihan-soal/`: konten Penalaran Umum, seragam dengan folder subtes lain.
-- `pages/materi/`, `pages/contoh-soal/`, `pages/latihan-soal/`: pintu masuk HTML dan salinan gambar untuk kompatibilitas URL lama; bukan lokasi penyimpanan konten baru.
+- `404.html`: pengalihan tautan PU lama ke `pages/pu/` pada GitHub Pages. Folder kategori PU lama sudah dihapus.
 
 Konten lokal disimpan dalam `file.json` dan folder `images/`; halaman bersama membacanya sesuai ID. Halaman lama juga memiliki `index.html`. Semua halaman publik merujuk ke stylesheet umum `assets/css/style.css` dan renderer umum `assets/js/site.js`. Admin cukup mengedit `file.json` setiap halaman; tidak perlu mengubah HTML atau CSS untuk mengatur konten. Panel admin memiliki CSS dan JavaScript khusus untuk antarmuka editornya. Perubahan ditulis ke `file.json` secara atomik.
 
@@ -205,7 +205,7 @@ Untuk situs Supabase yang sudah terpasang, jalankan [supabase/upgrade-navigation
 
 ### Migrasi struktur PU ke `pages/pu/`
 
-Semua subtes kini memakai ID `<subtes>/<kategori>/<halaman>`. Contoh: `materi/page-1` menjadi `pu/materi/page-1`, `contoh-soal/page-1` menjadi `pu/contoh-soal/page-1`, dan `latihan-soal` menjadi `pu/latihan-soal`. Beranda tetap `beranda`. ID lama masih diterima oleh editor, pembaca, dan API server lokal sebagai alias ke ID baru. Tautan `pages/belajar/index.html?subtes=pu&kategori=materi&halaman=page-1` tetap sama. HTML lama di `pages/materi/`, `pages/contoh-soal/`, serta `pages/latihan-soal/` tetap bekerja, termasuk login yang kembali ke halaman tersebut dan anchor bagian materi.
+Semua subtes kini memakai ID `<subtes>/<kategori>/<halaman>`. Contoh: `materi/page-1` menjadi `pu/materi/page-1`, `contoh-soal/page-1` menjadi `pu/contoh-soal/page-1`, dan `latihan-soal` menjadi `pu/latihan-soal`. Beranda tetap `beranda`. ID lama masih diterima oleh editor, pembaca, dan API server lokal sebagai alias ke ID baru. Tautan `pages/belajar/index.html?subtes=pu&kategori=materi&halaman=page-1` tetap sama. Tautan HTML lama di `pages/materi/`, `pages/contoh-soal/`, serta `pages/latihan-soal/` dialihkan oleh `404.html` ke alamat baru, termasuk query dan anchor bagian materi.
 
 **Untuk Supabase yang sudah berisi konten:**
 
@@ -228,4 +228,15 @@ Semua subtes kini memakai ID `<subtes>/<kategori>/<halaman>`. Contoh: `materi/pa
 
 Migrasi boleh dijalankan kembali bila sudah sukses. Jangan menjalankan ulang skrip upgrade struktur lama setelah migrasi ini, karena skrip tersebut masih menggambarkan struktur sebelum prefix PU. Tidak perlu memindahkan objek Supabase Storage: URL gambar lama disimpan utuh dalam JSON. Unggahan baru memakai prefix `pu/`, sementara gambar lama tetap diambil melalui URL semula.
 
-**Untuk data server lokal:** hentikan server, lalu jalankan `npm run migrate:pu` dari folder proyek sebelum `npm start`. Perintah ini memindahkan `file.json` aktif dan Sampah ke folder `pu/`, menyalin aset ke lokasi baru, dan mempertahankan gambar lama untuk kompatibilitas URL. Semua benturan diperiksa sebelum pemindahan; berkas yang berbeda tidak ditimpa. Perintah dapat dijalankan kembali. Data lokal tetap diabaikan Git melalui `/pages/pu/**/file.json`; jangan memasukkan JSON materi privat ke commit. Struktur pada workspace ini sudah dimigrasikan.
+**Untuk data server lokal:** hentikan server, lalu jalankan `npm run migrate:pu` dari folder proyek sebelum `npm start`. Perintah ini memindahkan `file.json` aktif dan Sampah ke folder `pu/`, memverifikasi salinan aset dan halaman baru, memperbarui referensi statis dalam JSON, lalu menghapus ketiga folder lama. Semua benturan diperiksa sebelum pemindahan; berkas yang berbeda tidak ditimpa. Perintah dapat dijalankan kembali. Data lokal tetap diabaikan Git melalui `/pages/pu/**/file.json`; jangan memasukkan JSON materi privat ke commit. Struktur pada workspace ini sudah dimigrasikan.
+
+
+### Finalisasi penghapusan folder PU lama
+
+Folder `pages/materi/`, `pages/contoh-soal/`, dan `pages/latihan-soal/` sudah dihapus dari workspace. Satu gambar PNG lama memiliki salinan identik di `pages/pu/contoh-soal/page-2/images/`; satu referensi lokal dan satu halaman Supabase yang masih memakai URL statis lama sudah diperbarui. Arsip `legacy/` dipertahankan seluruhnya. CSS kosong/tidak digunakan, konfigurasi editor `pages/admin/file.json` yang sudah tidak dibaca, folder `docs/` kosong, serta metadata Finder di root dan `pages/` dibersihkan.
+
+[upgrade-pu-static-paths.sql](supabase/upgrade-pu-static-paths.sql) sudah dijalankan pada proyek Supabase website. SQL tersebut mencadangkan tabel `pages` ke schema privat `migration_backups`, lalu memperbarui URL statis secara rekursif di konten aktif dan Sampah. Jumlah halaman tetap 154; satu halaman berubah hanya pada referensi yang diharapkan, dan tidak ada lagi referensi `pages/materi/`, `pages/contoh-soal/`, atau `pages/latihan-soal/` dalam konten online saat verifikasi. Objek/URL Supabase Storage tidak dipindahkan, karena tetap menjadi lokasi gambar yang sah dan tidak bergantung pada folder repository. Cadangan ini memuat konten privat dan tidak boleh diekspor ke repository publik.
+
+GitHub Pages memakai `404.html` untuk tautan lama: browser yang membuka URL lama akan diarahkan dengan JavaScript ke URL baru. Query dan anchor dipertahankan; URL lain yang tidak dikenal tetap menjadi halaman tidak ditemukan. Respons awal tautan lama berstatus HTTP 404, bukan redirect HTTP 301, dan membutuhkan JavaScript. Gambar di konten website sudah memakai alamat baru. Penyematan URL gambar lama langsung melalui `<img>` di situs lain tidak dapat dialihkan oleh JavaScript halaman 404; penyematan eksternal tersebut perlu memakai URL baru. Server lokal melayani alias path lama langsung dari folder `pu/`, termasuk gambar dan JSON.
+
+Saat perubahan ini diterbitkan, sertakan `404.html` bersama penghapusan folder lama dalam deployment yang sama. Perubahan URL statis tidak memerlukan perubahan sandi, akun, atau pengaturan navigasi. Untuk checkout lokal lain, jalankan `npm run migrate:pu` sebelum mulai server; perintah dapat dijalankan ulang dan tidak menyentuh `legacy/`.

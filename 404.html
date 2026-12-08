@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Halaman tidak ditemukan · Brain Academy</title>
+<script>
+(function () {
+  // Only known PU URLs may redirect. Preserve query strings and section anchors.
+  const match=location.pathname.match(/^(.*?\/)pages\/(materi|contoh-soal|latihan-soal)((?:\/(?:page-[1-9][0-9]{0,8}|pengenalan))?)(\/index\.html|\/?|\/images\/[a-z0-9-]+\.(?:png|jpg|webp))$/);
+  if(!match || match[1].includes('/legacy/') || match[3]==='/pengenalan'&&match[2]!=='materi')return;
+  const suffix=match[4].startsWith('/images/')?match[4]:'/index.html';
+  location.replace(match[1]+'pages/pu/'+match[2]+match[3]+suffix+location.search+location.hash);
+})();
+</script>
+</head>
+<body><main><h1>Halaman tidak ditemukan</h1><p>Jika Anda membuka tautan PU lama, halaman akan dialihkan ke alamat barunya.</p><p>Silakan kembali melalui halaman utama website.</p></main></body>
+</html>

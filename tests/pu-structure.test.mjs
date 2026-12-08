@@ -23,12 +23,12 @@ test('all seven subtests use prefixed IDs while legacy PU IDs remain valid alias
  for(const bad of ['pu/../materi','pu/pu/materi','pu/latihan-soal/pengenalan'])assert.equal(catalog.parse(bad),null);
 });
 
-test('every legacy HTML entry point has a canonical PU counterpart with a valid base',async()=>{
+test('canonical PU entry points remain after removal of legacy folders',async()=>{
  for(const category of catalog.categories){
   for(const slot of ['',...Array.from({length:20},(_,i)=>'page-'+(i+1))]){
    const suffix=category+'/'+(slot?slot+'/':'')+'index.html';
-   const old=await read('pages/'+suffix),current=await read('pages/pu/'+suffix);
-   assert.match(old,/assets\/js\/site.js\?v=15/);
+   const current=await read('pages/pu/'+suffix);
+   await assert.rejects(read('pages/'+suffix),{code:'ENOENT'});
    assert.match(current,slot?/<base href="\.\.\/\.\.\/\.\.\/\.\.\/">/:/<base href="\.\.\/\.\.\/\.\.\/">/);
   }
  }
@@ -97,7 +97,7 @@ test('local legacy and canonical APIs share the same content, images and trash l
   const invoke=async(url,method='GET',body)=>{let status,data;await handler({url,method,headers:{host:'localhost',origin:'http://localhost',cookie:'nalar_session=test'},async *[Symbol.asyncIterator](){if(body)yield Buffer.from(JSON.stringify(body))}},{setHeader(){},writeHead(code){status=code},end(value){data=Buffer.isBuffer(value)?value:JSON.parse(value)}});return {status,data}};
   const image='a'.repeat(24)+'.png',src='pages/materi/page-1/images/'+image;
   const content={category:'materi',title:'PU',description:'Kept',sections:[{heading:'H',content:[{type:'image',src,alt:'Image'}]}]};
-  await fs.mkdir(path.join(dir,'pages/materi/page-1/images'),{recursive:true});await fs.writeFile(path.join(dir,src),'image bytes');
+  await fs.mkdir(path.join(dir,'pages/pu/materi/page-1/images'),{recursive:true});await fs.writeFile(path.join(dir,catalog.staticPath(src)),'image bytes');
   assert.equal((await invoke('/api/pages/materi/page-1','PUT',content)).status,200);
   assert.equal((await invoke('/api/pages/pu/materi/page-1')).data.title,'PU');
   assert.equal((await invoke('/pages/materi/page-1/file.json')).data.toString(),JSON.stringify(content,null,2)+'\n');

@@ -21,6 +21,7 @@
   };
   const canonicalId = id => {const route=parse(id);return route?pageId(route.subtest,route.category,route.slot):id};
   const legacyId = id => canonicalId(id).startsWith('pu/')?canonicalId(id).slice(3):id;
+  const staticPath = value => typeof value==='string'?value.replace(/^(pages|\/pages|\/brainacademy-materi-utbk\/pages|https:\/\/damar009\.github\.io\/brainacademy-materi-utbk\/pages)\/(materi|contoh-soal|latihan-soal)\//,'$1/pu/$2/'):value;
   const url = (subtest, category='materi', slot='') => `pages/belajar/index.html?subtes=${subtest}&kategori=${category}${slot?'&halaman='+slot:''}`;
   function starter(id, home={}) {
     const route=parse(id); if(!route)return null;
@@ -45,5 +46,5 @@
   const navigationDefaults = () => Object.fromEntries(categories.map(category=>[category,true]));
   const navigationVisibility = value => Object.fromEntries(categories.map(category=>[category,value?.[category]!==false]));
   const validNavigation = value => !!value && typeof value==='object' && !Array.isArray(value) && Object.keys(value).length===categories.length && categories.every(category=>typeof value[category]==='boolean');
-  globalThis.learningCatalog={categories,subtests,get,pageId,parse,url,starter,cleanContent,canRemovePage,canonicalId,legacyId,navigationDefaults,navigationVisibility,validNavigation};
+  globalThis.learningCatalog={categories,subtests,get,pageId,parse,url,starter,cleanContent,canRemovePage,canonicalId,legacyId,staticPath,navigationDefaults,navigationVisibility,validNavigation};
 })();

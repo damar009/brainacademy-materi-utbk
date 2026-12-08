@@ -108,7 +108,7 @@ function validate(id,data){
   return 'Halaman tidak valid.';
 }
 async function serve(req,res,path){
-  path=path.replace(/^\/pages\/((?:materi|contoh-soal|latihan-soal)(?:\/[^/]+)?)\/file\.json$/, '/pages/pu/$1/file.json');
+  path=catalog.staticPath(path);
   if(path!=='/'&&path!=='/index.html'&&!path.startsWith('/assets/')&&!path.startsWith('/pages/'))return send(res,403,{error:'Akses ditolak.'});
   const allowed=path.startsWith('/assets/')?join(root,'assets'):path.startsWith('/pages/')?join(root,'pages'):root;
   let target=resolve(root,decodeURIComponent(path).replace(/^\/+/,''));

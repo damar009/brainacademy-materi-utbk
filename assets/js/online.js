@@ -198,6 +198,7 @@
     return `${settings.url}/storage/v1/object/public/materi-images/${name}`;
   }
   function imageUrl(src) {
+    src=catalog.staticPath(src);
     if (/^pages\/[a-z0-9/-]+\/images\/[a-z0-9-]+\.(png|jpg|webp)$/.test(src)) return src;
     // The configured Storage URL is the only accepted remote image origin.
     return settingsValue && src.startsWith(`${settingsValue.url}/storage/v1/object/public/materi-images/`) && /^https:\/\/[^"'<>\s]+\.(png|jpg|webp)$/.test(src) ? src : '';
