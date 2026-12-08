@@ -44,7 +44,7 @@
                     <div class="page-picker-tabs" id="page-picker-tabs" aria-label="Kategori halaman"></div>
                     <label class="page-picker-search" for="page-search">Cari halaman<input id="page-search" type="search" placeholder="Cari judul atau nomor halaman..."></label>
                 </div>
-                <section id="page-trash" class="profile-card" hidden><h2>Sampah halaman</h2><p>Halaman di sini tidak tampil pada daftar belajar. Pulihkan untuk menampilkannya kembali.</p><div id="page-trash-list" role="status" aria-live="polite"></div></section>
+                <section id="page-trash" class="profile-card" hidden><h2>Sampah halaman</h2><p>Halaman di sini tidak tampil pada daftar belajar. Pulihkan untuk menampilkannya kembali, atau hapus permanen jika sudah tidak diperlukan.</p><form id="purge-page-form" class="profile-card" hidden><h3>Hapus halaman permanen</h3><p id="purge-page-name"></p><p>Isi halaman akan dihapus dan tidak dapat dipulihkan. Gambar yang mungkin digunakan halaman lain tetap disimpan.</p><label>Ketik HAPUS PERMANEN untuk melanjutkan<input id="purge-page-confirmation" type="text" autocomplete="off" required></label><div class="account-actions"><button type="submit" class="danger">Hapus permanen sekarang</button><button id="cancel-page-purge" type="button">Batal</button></div></form><div id="page-trash-list" role="status" aria-live="polite"></div></section>
                 <div id="page-picker-results" class="page-picker-results"></div>
             </section>
             <div class="fold-toolbar"><strong>Isi halaman</strong><div><button id="expand-all" type="button">Buka semua</button><button id="collapse-all" type="button">Tutup semua</button><button id="writing-guide-open" type="button">Panduan penulisan</button></div></div>
@@ -57,9 +57,9 @@
     </main>
     <script defer src="assets/js/formatting.js?v=2"></script>
     <script defer src="assets/js/catalog.js?v=2"></script>
-    <script defer src="assets/js/online.js?v=9"></script>
+    <script defer src="assets/js/online.js?v=10"></script>
     <script defer src="pages/admin/formatting.js?v=2"></script>
-    <script defer src="pages/admin/script.js?v=11"></script>
+    <script defer src="pages/admin/script.js?v=12"></script>
 </body>
 
 </html>

@@ -93,6 +93,17 @@ test('local editor saves beyond 20 pages and metadata stays isolated between sub
     assert.equal((await invoke('/api/summaries?subtest=pk&section=materi')).result.length,1);
     assert.equal((await invoke('/api/pages/pk/materi/page-21',{cookie})).result.sections[0].content[0].text,'ISI PRIVAT');
     assert.equal((await invoke('/api/trash?subtest=pk&section=materi',{cookie})).result.length,0);
+    assert.equal((await invoke('/api/pages/pk/materi/page-21',{method:'POST',body:{action:'purge'}})).status,401);
+    assert.equal((await invoke('/api/pages/pk/materi/page-21',{method:'POST',cookie,body:{action:'purge'}})).status,409);
+    for(const id of ['beranda','pk/materi','pk/materi/pengenalan'])assert.equal((await invoke('/api/pages/'+id,{method:'POST',cookie,body:{action:'purge'}})).status,403);
+    assert.equal((await invoke('/api/pages/pk/materi/page-21',{method:'DELETE',cookie})).status,200);
+    const images=path.join(dir,'pages/pk/materi/page-21/images');await fs.mkdir(images,{recursive:true});await fs.writeFile(path.join(images,'shared.png'),'shared fixture');
+    assert.equal((await invoke('/api/pages/pk/materi/page-21',{method:'POST',cookie,body:{action:'invalid'}})).status,400);
+    assert.equal((await invoke('/api/pages/pk/materi/page-21',{method:'POST',cookie,body:{action:'purge'}})).status,200);
+    assert.equal((await invoke('/api/trash?subtest=pk&section=materi',{cookie})).result.length,0);
+    assert.equal((await invoke('/api/pages/pk/materi/page-21',{method:'PATCH',cookie,body:{restore:true}})).status,404);
+    assert.equal((await invoke('/api/pages/pk/materi/page-21',{method:'GET',cookie})).status,404);
+    assert.equal(await fs.readFile(path.join(images,'shared.png'),'utf8'),'shared fixture');
 
   }finally{await fs.rm(dir,{recursive:true,force:true})}
 });
@@ -130,18 +141,20 @@ test('online trash obeys role boundaries, protects system pages, and keeps archi
       return {ok:true,json:async()=>body};
     }};
     vm.runInNewContext(catalogSource+'\n'+onlineSource,ctx);const store=ctx.window.contentStore;await store.ready;
-    for(const id of ['beranda','pk/materi','pk/materi/pengenalan'])await assert.rejects(store.remove(id),/Halaman sistem/);
+    for(const id of ['beranda','pk/materi','pk/materi/pengenalan']){await assert.rejects(store.remove(id),/Halaman sistem/);await assert.rejects(store.purge(id),/Halaman sistem/);}
     const allowed=status==='active'&&['superadmin','admin','teacher_admin'].includes(role);
     if(allowed){
       await store.remove('pk/materi/page-87');assert.ok(JSON.parse(calls.at(-1).options.body).deleted_at);
       await store.restore('pk/materi/page-87');assert.equal(JSON.parse(calls.at(-1).options.body).deleted_at,null);
       await store.trash('materi','pk');assert.match(calls.at(-1).url,/deleted_at=not.is.null/);
+      await store.purge('pk/materi/page-87');assert.match(calls.at(-1).url,/rpc\/purge_page$/);assert.equal(JSON.parse(calls.at(-1).options.body).page_id,'pk/materi/page-87');
       await store.save('pk/materi/page-88',{title:'Saved',number:88});
       assert.equal(Object.hasOwn(JSON.parse(calls.at(-1).options.body).content,'number'),false);
     }else{
       await assert.rejects(store.remove('pk/materi/page-87'),/tidak dapat/);
       await assert.rejects(store.restore('pk/materi/page-87'),/tidak dapat/);
       await assert.rejects(store.trash('materi','pk'),/tidak dapat/);
+      await assert.rejects(store.purge('pk/materi/page-87'),/tidak dapat/);
       assert.equal(calls.some(call=>call.options.method==='PATCH'),false);
     }
     await assert.rejects(store.page('pk/materi/page-87'),/Sampah/);

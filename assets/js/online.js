@@ -140,6 +140,13 @@
     });
     if (!rows.length) throw new Error('Halaman tidak ditemukan atau statusnya sudah berubah. Muat ulang daftar.');
   }
+  async function purge(id) {
+    if (!catalog.canRemovePage(id)) throw new Error('Halaman sistem tidak dapat dihapus permanen.');
+    const token = await accessToken();
+    const account = token ? await editor() : null;
+    if (!account || account.editorStatus !== 'active' || !['superadmin','admin','teacher_admin'].includes(account.editorRole)) throw new Error('Akun ini tidak dapat menghapus halaman permanen.');
+    await request('/rest/v1/rpc/purge_page', {method:'POST',token,headers:{'Content-Type':'application/json'},body:JSON.stringify({page_id:id})});
+  }
   async function upload(id, file) {
     const token = await accessToken();
     if (!token) throw new Error('Sesi habis. Masuk kembali.');
@@ -165,5 +172,5 @@
     if(token) await request('/auth/v1/logout', {method:'POST', token}).catch(()=>{});
     remember(null);
   }
-  window.contentStore = {ready, config, page, summaries, editor, login, loginUrl, postLoginDestination, acceptInvite, save, trash, remove:id=>archivePage(id), restore:id=>archivePage(id,true), upload, imageUrl, logout, accessToken, request};
+  window.contentStore = {ready, config, page, summaries, editor, login, loginUrl, postLoginDestination, acceptInvite, save, trash, remove:id=>archivePage(id), restore:id=>archivePage(id,true), purge, upload, imageUrl, logout, accessToken, request};
 })();
