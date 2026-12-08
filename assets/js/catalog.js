@@ -40,5 +40,8 @@
     return content;
   };
   const canRemovePage = id => !!parse(id)?.slot.startsWith('page-');
-  globalThis.learningCatalog={categories,subtests,get,pageId,parse,url,starter,cleanContent,canRemovePage};
+  const navigationDefaults = () => Object.fromEntries(categories.map(category=>[category,true]));
+  const navigationVisibility = value => Object.fromEntries(categories.map(category=>[category,value?.[category]!==false]));
+  const validNavigation = value => !!value && typeof value==='object' && !Array.isArray(value) && Object.keys(value).length===categories.length && categories.every(category=>typeof value[category]==='boolean');
+  globalThis.learningCatalog={categories,subtests,get,pageId,parse,url,starter,cleanContent,canRemovePage,navigationDefaults,navigationVisibility,validNavigation};
 })();

@@ -7,14 +7,14 @@
     <base href="../../">
     <title>Kelola Konten · Nalar UTBK</title>
     <link rel="stylesheet" href="assets/css/site.css">
-    <link rel="stylesheet" href="pages/admin/style.css?v=4">
+    <link rel="stylesheet" href="pages/admin/style.css?v=5">
     <link rel="stylesheet" href="pages/admin/workspace.css?v=4">
 </head>
 
 <body class="content-editor-page">
     <header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">✦</span><span
                 class="brand-name">BRAIN <span>ACADEMY</span><small>By Ruangguru · PANEL KONTEN</small></span></a><a
-            class="admin-back" href="index.html">Lihat situs</a></header>
+            id="view-site-link" class="admin-back" href="index.html" target="_blank" rel="noopener noreferrer">Lihat Situs</a></header>
     <main class="admin-wrap">
         <div class="admin-heading">
             <p class="section-kicker">PENGELOLAAN KONTEN</p>
@@ -32,7 +32,7 @@
         <section id="editor-panel" class="admin-panel" hidden>
             <div class="admin-toolbar">
                 <div class="page-picker-summary"><span>Halaman yang diedit</span><strong id="selected-page-name">Memuat...</strong><button id="toggle-page-picker" type="button" aria-expanded="false" aria-controls="page-picker">Ganti halaman <span class="picker-chevron" aria-hidden="true"></span></button><select id="page-select" hidden aria-label="Halaman aktif"></select></div>
-                <div class="admin-toolbar-actions"><span id="current-account"></span><a href="pages/admin/profile.html">Profil akun</a><button id="delete-content-page" type="button" hidden>Hapus halaman</button><a id="preview-link" target="_blank" rel="noopener"
+                <div class="admin-toolbar-actions"><span id="current-account"></span><a href="pages/admin/profile.html">Profil akun</a><button id="navigation-settings-open" type="button" hidden>Pengaturan navigasi</button><button id="delete-content-page" type="button" hidden>Hapus halaman</button><a id="preview-link" target="_blank" rel="noopener"
                         href="index.html">Buka versi tersimpan</a><button id="logout-button" type="button">Keluar</button>
                 </div>
             </div>
@@ -91,14 +91,29 @@
             <section class="import-review" aria-label="Ringkasan impor"><h3 id="import-review-title">Periksa sebelum mengimpor</h3><p id="import-review-count">Judul dan bagian akan muncul setelah JSON diperiksa.</p><ol id="import-review-sections"></ol><label id="import-json-confirm-label" hidden><input id="import-json-confirm-checkbox" type="checkbox">Saya ingin mengganti isi editor halaman ini dengan JSON tersebut.</label><button id="import-json-apply" type="button" disabled>Gunakan di editor</button></section></div>
         </dialog>
         <dialog id="new-page-dialog" class="workspace-dialog workspace-dialog-small" aria-labelledby="new-page-title"><form id="new-page-form"><h2 id="new-page-title">Tambah halaman</h2><label for="new-page-name">Judul halaman baru</label><input id="new-page-name" type="text" required maxlength="200" autocomplete="off"><div class="workspace-mode-actions"><button id="new-page-cancel" type="button">Batal</button><button type="submit">Tambah halaman</button></div></form></dialog>
+        <dialog id="navigation-settings-dialog" class="workspace-dialog workspace-dialog-small" aria-labelledby="navigation-settings-title">
+            <form id="navigation-settings-form">
+                <h2 id="navigation-settings-title">Pengaturan navigasi</h2>
+                <p>Pilih tab yang tampil pada navigasi pengguna untuk setiap subtes. Konten tetap tersimpan dan dapat dibuka melalui URL langsung.</p>
+                <label for="navigation-settings-subtest">Subtes</label><select id="navigation-settings-subtest"></select>
+                <fieldset id="navigation-settings-fields"><legend>Tab yang ditampilkan</legend>
+                    <label><input type="checkbox" name="materi"> Materi</label>
+                    <label><input type="checkbox" name="contoh-soal"> Contoh Soal</label>
+                    <label><input type="checkbox" name="latihan-soal"> Latihan Soal</label>
+                </fieldset>
+                <p id="navigation-settings-status" role="status" aria-live="polite"></p>
+                <div class="workspace-mode-actions"><button id="navigation-settings-close" type="button">Tutup</button><button id="navigation-settings-save" type="submit" disabled>Simpan pengaturan</button></div>
+            </form>
+        </dialog>
         <div id="toast" class="admin-toast" role="status" aria-live="polite" hidden></div>
     </main>
     <script defer src="assets/js/formatting.js?v=2"></script>
-    <script defer src="assets/js/catalog.js?v=2"></script>
-    <script defer src="assets/js/online.js?v=10"></script>
+    <script defer src="assets/js/catalog.js?v=3"></script>
+    <script defer src="assets/js/online.js?v=11"></script>
     <script defer src="pages/admin/formatting.js?v=3"></script>
     <script defer src="pages/admin/document.js?v=2"></script>
-    <script defer src="pages/admin/script.js?v=15"></script>
+    <script defer src="pages/admin/script.js?v=16"></script>
+    <script defer src="pages/admin/navigation-settings.js?v=1"></script>
     <script defer src="pages/admin/workspace.js?v=3"></script>
     <script defer src="pages/admin/full-preview.js?v=2"></script>
 </body>

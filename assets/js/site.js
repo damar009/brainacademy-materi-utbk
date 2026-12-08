@@ -13,6 +13,7 @@ const current = isLearning ? params.get('kategori') || 'materi' : document.body.
 const slot = isLearning ? params.get('halaman') || '' : document.body.dataset.number ? 'page-'+document.body.dataset.number : '';
 const number = slot === 'pengenalan' ? -1 : Number(slot.replace('page-','') || 0);
 const app = document.getElementById('app');
+let navigationVisibility = catalog.navigationDefaults();
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const rich = value => globalThis.contentFormat.inline(value);
 async function renderMath(root){
@@ -27,7 +28,7 @@ function hero(data, badge) {
   return `<header class="hero"><div class="hero__decor hero__decor--one" aria-hidden="true">✧</div><div class="hero__decor hero__decor--two" aria-hidden="true">∑</div><div class="hero__decor hero__decor--three" aria-hidden="true">✦</div><div class="hero__inner"><a class="brand" href="index.html" aria-label="Brain Academy, kembali ke beranda"><strong>BRAIN <span>ACADEMY</span></strong><small>By Ruangguru</small></a><p class="hero__eyebrow">${esc(badge)}</p><h1>${esc(data.title)}</h1><p class="hero__subtitle">Media Pembelajaran <span aria-hidden="true">|</span> <strong>Yuk, Belajar!</strong></p></div></header>`;
 }
 function navigation() {
-  return `<nav class="site-nav" aria-label="Navigasi utama"><button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Daftar halaman <span aria-hidden="true">☰</span></button><div class="nav-links" id="nav-links">${current!=='beranda'?`<label class="subtest-switch">Subtes <select id="subtest-switch" aria-label="Pilih subtes">${catalog.subtests.map(item=>`<option value="${item.id}" ${item.id===subtestId?'selected':''}>${esc(item.title)}</option>`).join('')}</select></label>`:''}${sections.filter(([id])=>current!=='beranda'||id==='beranda').map(([id,label,href])=>`<a href="${sectionURL(id)}" ${id===current?'aria-current="page"':''}>${esc(label)}</a>`).join('')}<a id="site-login-link" href="pages/login/index.html">Masuk</a><a id="site-profile-link" href="pages/admin/profile.html" hidden>Profil</a></div></nav>`;
+  return `<nav class="site-nav" aria-label="Navigasi utama"><button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Daftar halaman <span aria-hidden="true">☰</span></button><div class="nav-links" id="nav-links">${current!=='beranda'?`<label class="subtest-switch">Subtes <select id="subtest-switch" aria-label="Pilih subtes">${catalog.subtests.map(item=>`<option value="${item.id}" ${item.id===subtestId?'selected':''}>${esc(item.title)}</option>`).join('')}</select></label>`:''}${sections.filter(([id])=>(current!=='beranda'||id==='beranda')&&navigationVisibility[id]!==false).map(([id,label,href])=>`<a href="${sectionURL(id)}" ${id===current?'aria-current="page"':''}>${esc(label)}</a>`).join('')}<a id="site-login-link" href="pages/login/index.html">Masuk</a><a id="site-profile-link" href="pages/admin/profile.html" hidden>Profil</a></div></nav>`;
 }
 function footer() {return `<footer class="site-footer"><p>Brain Academy by Ruangguru · Tim Pembuat Bahan Ajar</p><a id="site-editor-link" href="pages/admin/index.html" hidden>Editor halaman</a><button type="button" id="site-logout" hidden>Keluar</button></footer>`;}
 function card(title, icon, body, id='') {return `<section class="card-materi"${id ? ` id="${id}"` : ''}><div class="card-materi__header"><span class="card-materi__icon" aria-hidden="true">${icon}</span><h2>${esc(title)}</h2></div>${body}</section>`;}
@@ -123,7 +124,8 @@ function initExampleToggle() {
 }
 function renderPractice(data) {
   const guidance=data.settings?.showAnswerReview===true?'Jawab soal sesuai urutan yang kamu inginkan. Kunci dan pembahasan tersedia setelah latihan diselesaikan.':'Jawab soal sesuai urutan yang kamu inginkan. Riwayat jawaban tersedia setelah selesai; kunci dan pembahasan belum ditampilkan.';
-  return `${hero(data,sectionName(current).toUpperCase())}${navigation()}<main id="main-content">${breadcrumb(data.title)}${card('Petunjuk Latihan','✎',`<p class="content-block">${rich(data.description)}</p><div class="note-box">${guidance}</div>`)}<section class="quiz-section" aria-label="Latihan interaktif"><div class="quiz-header"><span class="timer-badge" id="quiz-position">Soal 1</span><span class="quiz-title-badge">✎ &nbsp; Latihan Soal</span></div><div class="quiz-progress"><div id="progress-fill"></div></div><nav id="quiz-number-nav" class="quiz-number-nav" aria-label="Navigasi nomor soal"></nav><div id="quiz-card"></div><div class="quiz-footer"><span id="score-tracking">0 soal dijawab</span></div></section>${pageNavigation()}</main>${footer()}`;
+  const body=`<p class="content-block">${rich(data.description)}</p><div class="note-box">${guidance}</div><section class="quiz-section" aria-label="Latihan interaktif"><div class="quiz-header"><span class="quiz-title-badge">✎ &nbsp; Latihan Soal</span><span class="timer-badge" id="quiz-position" role="status" aria-live="polite">Soal 1</span></div><div class="quiz-progress"><div id="progress-fill"></div></div><nav id="quiz-number-nav" class="quiz-number-nav" aria-label="Navigasi nomor soal"></nav><div id="quiz-card"></div><div class="quiz-footer"><span id="score-tracking" role="status" aria-live="polite">0 soal dijawab</span></div></section>`;
+  return `${hero(data,sectionName(current).toUpperCase())}${navigation()}<main id="main-content" class="practice-page">${breadcrumb(data.title)}${card('Latihan Soal','✎',body)}${pageNavigation()}</main>${footer()}`;
 }
 function initQuiz(data) {
   const questions=data.questions||[];
@@ -162,8 +164,8 @@ function initQuiz(data) {
     const q=questions[index],selected=answers[index];
     document.getElementById('quiz-position').textContent=`Soal ${index+1} dari ${questions.length}`;
     updateNav();
-    const options=q.options?.length?q.options.map((option,n)=>{const letter=String.fromCharCode(65+n);return `<button type="button" class="option-btn ${selected===letter?'selected-choice':''}" data-answer="${letter}" aria-pressed="${selected===letter}"><span>${letter}.</span> <span class="option-copy">${rich(option)}</span></button>`}).join(''):`<label class="short-answer-label" for="short-answer">Jawaban singkat</label><input id="short-answer" class="short-answer" type="text" value="${esc(selected??'')}" autocomplete="off" placeholder="Tulis jawabanmu di sini">`;
-    card.innerHTML=`<div class="quiz-body"><div class="question-container"><p class="sub-info">${esc(q.topic||'Latihan Soal')} · Soal ${index+1}</p><h2 class="question-text">${rich(q.prompt)}</h2>${renderImages(q.images)}</div><div class="options-container">${options}</div></div><div class="quiz-controls"><button class="quiz-control-prev" type="button" ${index===0?'disabled':''}>← Sebelumnya</button><button class="quiz-control-next" type="button" ${index===questions.length-1?'disabled':''}>Berikutnya →</button><button class="nav-btn quiz-finish" type="button">Selesaikan latihan</button></div>`;
+    const options=q.options?.length?q.options.map((option,n)=>{const letter=String.fromCharCode(65+n);return `<button type="button" class="option-btn ${selected===letter?'selected-choice':''}" data-answer="${letter}" aria-pressed="${selected===letter}"><span class="option-letter">${letter}.</span> <span class="option-copy">${rich(option)}</span></button>`}).join(''):`<label class="short-answer-label" for="short-answer">Jawaban singkat</label><input id="short-answer" class="short-answer" type="text" value="${esc(selected??'')}" autocomplete="off" placeholder="Tulis jawabanmu di sini">`;
+    card.innerHTML=`<article class="contoh-box practice-question"><span class="contoh-box__title">✦ &nbsp; Latihan Soal ${index+1}</span>${q.topic?`<p class="sub-info">${esc(q.topic)}</p>`:''}<div class="quiz-body"><div class="question-container"><p class="question-text">${rich(q.prompt)}</p>${renderImages(q.images)}</div><div class="options-container" role="group" aria-label="Jawaban soal ${index+1}">${options}</div></div></article><div class="quiz-controls"><button class="quiz-control-prev" type="button" ${index===0?'disabled':''}>← Sebelumnya</button><button class="quiz-control-next" type="button" ${index===questions.length-1?'disabled':''}>Berikutnya →</button><button class="nav-btn quiz-finish" type="button">Selesaikan latihan</button></div>`;
     renderMath(card);
     card.querySelectorAll('[data-answer]').forEach(button=>button.addEventListener('click',()=>{answers[index]=button.dataset.answer;show();card.querySelector(`[data-answer="${answers[index]}"]`)?.focus()}));
     card.querySelector('#short-answer')?.addEventListener('input',event=>{answers[index]=event.target.value.trim()||null;updateNav()});
@@ -171,6 +173,7 @@ function initQuiz(data) {
     card.querySelector('.quiz-control-next').addEventListener('click',()=>{if(index<questions.length-1){index++;show()}});
     card.querySelector('.quiz-finish').addEventListener('click',()=>{const missing=answers.filter(value=>value===null).length;if(missing&&!confirm(`${missing} soal belum dijawab. Selesaikan latihan sekarang?`))return;showHistory()});
   }
+  if(!questions.length){card.innerHTML='<p class="note-box">Belum ada soal pada latihan ini.</p>';nav.hidden=true;document.getElementById('quiz-position').textContent='Belum ada soal';return}
   show();
 }
 // Ubah angka dan font di sini untuk mengatur tampilan pola watermark.
@@ -189,11 +192,11 @@ const WATERMARK_STYLE = {
   horizontalPadding: 160 // ruang tambahan di kanan dan kiri teks
 };
 function mountWatermark(account){
-  if(!number||!account||account.editorStatus!=='active')return;
+  if(!number||!account||account.editorStatus!=='active'||['teacher_admin','admin','superadmin'].includes(account.editorRole))return;
   const content=document.getElementById('main-content');
   if(!content)return;
   const email=String(account.email||'').trim();
-  const emailOnly=['teacher_admin','teacher'].includes(account.editorRole);
+  const emailOnly=account.editorRole==='teacher';
   const name=String(account.fullName||email.split('@')[0]).trim();
   const lines=emailOnly?[email]:[name,email];
   const style=WATERMARK_STYLE;
@@ -233,7 +236,11 @@ async function start(){
       return;
     }
     const id=current==='beranda'?'beranda':catalog.pageId(subtestId,current,slot);
-    const data=await window.contentStore.page(id);
+    const [data,visibility]=await Promise.all([
+      window.contentStore.page(id),
+      current==='beranda'?catalog.navigationDefaults():window.contentStore.navigation(subtestId).catch(error=>{console.warn('Pengaturan navigasi belum dapat dimuat:',error);return catalog.navigationDefaults()})
+    ]);
+    navigationVisibility=visibility;
     if(current!=='beranda'&&!slot)data.items=await window.contentStore.summaries(current,subtestId);
     document.title=current==='beranda'?'Bahan Ajar UTBK-SNBT · Brain Academy':number?`${data.title} · ${sectionName(current)} · Brain Academy`:`${data.title} · Brain Academy`;
     app.innerHTML=renderLearningPage(data);

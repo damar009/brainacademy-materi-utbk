@@ -90,6 +90,36 @@
     const rows = await request(`/rest/v1/editors?user_id=eq.${encodeURIComponent(user.id)}&select=user_id,role,status,full_name`, {token});
     return rows.length ? {...user, editorRole:rows[0].role, editorStatus:rows[0].status, fullName:rows[0].full_name} : null;
   }
+  const navigationColumns={'materi':'materi','contoh-soal':'contoh_soal','latihan-soal':'latihan_soal'};
+  async function navigation(subtest='pu', visibility) {
+    if (!catalog.get(subtest)) throw new Error('Subtes tidak valid.');
+    const saving=visibility!==undefined;
+    if (saving && !catalog.validNavigation(visibility)) throw new Error('Pengaturan navigasi tidak valid.');
+    let token;
+    if (saving && await config()) {
+      const account=await editor();
+      if (!account || account.editorStatus!=='active' || !['superadmin','admin'].includes(account.editorRole)) throw new Error('Hanya admin dan superadmin yang dapat mengatur navigasi.');
+      token=await accessToken();
+    }
+    if (!await config()) {
+      const response=await fetch(new URL(`api/navigation/${subtest}`,root),{cache:'no-store',credentials:'same-origin',...(saving?{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(visibility)}:{})});
+      const body=await response.json();
+      if (!response.ok) throw new Error(body.error || 'Pengaturan navigasi belum dapat dimuat.');
+      return catalog.navigationVisibility(body);
+    }
+    try {
+      if (saving) {
+        const row={subtest,...Object.fromEntries(catalog.categories.map(category=>[navigationColumns[category],visibility[category]]))};
+        await request('/rest/v1/subtest_navigation?on_conflict=subtest',{method:'POST',token,headers:{'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(row)});
+        return catalog.navigationVisibility(visibility);
+      }
+      const rows=await request(`/rest/v1/subtest_navigation?subtest=eq.${subtest}&select=materi,contoh_soal,latihan_soal`);
+      return catalog.navigationVisibility(Object.fromEntries(catalog.categories.map(category=>[category,rows[0]?.[navigationColumns[category]]])));
+    } catch(error) {
+      if (/could not find.*subtest_navigation|relation.*subtest_navigation.*does not exist/i.test(error.message)) throw new Error('Pengaturan navigasi belum tersedia. Jalankan supabase/upgrade-navigation-visibility.sql di Supabase terlebih dahulu.');
+      throw error;
+    }
+  }
   async function login(email, password) {
     const session = await request('/auth/v1/token?grant_type=password', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({email,password})});
     remember({...session, expires_at:Math.floor(Date.now()/1000)+session.expires_in});
@@ -172,5 +202,5 @@
     if(token) await request('/auth/v1/logout', {method:'POST', token}).catch(()=>{});
     remember(null);
   }
-  window.contentStore = {ready, config, page, summaries, editor, login, loginUrl, postLoginDestination, acceptInvite, save, trash, remove:id=>archivePage(id), restore:id=>archivePage(id,true), purge, upload, imageUrl, logout, accessToken, request};
+  window.contentStore = {ready, config, page, summaries, editor, navigation, login, loginUrl, postLoginDestination, acceptInvite, save, trash, remove:id=>archivePage(id), restore:id=>archivePage(id,true), purge, upload, imageUrl, logout, accessToken, request};
 })();

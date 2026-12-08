@@ -70,6 +70,7 @@ function setEditorLoading(busy){
  const workspace=document.getElementById('editor-workspace');if(workspace)workspace.inert=busy||!data;
  const importer=document.getElementById('import-json-open');if(importer)importer.disabled=busy||!data;
  editor.disabled=busy;preview.inert=busy;
+ const viewSite=document.getElementById('view-site-link');if(viewSite)viewSite.inert=busy;
  document.getElementById('save-button').disabled=busy||!data;
 }
 async function loadPage(){
@@ -80,7 +81,7 @@ async function loadPage(){
   if(version!==pageLoadVersion)return;
   data=catalog.cleanContent(loaded);selectedId=id;editorSubtest=catalog.parse(id)?.subtest||editorSubtest;
   document.getElementById('editor-subtest').value=editorSubtest;
-  pageTitles.set(id,data.title);preview.href=pagePath(id);advanced.open=false;
+  pageTitles.set(id,data.title);preview.href=pagePath(id);document.getElementById('view-site-link').href=pagePath(id);advanced.open=false;
   dirty=false;jsonDirty=false;globalThis.editorWorkspace?.loaded();render();syncPicker();renderPicker();message('Halaman siap diedit.');return true;
  }catch(error){
   if(version!==pageLoadVersion)return;

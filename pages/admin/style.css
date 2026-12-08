@@ -168,3 +168,13 @@ html.writing-guide-open { overflow:hidden; }
 
 .account-default-hint { grid-column:1/-1; margin:0!important; font-size:13px; line-height:1.7; overflow-wrap:anywhere; }
 .account-default-hint code { white-space:nowrap; }
+
+#navigation-settings-form { display:grid; gap:14px; }
+#navigation-settings-form h2,#navigation-settings-form p { margin:0; }
+#navigation-settings-form>p { line-height:1.7; }
+#navigation-settings-subtest { width:100%; min-height:44px; padding:10px; border:1px solid #bdccda; border-radius:8px; background:#fff; color:#21436e; font:inherit; }
+#navigation-settings-fields { display:grid; gap:12px; padding:16px; border:1px solid #d8e5ef; border-radius:8px; }
+#navigation-settings-fields label { display:flex; align-items:center; gap:10px; min-height:32px; cursor:pointer; }
+#navigation-settings-fields input[type=checkbox] { width:20px; height:20px; margin:0; accent-color:#21436e; }
+#navigation-settings-status { font-size:.9rem; color:#536b80; }
+#navigation-settings-status.error { color:#a52b34; }

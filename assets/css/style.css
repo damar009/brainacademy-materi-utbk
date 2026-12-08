@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Quicksand:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500;1,600;1,700;1,800&family=Quicksand:wght@400;500;600;700&display=swap');
 /* Variabel Warna & Palette */
 :root {
     --bg-gradient: linear-gradient(135deg, #49A6E9, #2C73B4);
@@ -601,3 +601,36 @@ body[data-section="materi"][data-number] .hero__subtitle{margin-top:15px;padding
 .page-tile>span:nth-child(2) { min-width:0; }
 .page-tile__action { margin-left:0; white-space:nowrap; word-break:normal; overflow-wrap:normal; }
 @media(max-width:700px){.page-tile { grid-template-columns:40px minmax(0,1fr); gap:12px; }}
+
+/* Question content uses regular weight so inline emphasis remains distinguishable. */
+.soal-title,.question-text,.quiz-history-card__prompt,.option-line,.option-btn .option-copy {
+ font-family:Poppins,sans-serif; font-size:1rem; font-weight:400; line-height:1.8; color:#263d52;
+}
+.soal-title,.question-text { margin:14px 0; }
+#main-content :is(.soal-title,.question-text,.option-copy,.option-line,.solution-content,.quiz-history) strong { font-weight:700; }
+.solution-content p { font-family:Poppins,sans-serif; font-weight:400; line-height:1.8; }
+.option-line>strong,.option-letter { font-weight:700; }
+
+/* Practice shares the example card and its vertical reading order. */
+.practice-page .quiz-section { background:transparent; border:0; padding:0; margin:28px 0 0; box-shadow:none; }
+.practice-page .quiz-header { margin-bottom:16px; }
+.practice-page .timer-badge { border:1px solid #cbdbe5; border-radius:8px; font-size:.8rem; }
+.practice-page .quiz-title-badge { padding-left:0; background:transparent; }
+.practice-page .quiz-number-nav { padding:16px; background:#f7fbfe; border-color:#d8e5ef; border-radius:8px; }
+.practice-question .quiz-body { display:flex; flex-direction:column; gap:18px; }
+.practice-question .question-text { margin:0; }
+.practice-question .sub-info { font-size:.85rem; margin:0 0 12px; }
+.practice-question .options-container { gap:10px; }
+.practice-question .option-btn { padding:12px 15px; border-width:1px; border-radius:8px; }
+.practice-question .option-letter { padding-top:3px; }
+.practice-question .option-btn.selected-choice { border-color:#2c73b4; background:#e8f4ff; }
+.practice-question .option-btn:focus-visible { outline:3px solid #2c73b4; outline-offset:3px; }
+.practice-page .quiz-controls { border-color:#d8e5ef; }
+.practice-page .quiz-history-card { background:#fff8db; border:0; border-left:6px solid #f2c94c; border-radius:8px; }
+@media(max-width:650px){
+ .practice-question { padding:18px 15px; border-left-width:4px; }
+ .practice-question .contoh-box__title { font-size:.85rem; }
+ .practice-page .quiz-header { gap:8px; }
+ .practice-page .quiz-controls { gap:8px; }
+ .practice-page .quiz-controls>button { padding:10px 8px; }
+}
