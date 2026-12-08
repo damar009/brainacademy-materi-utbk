@@ -8,7 +8,7 @@
     <title>Kelola Konten · Nalar UTBK</title>
     <link rel="stylesheet" href="assets/css/site.css">
     <link rel="stylesheet" href="pages/admin/style.css?v=4">
-    <link rel="stylesheet" href="pages/admin/workspace.css?v=2">
+    <link rel="stylesheet" href="pages/admin/workspace.css?v=3">
 </head>
 
 <body class="content-editor-page">
@@ -78,8 +78,8 @@
                     class="button button-dark" type="button">Simpan perubahan</button></div>
         </section>
         <dialog id="full-page-preview" class="full-page-preview" aria-labelledby="full-preview-title">
-            <header class="full-preview-heading"><div><h2 id="full-preview-title">Pratinjau laman</h2><p id="full-preview-status" role="status" aria-live="polite">Menyiapkan pratinjau…</p></div><button id="full-preview-close" type="button">Tutup pratinjau</button></header>
-            <iframe id="full-preview-frame" title="Pratinjau seluruh halaman siswa" sandbox="allow-scripts allow-same-origin allow-modals" referrerpolicy="same-origin"></iframe>
+            <header class="full-preview-heading"><div><h2 id="full-preview-title">Pratinjau laman</h2><p id="full-preview-status" role="status" aria-live="polite">Menyiapkan pratinjau…</p></div><div class="full-preview-devices" role="group" aria-label="Ukuran layar pratinjau"><button type="button" data-preview-viewport="desktop" aria-pressed="true">Desktop</button><button type="button" data-preview-viewport="mobile" aria-pressed="false">Mobile</button><span id="full-preview-size" aria-live="polite">1280 px</span></div><button id="full-preview-close" type="button">Tutup pratinjau</button></header>
+            <div id="full-preview-stage" class="full-preview-stage"><div id="full-preview-canvas" class="full-preview-canvas"><iframe id="full-preview-frame" title="Pratinjau seluruh halaman siswa" sandbox="allow-scripts allow-same-origin allow-modals" referrerpolicy="same-origin"></iframe></div></div>
         </dialog>
         <dialog id="import-json-dialog" class="workspace-dialog" aria-labelledby="import-json-title">
             <div class="workspace-dialog-heading"><h2 id="import-json-title">Impor JSON</h2><button id="import-json-close" type="button">Tutup</button></div>
@@ -98,7 +98,7 @@
     <script defer src="pages/admin/document.js?v=2"></script>
     <script defer src="pages/admin/script.js?v=14"></script>
     <script defer src="pages/admin/workspace.js?v=2"></script>
-    <script defer src="pages/admin/full-preview.js?v=1"></script>
+    <script defer src="pages/admin/full-preview.js?v=2"></script>
 </body>
 
 </html>

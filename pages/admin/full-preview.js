@@ -3,7 +3,29 @@
   const dialog=document.getElementById('full-page-preview');
   const frame=document.getElementById('full-preview-frame');
   const status=document.getElementById('full-preview-status');
+  const stage=document.getElementById('full-preview-stage');
+  const canvas=document.getElementById('full-preview-canvas');
+  const viewportButtons=[...document.querySelectorAll('[data-preview-viewport]')];
+  const viewportWidths={desktop:1280,mobile:390};
+  let viewport='desktop';
   let generation=0,packet=null,ready=false,trigger=null;
+  function resizeViewport(){
+    if(!dialog.open)return;
+    const width=viewportWidths[viewport],availableWidth=Math.max(1,stage.clientWidth-24),availableHeight=Math.max(1,stage.clientHeight-24);
+    const scale=Math.min(1,availableWidth/width);
+    canvas.style.width=(width*scale)+'px';canvas.style.height=availableHeight+'px';
+    frame.style.width=width+'px';frame.style.height=(availableHeight/scale)+'px';frame.style.transform=`scale(${scale})`;
+  }
+  function setViewport(value){
+    if(!Object.hasOwn(viewportWidths,value))return;
+    viewport=value;dialog.dataset.viewport=value;
+    viewportButtons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.previewViewport===value)));
+    document.getElementById('full-preview-size').textContent=viewportWidths[value]+' px';
+    resizeViewport();
+  }
+  viewportButtons.forEach(button=>button.addEventListener('click',()=>setViewport(button.dataset.previewViewport)));
+  window.addEventListener('resize',resizeViewport);
+  if(typeof ResizeObserver==='function')new ResizeObserver(resizeViewport).observe(stage);
   function send(){if(dialog.open&&ready&&packet)frame.contentWindow.postMessage(packet,location.origin)}
   function imagesFor(content){
     const images=Object.create(null);
@@ -17,7 +39,7 @@
     if(route?.slot)url.searchParams.set('halaman',route.slot);
     url.searchParams.set('request',request);
     trigger=document.activeElement;packet=null;ready=false;
-    status.textContent='Menyiapkan seluruh halaman…';dialog.showModal();document.documentElement.classList.add('full-preview-open');frame.src=url.href;
+    status.textContent='Menyiapkan seluruh halaman…';dialog.showModal();document.documentElement.classList.add('full-preview-open');setViewport(viewport);frame.src=url.href;
     try{
       const snapshot=structuredClone(content);
       if(route&&!route.slot)snapshot.items=await window.contentStore.summaries(route.category,route.subtest);
@@ -35,4 +57,5 @@
   document.getElementById('full-preview-close').addEventListener('click',()=>dialog.close());
   dialog.addEventListener('close',()=>{generation++;packet=null;ready=false;frame.src='about:blank';document.documentElement.classList.remove('full-preview-open');if(trigger?.isConnected)trigger.focus({preventScroll:true})});
   globalThis.editorFullPreview={open,close:()=>{if(dialog.open)dialog.close()}};
+  setViewport(viewport);
 })();

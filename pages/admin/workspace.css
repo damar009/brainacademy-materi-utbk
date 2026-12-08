@@ -143,3 +143,15 @@
 #full-preview-frame{display:block;flex:1;min-height:0;width:100%;border:0;background:#fff}
 html.full-preview-open{overflow:hidden}
 @media(max-width:700px){.workspace-outline-inner{position:static;max-height:330px}.outline-order-tools{padding-inline:0}.outline-order-tools button{min-height:44px}.full-page-preview{width:calc(100vw - 16px);height:calc(100dvh - 16px);border-radius:10px}.full-preview-heading{padding:12px;gap:10px;align-items:flex-start}.full-preview-heading h2{font-size:17px}.full-preview-heading p{font-size:11px}#full-preview-close{min-height:44px;padding:8px 10px}.content-editor-page #visual-editor>.field-grid>.form-field:first-child textarea.editor-title-textarea{font-size:23px}}
+
+/* Resize the existing preview frame without reloading its content or interaction state. */
+.full-preview-heading{display:grid;grid-template-columns:minmax(0,1fr) auto auto}
+.full-preview-devices{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.full-preview-devices button{min-height:38px;padding:8px 12px;border:1px solid #c7d8e9;border-radius:7px;background:#fff;color:#355979;font:inherit;font-size:12px;font-weight:650;cursor:pointer}
+.full-preview-devices button[aria-pressed=true]{background:#2d4f7c;border-color:#2d4f7c;color:#fff}
+#full-preview-size{min-width:58px;margin-left:5px;font-size:11px;color:#647d96;font-variant-numeric:tabular-nums}
+.full-preview-stage{flex:1;min-height:0;min-width:0;padding:12px;overflow:hidden;background:#eaf0f6}
+.full-preview-canvas{position:relative;margin:0 auto;overflow:hidden;background:#fff;border-radius:4px;box-shadow:0 3px 18px #18385520}
+.full-page-preview[data-viewport=mobile] .full-preview-canvas{border-radius:14px;box-shadow:0 5px 24px #1838552b}
+#full-preview-frame{position:absolute;top:0;left:0;flex:none;max-width:none;transform-origin:top left}
+@media(max-width:700px){.full-preview-heading{grid-template-columns:minmax(0,1fr) auto}.full-preview-devices{grid-column:1/-1;grid-row:2}.full-preview-devices button{min-height:44px}#full-preview-close{grid-column:2;grid-row:1}#full-preview-size{margin-left:auto}}

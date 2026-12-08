@@ -37,13 +37,18 @@ test('full preview shares the reader renderer, includes all sections, and never 
   assert.match(result,/Pertama/);assert.match(result,/Terakhir/);
   const home=readerContext('?kategori=beranda');assert.match(home.learningPageRenderer.render({title:'Beranda',description:'Profil',framework:{},testGroups:[]}),/Profil/);
 });
-test('preview bridge sends only a snapshot to its own frame and rejects unrelated or stale messages',async()=>{
+function bridgeHarness(){
   const listeners={},sent=[],elements=new Map(),trigger={isConnected:true,focus(){}};
-  const el=id=>{if(!elements.has(id))elements.set(id,{open:false,textContent:'',addEventListener(type,handler){this[type]=handler},showModal(){this.open=true},close(){this.open=false;this.closeEvent?.()}});return elements.get(id)};
+  const el=id=>{if(!elements.has(id))elements.set(id,{open:false,textContent:'',style:{},dataset:{},clientWidth:1000,clientHeight:640,setAttribute(key,value){this[key]=String(value)},addEventListener(type,handler){this[type]=handler},showModal(){this.open=true},close(){this.open=false;this.closeEvent?.()}});return elements.get(id)};
   const dialog=el('full-page-preview');dialog.addEventListener=(type,handler)=>{dialog[type==='close'?'closeEvent':type]=handler};
   const frame=el('full-preview-frame');frame.contentWindow={postMessage:(data,origin)=>sent.push({data,origin})};
-  const ctx={structuredClone,URL,location:{origin:'https://example.test'},document:{baseURI:'https://example.test/site/',getElementById:el,activeElement:trigger,documentElement:{classList:{add(){},remove(){}}}},window:{addEventListener:(type,handler)=>listeners[type]=handler,contentStore:{imageUrl:x=>x,summaries:async()=>[]}}};
+  const buttons=['desktop','mobile'].map(value=>{const button=el('viewport-'+value);button.dataset.previewViewport=value;return button});
+  const ctx={structuredClone,URL,location:{origin:'https://example.test'},document:{baseURI:'https://example.test/site/',getElementById:el,querySelectorAll:()=>buttons,activeElement:trigger,documentElement:{classList:{add(){},remove(){}}}},window:{addEventListener:(type,handler)=>listeners[type]=handler,contentStore:{imageUrl:x=>x,summaries:async()=>[]}}};
   vm.createContext(ctx);vm.runInContext(catalog+'\n'+bridge,ctx);
+  return {ctx,el,frame,dialog,listeners,sent};
+}
+test('preview bridge sends only a snapshot to its own frame and rejects unrelated or stale messages',async()=>{
+  const {ctx,frame,listeners,sent}=bridgeHarness();
   const before=JSON.stringify(fixture);await ctx.editorFullPreview.open('pk/materi/page-12',fixture);
   assert.equal(sent.length,0);
   const request=new URL(frame.src).searchParams.get('request');
@@ -53,6 +58,23 @@ test('preview bridge sends only a snapshot to its own frame and rejects unrelate
   assert.deepEqual(plain(sent[0].data.content),fixture);assert.equal(JSON.stringify(fixture),before);
   assert.deepEqual(Object.keys(sent[0].data).sort(),['content','id','images','request','type']);
   ctx.editorFullPreview.close();assert.equal(frame.src,'about:blank');listeners.message(message);assert.equal(sent.length,1);
+});
+test('Desktop and Mobile resize the same frame without resending content, navigating or mutating JSON',async()=>{
+  const {ctx,el,frame,listeners,sent}=bridgeHarness();
+  const before=JSON.stringify(fixture);await ctx.editorFullPreview.open('pk/materi/page-12',fixture);
+  const src=frame.src,frameWindow=frame.contentWindow;
+  const request=new URL(src).searchParams.get('request');
+  listeners.message({source:frameWindow,origin:'https://example.test',data:{type:'brainacademy-preview-ready',request}});
+  assert.equal(frame.style.width,'1280px');assert.equal(el('full-preview-size').textContent,'1280 px');
+  assert.equal(el('viewport-desktop')['aria-pressed'],'true');assert.ok(parseFloat(el('full-preview-canvas').style.width)<1280);
+  el('viewport-mobile').click();
+  assert.equal(frame.style.width,'390px');assert.equal(el('full-preview-size').textContent,'390 px');
+  assert.equal(el('viewport-mobile')['aria-pressed'],'true');assert.equal(el('viewport-desktop')['aria-pressed'],'false');
+  el('full-preview-stage').clientWidth=350;listeners.resize();
+  assert.equal(frame.style.width,'390px');assert.ok(parseFloat(el('full-preview-canvas').style.width)<=326);
+  el('viewport-desktop').click();assert.equal(frame.style.width,'1280px');
+  assert.equal(frame.src,src);assert.equal(frame.contentWindow,frameWindow);assert.equal(sent.length,1);
+  assert.equal(JSON.stringify(fixture),before);assert.deepEqual(plain(sent[0].data.content),fixture);
 });
 test('preview runtime accepts only matching messages from its parent and renders an isolated copy',async()=>{
   const listeners={},reports=[],parent={postMessage:message=>reports.push(message)},app={innerHTML:''};let rendered;
