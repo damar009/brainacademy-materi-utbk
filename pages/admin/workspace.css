@@ -171,3 +171,9 @@ html.full-preview-open{overflow:hidden}
 .workspace-preview-hint{font-size:11px;color:#6c829a;margin:0 0 16px}
 @media(min-width:1101px){.editor-workspace.with-preview{grid-template-columns:220px minmax(0,1.1fr) minmax(300px,.9fr)}.with-preview .workspace-main{padding-inline:18px}}
 @media(max-width:700px){#workspace-section-preview-toggle,.workspace-preview-heading>button{min-height:44px}}
+
+/* The picker and editor are separate views; browsing never shows stale content. */
+.content-editor-page [hidden]{display:none!important}
+.editor-empty{padding:28px 24px;color:#58718c}
+.editor-empty h2{font-size:20px;color:#29446f;margin:0 0 8px}
+.editor-empty p{font-size:14px;margin:0}

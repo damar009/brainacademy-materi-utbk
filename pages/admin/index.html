@@ -8,7 +8,7 @@
     <title>Kelola Konten · Nalar UTBK</title>
     <link rel="stylesheet" href="assets/css/site.css">
     <link rel="stylesheet" href="pages/admin/style.css?v=5">
-    <link rel="stylesheet" href="pages/admin/workspace.css?v=4">
+    <link rel="stylesheet" href="pages/admin/workspace.css?v=5">
 </head>
 
 <body class="content-editor-page">
@@ -48,11 +48,12 @@
                 <section id="page-trash" class="profile-card" hidden><h2>Sampah halaman</h2><p>Halaman di sini tidak tampil pada daftar belajar. Pulihkan untuk menampilkannya kembali, atau hapus permanen jika sudah tidak diperlukan.</p><form id="purge-page-form" class="profile-card" hidden><h3>Hapus halaman permanen</h3><p id="purge-page-name"></p><p>Isi halaman akan dihapus dan tidak dapat dipulihkan. Gambar yang mungkin digunakan halaman lain tetap disimpan.</p><label>Ketik HAPUS PERMANEN untuk melanjutkan<input id="purge-page-confirmation" type="text" autocomplete="off" required></label><div class="account-actions"><button type="submit" class="danger">Hapus permanen sekarang</button><button id="cancel-page-purge" type="button">Batal</button></div></form><div id="page-trash-list" role="status" aria-live="polite"></div></section>
                 <div id="page-picker-results" class="page-picker-results"></div>
             </section>
-            <div class="workspace-tools">
+            <div id="editor-empty" class="editor-empty" role="status" hidden><h2>Pilih halaman untuk mulai mengedit</h2><p>Pilih subtes dan kategori, lalu klik halaman yang ingin diedit.</p></div>
+            <div class="workspace-tools" hidden>
                 <span id="workspace-page-kind">Memuat halaman…</span>
                 <div><button id="import-json-open" type="button">Impor JSON</button><button id="workspace-preview-toggle" type="button" aria-haspopup="dialog" aria-controls="full-page-preview">Pratinjau laman</button><button id="writing-guide-open" type="button">Panduan penulisan</button></div>
             </div>
-            <div id="editor-workspace" class="editor-workspace" inert>
+            <div id="editor-workspace" class="editor-workspace" hidden inert>
                 <aside class="workspace-outline" aria-label="Daftar bagian halaman"><div class="workspace-outline-inner">
                     <button id="workspace-page-info" type="button" aria-current="false">Informasi halaman<small>Judul, deskripsi &amp; pengaturan</small></button>
                     <div class="workspace-outline-heading"><strong id="outline-title">Bagian halaman</strong><span id="outline-count"></span></div>
@@ -76,7 +77,7 @@
                 <aside id="workspace-preview" class="workspace-preview" aria-label="Pratinjau bagian aktif" hidden><div class="workspace-preview-heading"><strong>Pratinjau bagian</strong><button id="workspace-preview-close" type="button" aria-label="Tutup pratinjau bagian">Tutup</button></div><p class="workspace-preview-hint">Bagian aktif · belum disimpan</p><div id="workspace-preview-body"></div><p id="workspace-preview-error" class="workspace-error" role="alert"></p></aside>
             </div>
             <div class="fold-toolbar" id="legacy-fold-tools" hidden><button id="expand-all" type="button">Buka semua rincian</button><button id="collapse-all" type="button">Tutup semua rincian</button></div>
-            <div class="editor-bottom"><span id="editor-status" role="status"></span><button id="save-button" disabled
+            <div class="editor-bottom"><span id="editor-status" role="status"></span><button id="save-button" hidden disabled
                     class="button button-dark" type="button">Simpan perubahan</button></div>
         </section>
         <dialog id="full-page-preview" class="full-page-preview" aria-labelledby="full-preview-title">
@@ -112,7 +113,7 @@
     <script defer src="assets/js/online.js?v=13"></script>
     <script defer src="pages/admin/formatting.js?v=3"></script>
     <script defer src="pages/admin/document.js?v=2"></script>
-    <script defer src="pages/admin/script.js?v=17"></script>
+    <script defer src="pages/admin/script.js?v=18"></script>
     <script defer src="pages/admin/navigation-settings.js?v=1"></script>
     <script defer src="pages/admin/workspace.js?v=3"></script>
     <script defer src="pages/admin/full-preview.js?v=2"></script>

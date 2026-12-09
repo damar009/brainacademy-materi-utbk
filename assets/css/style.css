@@ -634,3 +634,11 @@ body[data-section="materi"][data-number] .hero__subtitle{margin-top:15px;padding
  .practice-page .quiz-controls { gap:8px; }
  .practice-page .quiz-controls>button { padding:10px 8px; }
 }
+
+/* Keep native select behavior with a consistently inset chevron. */
+select:not([multiple]):not([size]){
+ appearance:none;-webkit-appearance:none;padding-inline-end:40px!important;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23395678' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;
+ background-repeat:no-repeat!important;background-position:right 14px center!important;background-size:16px 16px!important;
+}
+@media(forced-colors:active){select:not([multiple]):not([size]){appearance:auto;-webkit-appearance:auto;background-image:none!important}}
