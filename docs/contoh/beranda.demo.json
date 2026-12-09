@@ -1,0 +1,42 @@
+{
+  "title": "Website Demonstrasi Lokal",
+  "eyebrow": "DATA BUATAN UNTUK PENGUJIAN",
+  "description": "Contoh beranda untuk mencoba aplikasi tanpa mengambil konten produksi.",
+  "framework": {
+    "description": "Seluruh angka pada halaman ini adalah data demonstrasi, bukan informasi resmi tes.",
+    "durationMinutes": 1,
+    "groups": ["Kelompok demo"],
+    "breaks": "Pengaturan demonstrasi"
+  },
+  "generalReasoning": {
+    "description": "Pengenalan buatan untuk lingkungan pengembangan.",
+    "totalQuestions": 1,
+    "totalMinutes": 1,
+    "components": [
+      {
+        "title": "Komponen Demo",
+        "questions": 1,
+        "minutes": 1,
+        "description": "Teks buatan untuk mencoba tampilan kartu informasi."
+      }
+    ]
+  },
+  "testGroups": [
+    {
+      "title": "Kelompok Demo",
+      "description": "Data ini hanya dipakai untuk pengujian tampilan.",
+      "subtests": [{"title": "Penalaran Umum", "questions": 1, "minutes": 1}]
+    }
+  ],
+  "categories": [
+    {"id": "materi", "title": "Materi", "description": "Materi demonstrasi."},
+    {"id": "contoh-soal", "title": "Contoh Soal", "description": "Contoh soal buatan."},
+    {"id": "latihan-soal", "title": "Latihan Soal", "description": "Latihan buatan."}
+  ],
+  "homeCopy": {
+    "overviewTitle": "Informasi Demo Lokal",
+    "testMapTitle": "Peta Demonstrasi",
+    "startTitle": "Coba Halaman Demo"
+  },
+  "images": []
+}

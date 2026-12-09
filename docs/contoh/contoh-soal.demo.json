@@ -1,0 +1,15 @@
+{
+  "title": "Contoh Soal Demo",
+  "eyebrow": "CONTOH SOAL DEMONSTRASI",
+  "description": "Soal buatan sederhana untuk menguji opsi dan tombol pembahasan.",
+  "category": "contoh-soal",
+  "questions": [
+    {
+      "prompt": "Untuk demonstrasi antarmuka, berapakah hasil $2 + 3$?",
+      "options": ["4", "5", "6"],
+      "answer": "B",
+      "explanation": "Hasil $2 + 3 = 5$, sehingga pilihan B benar.",
+      "images": []
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+# 04 · Kontrak konten dan editor
+
+## Identitas dan URL halaman
+
+ID adalah identitas penyimpanan; URL adalah cara membukanya. Contoh:
+
+| Jenis | ID | URL relatif |
+| --- | --- | --- |
+| Beranda | `beranda` | `index.html` |
+| Daftar materi | `pu/materi` | `pages/belajar/index.html?subtes=pu&kategori=materi` |
+| Pengenalan | `pu/materi/pengenalan` | `pages/belajar/index.html?subtes=pu&kategori=materi&halaman=pengenalan` |
+| Halaman materi | `pu/materi/page-1` | `pages/belajar/index.html?subtes=pu&kategori=materi&halaman=page-1` |
+| Contoh subtes lain | `pk/latihan-soal/page-1` | Query `subtes=pk&kategori=latihan-soal&halaman=page-1` pada shell belajar |
+
+Semua subtes menggunakan prefix. Alias PU tanpa `pu/` tetap dikenali helper dan server. `page-N` menerima bilangan positif sesuai pola katalog; `page-0` tidak valid. `pengenalan` hanya valid untuk kategori materi. `number` di root JSON tidak diperlukan dan dibuang oleh normalisasi/trigger; nomor soal atau nilai jawaban di dalam isi tidak dibuang.
+
+Daftar mengambil judul/deskripsi secara dinamis. Jangan menganggap adanya `page-20/index.html` berarti konten page-20 ada di database, atau jumlah halaman maksimal adalah 20. Alokasi halaman baru memperhitungkan halaman aktif dan Sampah agar ID yang belum dipurge tidak dipakai ulang.
+
+## Field umum
+
+| Field | Arti |
+| --- | --- |
+| `title` | Judul halaman, string tidak kosong. |
+| `description` | Deskripsi ringkas; pada editor yang menyiapkan dokumen, nilai yang tidak ada dapat dinormalisasi menjadi string kosong. |
+| `eyebrow` | Label tampilan opsional. |
+| `category` | Kategori isi, disesuaikan dengan halaman tujuan. |
+| `sections` | Bagian-bagian materi. |
+| `questions` | Kumpulan soal pada contoh/latihan. |
+| `settings` | Pengaturan latihan, termasuk `showAnswerReview`. |
+
+Beranda mempunyai schema tersendiri: `framework`, `generalReasoning`, `testGroups`, `categories`, serta `source`, `homeCopy`, dan `images` bila diperlukan. Gunakan [contoh beranda buatan](contoh/beranda.demo.json) agar field minimum sesuai validator lokal; jangan mengganti beranda dengan schema materi.
+
+## Materi
+
+`sections[]` berisi `heading` dan `content[]`. `navTitle` memendekkan judul daftar isi; `navGroup` mengelompokkan bagian. Urutan array menentukan urutan tampilan.
+
+| `content[].type` | Field dan kegunaan |
+| --- | --- |
+| `paragraph` | `text`: paragraf. |
+| `subheading` | `text`: judul kecil di dalam bagian. |
+| `definition` | `text`, `label` opsional: kotak definisi. |
+| `note` | `text`, `label` opsional: kotak catatan. |
+| `formula` | `text`: LaTeX blok tanpa pembatas dolar pada JSON. |
+| `list` | `style`: `bullet`, `number`, atau `letter`; `items[]` berisi `text`, `label` opsional, dan `details[]` opsional. |
+| `table` | `headers[]` dan `rows[][]` berupa string; jumlah sel setiap baris sama dengan jumlah header. |
+| `image` | `src`, `alt`; `caption` opsional. |
+
+Contoh lengkap tanpa materi privat ada di [materi.demo.json](contoh/materi.demo.json). Schema bukan JSON Schema formal yang disimpan terpusat: periksa `document.js`, `checkQuestions()` dalam editor, `server.mjs`, serta renderer ketika menambah tipe atau field.
+
+## Contoh soal dan latihan
+
+| Field soal | Aturan |
+| --- | --- |
+| `prompt` | Teks pertanyaan; pemeriksaan Simpan menolak prompt kosong. |
+| `options` | Array string. Kosong untuk jawaban singkat; satu opsi tidak valid, pilihan ganda minimal dua opsi. |
+| `answer` | String kunci atau `null` bila belum tersedia. Gunakan label opsi yang sesuai, misalnya `A`; jawaban numerik juga ditulis string. |
+| `explanation` | String pembahasan atau `null` bila belum tersedia. |
+| `topic` | Label topik opsional. |
+| `images` | Array gambar opsional dengan `src`, `alt`, `caption` opsional. |
+
+Contoh soal menampilkan tombol pembahasan bila tersedia. Pada latihan, `settings.showAnswerReview` default `false`. Aktifkan hanya bila semua soal memiliki kunci dan pembahasan; editor melakukan pemeriksaan tambahan sebelum menyimpan. Kunci yang hilang tidak boleh ditebak oleh sistem maintenance.
+
+Latihan menyimpan pilihan dan menampilkan riwayat selama interaksi halaman. Tidak ada tabel progres siswa di schema proyek ini; jangan menjanjikan hasil akan tetap ada setelah pindah perangkat/reload. Menyembunyikan review merupakan aturan antarmuka; kunci yang sudah dikirim dalam JSON tetap dapat dilihat pengguna teknis yang berhak membaca halaman.
+
+## Format teks dan rumus
+
+Parser bersama menerima `**tebal**`, `*miring*`, `~~coret~~`, serta rumus inline `$...$`. HTML diperlakukan sebagai teks, bukan markup yang bebas dijalankan. Garis bawah biasa bukan penanda italic. Tanda literal dapat di-escape sesuai panduan toolbar.
+
+Dalam formulir visual, LaTeX dapat diketik langsung seperti `$\frac{1}{2}$`. Dalam string JSON, backslash harus di-escape: `"$\\frac{1}{2}$"`. Baris baru di string JSON menggunakan `\n`. Jangan mengganti semua backslash dengan operasi pencarian umum karena dapat merusak rumus.
+
+KaTeX dimuat saat diperlukan dari aset vendor lokal. Renderer memakai `trust:false`. Menambahkan paket npm tidak otomatis memperbarui salinan KaTeX yang dibaca browser; keduanya perlu ditinjau bersama bila upgrade.
+
+## Mode editor dan batas Markdown
+
+Visual bekerja pada bagian/soal aktif. Informasi halaman mengatur judul/deskripsi dan pengaturan latihan. JSON lanjutan mengedit model seluruh halaman. Markdown hanya tersedia untuk bagian materi, termasuk pengenalan.
+
+Markdown mendukung paragraf, subjudul, daftar datar poin/angka, rumus blok dengan `$$` pada baris terpisah, serta `> [!NOTE]` dan `> [!DEFINITION]`. Gambar, tabel, daftar bertingkat/huruf, dan blok bermetadata khusus dipertahankan sebagai blok Visual. Parser tidak mengubah semua JSON menjadi Markdown; blok yang tidak didukung tidak boleh hilang saat berpindah mode.
+
+Impor menerima teks/file maksimum 500.000 byte. Pilih halaman tujuan, periksa ringkasan, konfirmasi penggantian draf, lihat preview, lalu Simpan. Impor ke kategori yang salah ditolak. Tidak ada penggabungan otomatis isi baru dengan materi online yang lebih mutakhir.
+
+## Gambar
+
+Editor menerima PNG, JPG/JPEG, dan WebP; sumber maksimal 20 MiB. Berkas besar dapat dikecilkan di browser, sisi terpanjang ditargetkan maksimal 2000 piksel pada proses optimasi, lalu hasil unggah dibatasi 5 MiB. Batas bucket dalam setup juga 5 MiB.
+
+Online memakai bucket `materi-images`; lokal memakai `pages/<id>/images/`. Nama hasil unggah unik. Unggah dan Simpan adalah dua langkah: gambar dapat sudah terunggah walaupun draf belum disimpan, sehingga berkas yang tidak dirujuk mungkin tertinggal.
+
+`imageUrl()` membatasi gambar ke path statis yang dikenali atau bucket pada origin Supabase yang dikonfigurasi. URL internet sembarang tidak otomatis tampil. Dalam mode lokal yang menonaktifkan Supabase, gambar remote Storage produksi tidak otomatis mendapat dukungan preview; gunakan gambar lokal untuk fixture.
+
+## Sampah dan penghapusan
+
+Sampah hanya untuk halaman isi `page-N`. Beranda, daftar kategori, dan pengenalan dilindungi. Online menggunakan `deleted_at`, lokal memindahkan JSON ke `.data/deleted-pages/`. Daftar siswa tidak memasukkan halaman di Sampah. Pemulihan mengembalikan halaman dengan identitas semula.
+
+Hapus permanen hanya berlaku setelah masuk Sampah, membutuhkan konfirmasi UI, dan tidak menghapus gambar yang mungkin dipakai halaman lain. ID yang dipurge dapat dialokasikan ulang. Memulihkan commit Git tidak memulihkan konten yang telah dipurge di Supabase; gunakan cadangan data yang sesuai.

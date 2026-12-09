@@ -1,0 +1,25 @@
+{
+  "title": "Latihan Soal Demo",
+  "eyebrow": "LATIHAN DEMONSTRASI",
+  "description": "Soal buatan untuk menguji navigasi, penyelesaian, dan pengaturan review.",
+  "category": "latihan-soal",
+  "settings": {"showAnswerReview": false},
+  "questions": [
+    {
+      "topic": "Pilihan ganda demo",
+      "prompt": "Berapakah hasil $7 - 2$?",
+      "options": ["4", "5"],
+      "answer": "B",
+      "explanation": "Hasil $7 - 2 = 5$, sehingga pilihan B benar.",
+      "images": []
+    },
+    {
+      "topic": "Jawaban singkat demo",
+      "prompt": "Tuliskan hasil $3 + 3$ sebagai angka.",
+      "options": [],
+      "answer": "6",
+      "explanation": "Hasil penjumlahan tersebut adalah 6.",
+      "images": []
+    }
+  ]
+}

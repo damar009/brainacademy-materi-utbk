@@ -1,0 +1,31 @@
+{
+  "title": "Materi Demo: Bentuk Konten",
+  "eyebrow": "MATERI DEMONSTRASI",
+  "description": "Data buatan untuk menguji format teks, daftar, tabel, dan rumus.",
+  "category": "materi",
+  "sections": [
+    {
+      "heading": "Mengenal Blok Teks",
+      "navTitle": "Blok teks",
+      "navGroup": "Demo",
+      "content": [
+        {"type": "paragraph", "text": "Ini adalah **teks tebal**, *teks miring*, dan ~~teks dicoret~~. Contoh rumus inline: $x + 2 = 4$."},
+        {"type": "subheading", "text": "Subjudul Demonstrasi"},
+        {"type": "definition", "label": "Definisi demo", "text": "Blok adalah satu potongan isi yang dapat diatur urutannya."},
+        {"type": "note", "label": "Catatan demo", "text": "Gunakan halaman ini untuk pengujian lokal. Isi ini bukan materi produksi."},
+        {"type": "list", "style": "bullet", "items": [{"text": "Poin pertama."}, {"text": "Poin kedua."}]},
+        {"type": "list", "style": "number", "items": [{"label": "Langkah", "text": "Baca contoh.", "details": [{"label": "Tujuan", "text": "Menguji baris detail dalam daftar."}]}, {"text": "Periksa hasil pratinjau."}]}
+      ]
+    },
+    {
+      "heading": "Tabel dan Rumus Demonstrasi",
+      "navTitle": "Tabel dan rumus",
+      "navGroup": "Demo",
+      "content": [
+        {"type": "table", "headers": ["Simbol", "Keterangan"], "rows": [["x", "Nilai yang dicari"], ["2", "Bilangan pada contoh"]]},
+        {"type": "formula", "text": "x = \\frac{4}{2}"},
+        {"type": "list", "style": "letter", "items": [{"text": "Daftar huruf dipertahankan sebagai blok Visual."}, {"text": "Tabel dan metadata khusus tidak dipaksa menjadi Markdown."}]}
+      ]
+    }
+  ]
+}
