@@ -8,6 +8,7 @@ import { extname, join, resolve, sep } from 'node:path';
 const root = resolve('.');
 const port = Number(process.env.PORT || 3000);
 const host = process.env.HOST || '127.0.0.1';
+const localContentMode = process.env.NALAR_LOCAL_CONTENT === '1';
 const accountFile=join(root,'.data','admin-users.json');
 let accounts=[];
 function hashPassword(password){const salt=randomBytes(16).toString('hex');return `${salt}:${scryptSync(password,salt,64).toString('hex')}`}
@@ -109,6 +110,7 @@ function validate(id,data){
 }
 async function serve(req,res,path){
   path=catalog.staticPath(path);
+  if(localContentMode&&path==='/assets/supabase-config.json')return send(res,200,{});
   if(path!=='/'&&path!=='/index.html'&&!path.startsWith('/assets/')&&!path.startsWith('/pages/'))return send(res,403,{error:'Akses ditolak.'});
   const allowed=path.startsWith('/assets/')?join(root,'assets'):path.startsWith('/pages/')?join(root,'pages'):root;
   let target=resolve(root,decodeURIComponent(path).replace(/^\/+/,''));

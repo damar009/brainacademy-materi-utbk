@@ -74,6 +74,22 @@ where email = 'email-anda@example.com';
 
 Hanya satu akun dapat memiliki peran superadmin. Sandi superadmin online ditentukan melalui Supabase Auth atau undangan aktivasi, terpisah dari konfigurasi awal server lokal. Akun lain memakai sandi awal sesuai default per role dan pemilik menggantinya saat pertama kali masuk; reset tetap tersedia melalui panel web.
 
+### Pengujian lokal setelah pengarsipan konten
+
+Pada 9 Desember 2026, 154 file JSON konten lokal dicadangkan dan diverifikasi dengan SHA-256 di `Documents/Cadangan_Bahan_Ajar_UTBK/2026-12-09-konten-lokal/konten-lokal.zip`, di luar folder proyek. Arsip ini adalah salinan konten lokal, bukan ekspor terbaru Supabase. Sebanyak 152 JSON dihapus dari folder kerja; `pages/beranda/file.json` dan `pages/pu/materi/page-1/file.json` dipertahankan untuk beranda dan satu halaman materi uji. Folder halaman, kode, gambar, serta arsip `legacy/` tetap dipertahankan.
+
+Untuk mencoba konten lokal tanpa menggunakan Supabase, jalankan:
+
+```sh
+npm run start:local
+```
+
+Jika port 3000 sedang dipakai, hentikan server lama dahulu atau gunakan `PORT=3001 npm run start:local`. Mode ini hanya mendengarkan `127.0.0.1` dan mengembalikan konfigurasi Supabase kosong kepada browser, tanpa mengubah berkas konfigurasi aslinya. Setelah menjalankan atau mengganti mode server, muat ulang tab browser. Buka `http://127.0.0.1:3000/`, lalu pilih Penalaran Umum → Materi, atau langsung buka `http://127.0.0.1:3000/pages/belajar/index.html?subtes=pu&kategori=materi&halaman=page-1`.
+
+Halaman materi dan editor tetap memerlukan akun **server lokal**, terpisah dari akun Supabase. Instalasi lokal yang sudah memiliki akun memakai akun tersebut; instalasi baru mengikuti bootstrap pada bagian Server lokal di bawah. Simpan di editor pada mode ini hanya menulis JSON lokal. Halaman uji merupakan salinan lama yang disimpan untuk mencoba tampilan/fitur, bukan materi terbaru Supabase. Daftar kategori lain kosong sampai konten lokal ditambahkan.
+
+`npm start` tetap memakai konfigurasi Supabase yang ada. Mode uji ini tidak mengubah website online dan tidak mengirim konten lokal ke Supabase. Kedua JSON yang dipertahankan tetap diabaikan Git. Untuk memulihkan konten lain, ekstrak cadangan ke folder kosong lalu salin JSON yang dibutuhkan sesuai struktur foldernya; periksa dahulu sebelum menimpa perubahan lokal baru.
+
 ### Server lokal
 
 Butuh Node.js 18 atau lebih baru. Jalankan `npm install` jika dependensi belum terpasang.
