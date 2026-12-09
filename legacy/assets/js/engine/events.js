@@ -1,9 +1,0 @@
-const Events={
-
-    bind(){
-
-        // nanti
-
-    }
-
-};

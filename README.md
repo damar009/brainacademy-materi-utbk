@@ -1,6 +1,22 @@
 # Brain Academy · Bahan Ajar UTBK
 
-Situs bahan ajar tujuh subtes UTBK berbasis HTML, CSS, JavaScript, dan JSON. Tampilan halaman publik mengikuti struktur desain pada halaman materi asli di folder `legacy/`: hero terpusat, badge topik, kartu materi, kotak contoh, dan kuis.
+Situs bahan ajar tujuh subtes UTBK berbasis HTML, CSS, JavaScript, dan JSON. Halaman publik memakai hero terpusat, badge topik, kartu materi, kotak contoh, dan kuis. Konten online disimpan di Supabase; kode website diterbitkan melalui GitHub Pages.
+
+## Struktur proyek
+
+| Lokasi | Kegunaan |
+| --- | --- |
+| `assets/` | Gaya halaman, renderer, konfigurasi Supabase, dan pustaka rumus KaTeX. |
+| `pages/` | Halaman belajar, login, panel editor, tautan kompatibilitas, dan gambar yang masih digunakan. |
+| `scripts/` | Perintah uji lokal, generator contoh, dan alat migrasi folder. |
+| `supabase/` | Setup database, migrasi, dan Edge Function pengelolaan akun. |
+| `tests/` | Pengujian fitur dan kompatibilitas. |
+| `.data/` | Data akun dan pengaturan server lokal; tidak diterbitkan ke GitHub. |
+| `node_modules/` | Dependensi hasil `npm install`; tidak diterbitkan ke GitHub. |
+
+Arsip website lama `legacy/`, seed konten dengan ID PU sebelum migrasi, serta file metadata Finder telah dicadangkan di luar proyek pada 9 Desember 2026, lalu dibersihkan dari folder kerja. Cadangan berada di `Documents/Cadangan_Bahan_Ajar_UTBK/2026-12-09-pembersihan-proyek/file-lama-sebelum-pembersihan.zip`, dilengkapi manifest SHA-256 dan petunjuk pemulihan. Folder kosong di `assets/` dan placeholder gambar admin yang tidak digunakan juga dibersihkan. Gambar halaman aktif, jalur kompatibilitas, skrip migrasi, dan pengujiannya dipertahankan.
+
+Cadangan ini terpisah dari arsip 154 JSON konten lokal. Dua JSON tetap tersedia untuk beranda dan satu halaman materi uji; gunakan `npm run start:local` agar membaca dan menyimpan konten hanya di laptop. Pembersihan file tidak menjalankan SQL, mengubah akun, atau menulis ke Supabase.
 
 ## Menjalankan
 
@@ -58,7 +74,7 @@ Untuk menggeser **titik awal pola** di dalam area konten, buka [assets/css/style
 | user | Tidak | Tidak | Ya |
 | Belum terdaftar | Tidak | Tidak | Beranda dan daftar Materi, Contoh Soal, Latihan Soal |
 
-Jalankan `supabase/seed-missing-pages.sql` sebelum `supabase/upgrade-role-hierarchy.sql`. Pada instalasi yang sudah memakai hierarki lama, jalankan `supabase/upgrade-teacher-content-access.sql`. Seed hanya mengisi halaman yang belum ada; perubahan online tidak ditimpa. Setelah migrasi, hapus `file.json` dari **repo yang diterbitkan** agar pengunjung tidak dapat mengambil salinan materi dari GitHub Pages. Berkas lokal tetap dipakai server lokal. Histori Git lama yang pernah memuat materi masih dapat diakses selama repo publik; untuk konten yang benar-benar rahasia, gunakan repo privat dan hapus histori publik atau pindah ke repo baru. Gambar lama di repo dan gambar di bucket publik tetap dapat diakses lewat URL langsung.
+Instalasi baru menggunakan `supabase/setup.sql` dan pengisian konten melalui editor. Seed lama `seed-missing-pages.sql` memakai ID PU sebelum migrasi dan telah dipindahkan ke cadangan eksternal; jangan menjalankannya pada struktur baru. Pada instalasi yang sudah memakai hierarki lama, jalankan `supabase/upgrade-teacher-content-access.sql` sesuai kebutuhan migrasi. `file.json` konten lokal diabaikan Git agar pengunjung tidak dapat mengambil salinan materi dari GitHub Pages. Histori Git lama yang pernah memuat materi masih dapat diakses selama repo publik; untuk konten yang benar-benar rahasia, gunakan repo privat dan hapus histori publik atau pindah ke repo baru. Gambar lama di repo dan gambar di bucket publik tetap dapat diakses lewat URL langsung.
 
 Untuk proyek Supabase yang sudah berjalan, jalankan [supabase/upgrade-public-indexes.sql](supabase/upgrade-public-indexes.sql) di SQL Editor sebelum menerbitkan perubahan situs. Migrasi ini membuka tiga halaman daftar dan menyediakan judul serta deskripsi halaman isi untuk daftar publik; isi materi dan soal tetap memerlukan akun aktif.
 
@@ -249,10 +265,10 @@ Migrasi boleh dijalankan kembali bila sudah sukses. Jangan menjalankan ulang skr
 
 ### Finalisasi penghapusan folder PU lama
 
-Folder `pages/materi/`, `pages/contoh-soal/`, dan `pages/latihan-soal/` sudah dihapus dari workspace. Satu gambar PNG lama memiliki salinan identik di `pages/pu/contoh-soal/page-2/images/`; satu referensi lokal dan satu halaman Supabase yang masih memakai URL statis lama sudah diperbarui. Arsip `legacy/` dipertahankan seluruhnya. CSS kosong/tidak digunakan, konfigurasi editor `pages/admin/file.json` yang sudah tidak dibaca, folder `docs/` kosong, serta metadata Finder di root dan `pages/` dibersihkan.
+Folder `pages/materi/`, `pages/contoh-soal/`, dan `pages/latihan-soal/` sudah dihapus dari workspace. Satu gambar PNG lama memiliki salinan identik di `pages/pu/contoh-soal/page-2/images/`; satu referensi lokal dan satu halaman Supabase yang masih memakai URL statis lama sudah diperbarui. Arsip `legacy/` kemudian dipindahkan ke cadangan eksternal pada pembersihan 9 Desember 2026. CSS kosong/tidak digunakan, konfigurasi editor `pages/admin/file.json` yang sudah tidak dibaca, folder `docs/` kosong, serta metadata Finder di root dan `pages/` dibersihkan.
 
 [upgrade-pu-static-paths.sql](supabase/upgrade-pu-static-paths.sql) sudah dijalankan pada proyek Supabase website. SQL tersebut mencadangkan tabel `pages` ke schema privat `migration_backups`, lalu memperbarui URL statis secara rekursif di konten aktif dan Sampah. Jumlah halaman tetap 154; satu halaman berubah hanya pada referensi yang diharapkan, dan tidak ada lagi referensi `pages/materi/`, `pages/contoh-soal/`, atau `pages/latihan-soal/` dalam konten online saat verifikasi. Objek/URL Supabase Storage tidak dipindahkan, karena tetap menjadi lokasi gambar yang sah dan tidak bergantung pada folder repository. Cadangan ini memuat konten privat dan tidak boleh diekspor ke repository publik.
 
 GitHub Pages memakai `404.html` untuk tautan lama: browser yang membuka URL lama akan diarahkan dengan JavaScript ke URL baru. Query dan anchor dipertahankan; URL lain yang tidak dikenal tetap menjadi halaman tidak ditemukan. Respons awal tautan lama berstatus HTTP 404, bukan redirect HTTP 301, dan membutuhkan JavaScript. Gambar di konten website sudah memakai alamat baru. Penyematan URL gambar lama langsung melalui `<img>` di situs lain tidak dapat dialihkan oleh JavaScript halaman 404; penyematan eksternal tersebut perlu memakai URL baru. Server lokal melayani alias path lama langsung dari folder `pu/`, termasuk gambar dan JSON.
 
-Saat perubahan ini diterbitkan, sertakan `404.html` bersama penghapusan folder lama dalam deployment yang sama. Perubahan URL statis tidak memerlukan perubahan sandi, akun, atau pengaturan navigasi. Untuk checkout lokal lain, jalankan `npm run migrate:pu` sebelum mulai server; perintah dapat dijalankan ulang dan tidak menyentuh `legacy/`.
+Saat perubahan ini diterbitkan, sertakan `404.html` bersama penghapusan folder lama dalam deployment yang sama. Perubahan URL statis tidak memerlukan perubahan sandi, akun, atau pengaturan navigasi. Untuk checkout lokal lain, jalankan `npm run migrate:pu` sebelum mulai server; perintah dapat dijalankan ulang dan hanya memproses folder konten lokal.

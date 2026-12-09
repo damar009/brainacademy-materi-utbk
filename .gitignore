@@ -5,6 +5,9 @@ node_modules/
 .env.*
 *.log
 
+# Arsip situs lama disimpan di cadangan eksternal, bukan website aktif.
+/legacy/
+
 # Konten lokal disimpan di Supabase untuk situs online.
 /pages/beranda/file.json
 /pages/materi/**/file.json
