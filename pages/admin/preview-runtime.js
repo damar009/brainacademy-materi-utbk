@@ -10,7 +10,7 @@
     try{
       if(!event.data.content||typeof event.data.content!=='object')throw Error('Isi halaman tidak valid.');
       rendered=true;
-      const snapshot=catalog.readerContent?catalog.readerContent(event.data.content,event.data.readerRole||'user'):structuredClone(event.data.content),images=event.data.images||{};
+      const snapshot=structuredClone(event.data.content),images=event.data.images||{};
       window.contentStore={imageUrl:src=>Object.hasOwn(images,src)?String(images[src]):''};
       app.innerHTML=globalThis.learningPageRenderer.render(snapshot);
       if(sectionPreview){

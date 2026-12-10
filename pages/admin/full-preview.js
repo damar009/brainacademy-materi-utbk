@@ -44,7 +44,7 @@
       const snapshot=structuredClone(content);
       if(route&&!route.slot)snapshot.items=await window.contentStore.summaries(route.category,route.subtest);
       if(request!==String(generation)||!dialog.open)return;
-      packet={type:'brainacademy-preview-content',request,id,content:snapshot,images:imagesFor(snapshot),readerRole:document.getElementById('preview-reader-role')?.value||'user'};send();
+      packet={type:'brainacademy-preview-content',request,id,content:snapshot,images:imagesFor(snapshot)};send();
     }catch(error){if(request===String(generation)&&dialog.open)status.textContent='Pratinjau belum dapat dimuat: '+error.message}
   }
   window.addEventListener('message',event=>{

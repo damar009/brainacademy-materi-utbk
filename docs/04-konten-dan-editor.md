@@ -100,4 +100,30 @@ Halaman baru memakai slug judul, misalnya `pu/materi/silogisme-kategoris`, denga
 
 Pada halaman latihan, buka **Informasi halaman → Role yang mendapat penilaian dan pembahasan**. Hanya admin dan superadmin yang dapat mengubah pilihan. Pilih role penerima atau kosongkan semua. Aturannya berlaku per halaman. Pengelola konten tetap bisa melihat sumber soal di editor; laman belajar mengikuti role pembacanya. Pembaca yang tidak diizinkan tidak menerima field `answer`/`explanation` dalam response API. Pengaturan lama `showAnswerReview: true` tetap berarti semua role hingga pilihan khusus ditetapkan.
 
-**Pratinjau sebagai** menentukan role simulasi untuk pratinjau bagian dan laman lengkap, dengan default User. Pratinjau bagian menggunakan dokumen iframe, renderer, dan CSS laman belajar. Lebar panel memengaruhi pembungkusan teks; pratinjau laman menyediakan ukuran Desktop/Mobile untuk memeriksa lebar layar tujuan. Dropdown konten mengikuti kelompok Struktur teks (Subjudul H3, Paragraf, Daftar), Penjelas, dan Media; judul bagian adalah H2. Kartu konten memakai warna dan label jenis untuk membantu pemindaian.
+Pratinjau bagian dan laman lengkap menampilkan isi sumber editor tanpa pilihan role. Pratinjau bagian menggunakan dokumen iframe, renderer, dan CSS laman belajar. Lebar panel memengaruhi pembungkusan teks; pratinjau laman menyediakan ukuran Desktop/Mobile untuk memeriksa lebar layar tujuan. Dropdown konten mengikuti kelompok Struktur teks (Subjudul H3, Paragraf, Daftar), Penjelas, dan Media; judul bagian adalah H2. Kartu konten memakai warna dan label jenis untuk membantu pemindaian.
+
+## Mengatur tabel dan berpindah halaman
+
+Blok Tabel memiliki editor sel. Ubah judul kolom atau isi sel langsung, gunakan **+ Kolom** / **+ Baris**, dan hapus kolom/baris melalui tombolnya. Buka **Tampilan tabel** untuk mengatur lebar tiap kolom (100–600 px), rata teks, jarak isi sel, posisi vertikal, penebalan kolom pertama, dan warna baris bergantian. Pengaturan berlaku hanya untuk tabel itu dan tampil sama pada pratinjau serta laman belajar. Tabel lebar dapat digeser ke samping; kata tidak dipaksa menjadi deretan potongan pendek.
+
+Pengaturan disimpan pada `layout` blok tabel. Contoh:
+
+```json
+{
+  "type": "table",
+  "headers": ["Label", "Penalaran", "Keterangan"],
+  "rows": [["Pasti benar", "Deduktif", "Semua syarat terpenuhi."]],
+  "layout": {
+    "columnWidths": [160, 120, 280],
+    "columnAlignments": ["left", "center", "left"],
+    "density": "comfortable",
+    "verticalAlign": "top",
+    "firstColumnHeader": true,
+    "striped": true
+  }
+}
+```
+
+`layout` opsional; tabel lama tetap dapat dibaca dengan lebar awal 160 px per kolom. Array lebar dan perataan harus mengikuti jumlah kolom. Pengaturan ini tidak memerlukan migrasi database.
+
+Setelah subtes dipilih, **Materi**, **Contoh Soal**, dan **Latihan Soal** pada navigasi pembaca membuka dropdown halaman sesuai subtes tersebut. **Semua …** tetap tersedia untuk membuka daftar lengkap. Halaman aktif ditandai, kategori yang disembunyikan tetap tidak tampil, dan daftar bisa digunakan dengan keyboard (Enter/Spasi untuk membuka, panah untuk memilih tautan, Escape untuk menutup).

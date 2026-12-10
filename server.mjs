@@ -89,7 +89,7 @@ function validate(id,data){
     const validTable=table=>Array.isArray(table.headers)&&table.headers.length>0&&table.headers.every(value=>typeof value==='string')&&Array.isArray(table.rows)&&table.rows.every(row=>Array.isArray(row)&&row.length===table.headers.length&&row.every(value=>typeof value==='string'));
     const validBlock=block=>{
       if(!block||typeof block!=='object')return false;
-      if(block.type==='table')return validTable(block);
+      if(block.type==='table')return validTable(block)&&catalog.validTableLayout(block.layout,block.headers.length);
       if(block.type==='image')return validImage(block);
       if(block.type==='formula')return typeof block.text==='string'&&block.text.trim().length>0;
       if(['paragraph','subheading'].includes(block.type))return typeof block.text==='string';

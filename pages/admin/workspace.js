@@ -60,7 +60,7 @@
         url.searchParams.set('subtes',route?.subtest||'pu');url.searchParams.set('kategori',route?.category||'beranda');if(route?.slot)url.searchParams.set('halaman',route.slot);url.searchParams.set('request',String(previewRequest));url.searchParams.set('scope','section');
         $('workspace-preview-body').replaceChildren(previewFrame);previewFrame.src=url.href;
       }
-      previewPacket={type:'brainacademy-preview-content',request:String(previewRequest),id:selectedId,content:snapshot,images,readerRole:$('preview-reader-role')?.value||'user',sectionIndex:active,pageInfo:isPageInfo()};
+      previewPacket={type:'brainacademy-preview-content',request:String(previewRequest),id:selectedId,content:snapshot,images,sectionIndex:active,pageInfo:isPageInfo()};
       $('workspace-preview-error').textContent='';sendSectionPreview();
     }catch(error){previewPacket=null;$('workspace-preview-error').textContent=error instanceof SyntaxError?'JSON belum valid. Periksa kutip, koma, dan kurung.':error.message;}
   }
@@ -100,7 +100,6 @@
     if(pageLoading||!commit())return;
     const button=event.target.closest('[data-outline-index]');if(button){active=Number(button.dataset.outlineIndex);pageInfo=false;render();revealActive();$('section-outline').querySelector('[aria-current="true"]')?.focus({preventScroll:true})}
   });
-  $('preview-reader-role')?.addEventListener('change',renderPreview);
   $('workspace-page-info').addEventListener('click',()=>{if(pageLoading||!commit())return;pageInfo=true;mode='visual';render()});
   $('workspace-section-preview-toggle').addEventListener('click',()=>{if(pageLoading||!data)return;previewOpen=!previewOpen;sync()});
   $('workspace-preview-close').addEventListener('click',()=>{previewOpen=false;sync();$('workspace-section-preview-toggle').focus()});
@@ -115,7 +114,7 @@
     const titleObserver=new ResizeObserver(entries=>{const width=entries[0]?.contentRect.width;if(width!==lastWidth){lastWidth=width;resizeTitles()}});
     titleObserver.observe(visual);
   }
-  visual.addEventListener('focusin',event=>{if(event.target.matches('[data-path]'))checkpoint()});
+  visual.addEventListener('focusin',event=>{if(event.target.matches('[data-path],[data-table-setting]'))checkpoint()});
   editor.addEventListener('focusin',checkpoint);$('markdown-editor').addEventListener('focusin',checkpoint);
   $('markdown-editor').addEventListener('input',()=>{markdownDirty=true;markDirty();$('markdown-status').textContent='Perubahan Markdown belum diterapkan.'});
   $('markdown-apply').addEventListener('click',()=>{if(commit()){render();message('Markdown diterapkan. Simpan perubahan untuk memperbarui website.')}});

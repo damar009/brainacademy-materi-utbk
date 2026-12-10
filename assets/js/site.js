@@ -28,7 +28,36 @@ function hero(data, badge) {
   return `<header class="hero"><div class="hero__decor hero__decor--one" aria-hidden="true">✧</div><div class="hero__decor hero__decor--two" aria-hidden="true">∑</div><div class="hero__decor hero__decor--three" aria-hidden="true">✦</div><div class="hero__inner"><a class="brand" href="index.html" aria-label="Brain Academy, kembali ke beranda"><strong>BRAIN <span>ACADEMY</span></strong><small>By Ruangguru</small></a><p class="hero__eyebrow">${esc(badge)}</p><h1>${esc(data.title)}</h1><p class="hero__subtitle">Media Pembelajaran <span aria-hidden="true">|</span> <strong>Yuk, Belajar!</strong></p></div></header>`;
 }
 function navigation() {
-  return `<nav class="site-nav" aria-label="Navigasi utama"><button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Daftar halaman <span aria-hidden="true">☰</span></button><div class="nav-links" id="nav-links">${current!=='beranda'?`<label class="subtest-switch">Subtes <select id="subtest-switch" aria-label="Pilih subtes">${catalog.subtests.map(item=>`<option value="${item.id}" ${item.id===subtestId?'selected':''}>${esc(item.title)}</option>`).join('')}</select></label>`:''}${sections.filter(([id])=>(current!=='beranda'||id==='beranda')&&navigationVisibility[id]!==false).map(([id,label,href])=>`<a href="${sectionURL(id)}" ${id===current?'aria-current="page"':''}>${esc(label)}</a>`).join('')}<a id="site-login-link" href="pages/login/index.html">Masuk</a><a id="site-profile-link" href="pages/admin/profile.html" hidden>Profil</a></div></nav>`;
+  const categoryLinks=sections.filter(([id])=>(current!=='beranda'||id==='beranda')&&navigationVisibility[id]!==false).map(([id,label])=>id==='beranda'?`<a href="${sectionURL(id)}" ${id===current?'aria-current="page"':''}>${esc(label)}</a>`:`<details class="nav-category" data-category="${id}"${id===current?' data-current="true"':''}><summary>${esc(label)}<span class="nav-category-chevron" aria-hidden="true"></span></summary><div class="nav-category-panel"><a class="nav-category-all" href="${sectionURL(id)}">Semua ${esc(label)}</a><div class="nav-category-pages" data-category-pages="${id}" aria-live="polite"><p>Memuat halaman…</p></div></div></details>`).join('');
+  return `<nav class="site-nav" aria-label="Navigasi utama"><button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Daftar halaman <span aria-hidden="true">☰</span></button><div class="nav-links" id="nav-links">${current!=='beranda'?`<label class="subtest-switch">Subtes <select id="subtest-switch" aria-label="Pilih subtes">${catalog.subtests.map(item=>`<option value="${item.id}" ${item.id===subtestId?'selected':''}>${esc(item.title)}</option>`).join('')}</select></label>`:''}${categoryLinks}<a id="site-login-link" href="pages/login/index.html">Masuk</a><a id="site-profile-link" href="pages/admin/profile.html" hidden>Profil</a></div></nav>`;
+}
+function initCategoryDropdowns(){
+  const menus=[...document.querySelectorAll('.nav-category')],loaded=new Set(),loading=new Set();
+  if(!menus.length)return;
+  const closeOthers=active=>menus.forEach(menu=>{if(menu!==active)menu.open=false});
+  async function load(menu){
+    const category=menu.dataset.category,body=menu.querySelector('[data-category-pages]');
+    if(loaded.has(category)||loading.has(category))return;
+    if(document.body.dataset.editorPreview==='true'){body.innerHTML='<p>Buka versi tersimpan untuk menjelajahi halaman.</p>';return;}
+    loading.add(category);body.innerHTML='<p>Memuat halaman…</p>';body.setAttribute('aria-busy','true');
+    try{
+      const rows=await window.contentStore.summaries(category,subtestId);
+      body.innerHTML=rows.length?rows.map(item=>{const route=catalog.parse(item.id);if(!route||route.subtest!==subtestId||route.category!==category)return '';return `<a href="${catalog.url(route.subtest,category,route.slot)}"${category===current&&route.slot===slot?' aria-current="page"':''}>${esc(item.title)}</a>`}).join(''):'<p>Belum ada halaman pada kategori ini.</p>';
+      loaded.add(category);
+    }catch{body.innerHTML='<p>Daftar halaman belum dapat dimuat.</p><button type="button" class="nav-category-retry">Coba lagi</button>';body.querySelector('button').addEventListener('click',()=>load(menu));}
+    finally{loading.delete(category);body.removeAttribute('aria-busy');}
+  }
+  menus.forEach(menu=>{
+    menu.addEventListener('toggle',()=>{if(menu.open){closeOthers(menu);load(menu)}});
+    menu.addEventListener('keydown',event=>{
+      if(event.key==='Escape'){event.preventDefault();menu.open=false;menu.querySelector('summary').focus();return;}
+      if(!['ArrowDown','ArrowUp','Home','End'].includes(event.key))return;
+      if(event.target.tagName==='SUMMARY'&&!['ArrowDown','ArrowUp'].includes(event.key))return;
+      event.preventDefault();menu.open=true;const links=[...menu.querySelectorAll('a')],index=links.indexOf(document.activeElement);
+      const next=event.key==='Home'?0:event.key==='End'?links.length-1:event.key==='ArrowUp'?(index<=0?links.length-1:index-1):(index+1)%links.length;links[next]?.focus();
+    });
+  });
+  document.addEventListener('click',event=>{if(!event.target.closest('.nav-category'))closeOthers(null)});
 }
 function footer() {return `<footer class="site-footer"><p>Brain Academy by Ruangguru · Tim Pembuat Bahan Ajar</p><a id="site-editor-link" href="pages/admin/index.html" hidden>Editor halaman</a><button type="button" id="site-logout" hidden>Keluar</button></footer>`;}
 function card(title, icon, body, id='') {return `<section class="card-materi"${id ? ` id="${id}"` : ''}><div class="card-materi__header"><span class="card-materi__icon" aria-hidden="true">${icon}</span><h2>${esc(title)}</h2></div>${body}</section>`;}
@@ -58,7 +87,9 @@ function materialText(item) {
 }
 function renderMaterialTable(table) {
   if(!table||!Array.isArray(table.headers)||!Array.isArray(table.rows))return '';
-  return `<div class="material-table-wrap" role="region" aria-label="Tabel ringkasan materi" tabindex="0"><table class="material-table"><thead><tr>${table.headers.map(header=>`<th scope="col">${rich(header)}</th>`).join('')}</tr></thead><tbody>${table.rows.map(row=>`<tr>${row.map((cell,i)=>`<${i?'td':'th scope="row"'}>${rich(cell)}</${i?'td':'th'}>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  const layout=catalog.tableLayout(table),width=layout.columnWidths.reduce((a,b)=>a+b,0);
+  const cell=(value,i,header=false)=>{const tag=header?'th':'td';return `<${tag}${header?' scope="row"':''} style="text-align:${layout.columnAlignments[i]}">${rich(value)}</${tag}>`};
+  return `<div class="material-table-wrap" role="region" aria-label="Tabel ringkasan materi, dapat digeser ke samping" tabindex="0"><table class="material-table" data-density="${layout.density}" data-striped="${layout.striped}" data-valign="${layout.verticalAlign}" style="min-width:${width}px"><colgroup>${layout.columnWidths.map(w=>`<col style="width:${w}px">`).join('')}</colgroup><thead><tr>${table.headers.map((header,i)=>`<th scope="col" style="text-align:${layout.columnAlignments[i]}">${rich(header)}</th>`).join('')}</tr></thead><tbody>${table.rows.map(row=>`<tr>${row.map((value,i)=>cell(value,i,i===0&&layout.firstColumnHeader)).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 function renderMaterialBlock(block) {
   if(block.type==='table')return renderMaterialTable(block);
@@ -212,6 +243,7 @@ function mountWatermark(account){
 }
 function renderLearningPage(data){return current==='beranda'?renderHome(data):!isDetail?renderHub(data):current==='materi'?renderMaterial(data):current==='contoh-soal'?renderExample(data):renderPractice(data)}
 function initPageInteractions(data){
+    initCategoryDropdowns();
     const toggle=document.querySelector('.nav-toggle');
     toggle?.addEventListener('click',()=>{const open=toggle.getAttribute('aria-expanded')!=='true';toggle.setAttribute('aria-expanded',String(open));document.querySelector('.nav-links').classList.toggle('is-open',open)});
     document.querySelector('#material-jump-select')?.addEventListener('change',event=>{const target=document.getElementById(event.target.value);target?.scrollIntoView({behavior:'smooth',block:'start'})});

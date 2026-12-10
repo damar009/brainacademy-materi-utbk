@@ -194,4 +194,43 @@ html.full-preview-open{overflow:hidden}
 #workspace-preview-body{padding:0;overflow:hidden}
 .section-preview-frame{display:block;border:0;width:100%;height:680px;background:white;border-radius:10px}
 
-.preview-role-label{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:#385b7c}.preview-role-label select{font:inherit;padding:7px;border:1px solid #cbdbe9;border-radius:7px;background:white}
+
+/* Tables occupy the full block width and have independent horizontal scrolling. */
+.table-editor{grid-column:1/-1;min-width:0;max-width:100%}
+.table-editor-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.table-editor-toolbar>strong{font-size:12px;color:#476747}
+.table-editor-hint{font-size:12px;line-height:1.6;color:#637785;margin:10px 0}
+.table-editor-scroll{max-width:100%;overflow:auto;border:1px solid #d3e0db;border-radius:9px;background:#fff;scrollbar-width:thin}
+.table-editor-grid{border-collapse:collapse;table-layout:fixed;width:max-content;min-width:100%;font-size:12px}
+.table-editor-grid th,.table-editor-grid td{width:200px;min-width:200px;padding:9px;vertical-align:top;border-right:1px solid #dce6df;border-bottom:1px solid #dce6df}
+.table-editor-grid tr>:first-child{width:62px;min-width:62px;text-align:center;background:#f2f6f1}
+.table-editor-grid th{background:#edf4e9;font-weight:600}
+.table-editor-grid tbody th>span{display:block;margin:4px 0 12px;color:#5b7259}
+.table-editor-grid textarea{display:block;box-sizing:border-box;width:100%;min-width:0;min-height:80px!important;resize:vertical;border:1px solid #d3dfd3;border-radius:6px;padding:9px;font:13px/1.6 Quicksand,sans-serif;background:#fff;color:#29446f}
+.table-editor-grid thead textarea{font-weight:700;min-height:56px!important}
+.table-editor-grid button{font:inherit;font-size:11px;padding:5px 7px;min-height:30px;border:1px solid #e5caca;border-radius:6px;background:#fff;color:#91464b;margin-top:6px;cursor:pointer}
+.table-editor-grid button:disabled{opacity:.4;cursor:default}
+.table-editor>.admin-add{margin-top:12px}
+.table-layout-settings{margin-top:18px;padding-top:16px;border-top:1px solid #dce5d5}
+.table-layout-settings>summary{cursor:pointer;font-size:13px;font-weight:700;color:#3f6141}
+.table-layout-settings p{font-size:12px;line-height:1.7;color:#5d7361}
+.table-layout-check{display:flex;align-items:center;gap:9px;font-size:12px;line-height:1.5}
+.table-layout-check input{width:18px;height:18px;accent-color:#557e51}
+.table-column-settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:16px}
+.table-column-settings fieldset{min-width:0;border:1px solid #d2dfca;border-radius:9px;padding:12px;background:#fff}
+.table-column-settings legend{max-width:100%;overflow-wrap:break-word;padding:0 5px;font-size:12px;font-weight:700;color:#506948}
+.table-column-settings .form-field+.form-field{margin-top:12px}
+.content-editor-page .workspace-tools>div{justify-content:flex-end}
+.workspace-modebar{align-items:flex-start}
+.workspace-modebar .workspace-tabs{flex:1 1 250px;min-width:0}
+.workspace-modebar .workspace-view-actions{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
+.workspace-modebar button{white-space:nowrap}
+.content-editor-page .workspace-content-block>.field-grid{gap:16px}
+.content-editor-page .editor-bottom{gap:14px;flex-wrap:wrap;border-top:1px solid #dce6f0;box-shadow:0 -4px 18px #244e7208}
+.content-editor-page #editor-status{flex:1 1 240px;min-width:0;line-height:1.6}
+.content-editor-page #save-button{flex:none;white-space:nowrap}
+.content-editor-page :is(button,input,textarea,select,summary):focus-visible{outline:3px solid #73acd5;outline-offset:2px}
+@media(max-width:700px){.workspace-tools{align-items:flex-start}.workspace-tools>span{width:100%}.content-editor-page .workspace-tools>div{justify-content:flex-start}.workspace-modebar .workspace-view-actions{margin-left:0;width:100%}.content-editor-page .workspace-content-block{padding:14px}.table-column-settings{grid-template-columns:minmax(0,1fr)}.table-editor-grid textarea{font-size:16px}.table-layout-settings>.field-grid{grid-template-columns:minmax(0,1fr)}.content-editor-page .editor-bottom{padding:12px 16px}.content-editor-page #editor-status{flex-basis:180px;font-size:12px}}
+/* Override the legacy JSON textarea height for individual table cells. */
+.content-editor-page .table-editor-grid textarea{height:96px}
+.content-editor-page .table-editor-grid thead textarea{height:64px}

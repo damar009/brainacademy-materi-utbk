@@ -22,6 +22,7 @@
             if(['paragraph','subheading','definition','note','formula'].includes(b.type)&&typeof b.text!=='string')fail(`Bagian ${i+1}: isi blok ${b.type} wajib berupa teks.`);
             if(b.type==='list'&&(!['bullet','number','letter'].includes(b.style)||!Array.isArray(b.items)||!b.items.length||b.items.some(x=>!object(x)||typeof x.text!=='string'||x.details!==undefined&&(!Array.isArray(x.details)||x.details.some(d=>!object(d)||typeof d.text!=='string')))))fail(`Bagian ${i+1}: struktur daftar tidak valid.`);
             if(b.type==='table'&&(!Array.isArray(b.headers)||!b.headers.length||b.headers.some(x=>typeof x!=='string')||!Array.isArray(b.rows)||b.rows.some(r=>!Array.isArray(r)||r.length!==b.headers.length||r.some(x=>typeof x!=='string'))))fail(`Bagian ${i+1}: struktur tabel tidak valid.`);
+            if(b.type==='table'&&!globalThis.learningCatalog.validTableLayout(b.layout,b.headers.length))fail(`Bagian ${i+1}: pengaturan tabel tidak valid.`);
             if(b.type==='image'&&(typeof b.src!=='string'||typeof b.alt!=='string'))fail(`Bagian ${i+1}: sumber dan teks alternatif gambar wajib berupa teks.`);
           }
         });
