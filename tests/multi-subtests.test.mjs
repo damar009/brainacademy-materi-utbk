@@ -143,7 +143,7 @@ test('online trash obeys role boundaries, protects system pages, and keeps archi
       else if(path.includes('/auth/v1/user'))body={id:'fixture-user'};
       else if(path.includes('/rest/v1/editors'))body=[{role,status}];
       else if(options.method==='PATCH')body=[{id:'pk/materi/page-87'}];
-      else if(path.includes('select=content'))body=[{content:{title:'Archived',number:87},deleted_at:'2026-01-01T00:00:00Z'}];
+      else if(path.includes('/rpc/get_page'))body=[{content:{title:'Archived',number:87},deleted_at:'2026-01-01T00:00:00Z'}];
       else body=[];
       return {ok:true,json:async()=>body};
     }};
@@ -156,7 +156,7 @@ test('online trash obeys role boundaries, protects system pages, and keeps archi
       await store.trash('materi','pk');assert.match(calls.at(-1).url,/deleted_at=not.is.null/);
       await store.purge('pk/materi/page-87');assert.match(calls.at(-1).url,/rpc\/purge_page$/);assert.equal(JSON.parse(calls.at(-1).options.body).page_id,'pk/materi/page-87');
       await store.save('pk/materi/page-88',{title:'Saved',number:88});
-      assert.equal(Object.hasOwn(JSON.parse(calls.at(-1).options.body).content,'number'),false);
+      assert.equal(Object.hasOwn(JSON.parse(calls.at(-1).options.body).page_content,'number'),false);
     }else{
       await assert.rejects(store.remove('pk/materi/page-87'),/tidak dapat/);
       await assert.rejects(store.restore('pk/materi/page-87'),/tidak dapat/);

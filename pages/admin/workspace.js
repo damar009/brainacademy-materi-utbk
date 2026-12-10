@@ -1,7 +1,7 @@
 /* Workspace UI over the existing page store, role checks, image tools and save flow. */
 (function () {
   const codec=globalThis.editorDocument,$=id=>document.getElementById(id);
-  let active=0,pageInfo=false,mode='visual',markdownDirty=false,previewOpen=false,history=[],needsReveal=false,previewTimer;
+  let active=0,pageInfo=false,mode='visual',markdownDirty=false,previewOpen=false,history=[],needsReveal=false,previewTimer,previewFrame=null,previewReady=false,previewPacket=null,previewRequest=0;
   let importTarget=null,importCandidate=null,importSource='',fileVersion=0,newPageResolve=null;
   const homeGroups=['Judul kartu dan label','Sumber informasi','Kerangka tes','Peta tes','Gambar Beranda'];
   function kind(){const route=catalog.parse(selectedId);return selectedId==='beranda'?'home':route?.slot&&data?.category==='materi'?'section':route?.slot&&Array.isArray(data?.questions)?'question':'overview'}
@@ -42,29 +42,27 @@
     $('workspace-add-section').textContent=type==='question'?'+ Tambah soal':'+ Tambah bagian';
     $('workspace-page-kind').textContent=isPageInfo()?'Informasi halaman':`${labels[data.category]||'Halaman'} · ${type==='question'?'Soal':type==='section'?'Bagian':'Bagian'} ${active+1} dari ${list.length}`;
   }
-  function renderBlock(b){
-    const text=contentFormat.inline;
-    if(b.type==='list'){const tag=b.style==='bullet'?'ul':'ol';return `<${tag}${b.style==='letter'?' type="a"':''}>${(b.items||[]).map(item=>`<li>${item.label?`<strong>${text(item.label)}</strong> `:''}${text(item.text)}${item.details?.length?`<ul>${item.details.map(d=>`<li>${d.label?`<strong>${text(d.label)}</strong> `:''}${text(d.text)}</li>`).join('')}</ul>`:''}</li>`).join('')}</${tag}>`}
-    if(b.type==='table')return `<div class="workspace-table"><table><thead><tr>${b.headers.map(h=>`<th>${text(h)}</th>`).join('')}</tr></thead><tbody>${b.rows.map(row=>`<tr>${row.map(cell=>`<td>${text(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
-    if(b.type==='image')return `<figure>${b.src?`<img src="${esc(window.contentStore.imageUrl(b.src))}" alt="${esc(b.alt)}">`:'<p>Gambar belum diunggah.</p>'}${b.caption?`<figcaption>${text(b.caption)}</figcaption>`:''}</figure>`;
-    if(['note','definition'].includes(b.type))return `<aside class="workspace-preview-note">${b.label?`<strong>${text(b.label)}</strong>`:''}<p>${text(b.text)}</p></aside>`;
-    if(b.type==='subheading')return `<h3>${esc(b.text)}</h3>`;
-    if(b.type==='formula')return `<div class="workspace-preview-formula">${text('$$'+b.text+'$$')}</div>`;
-    return b.type==='paragraph'?`<p>${text(b.text)}</p>`:`<p>Blok khusus: ${esc(b.type)}. Lihat pratinjau halaman untuk tampilan lengkap.</p>`;
-  }
-  function previewContent(){
-    const snapshot=codec.previewSnapshot(selectedId,data,{sectionIndex:active,...(markdownDirty?{markdown:$('markdown-editor').value}:{}),...(jsonDirty?{json:editor.value}:{})});
-    const type=kind();
-    if(isPageInfo())return `<h2>${esc(snapshot.title)}</h2><p>${contentFormat.inline(snapshot.description)}</p><p>Gunakan Pratinjau laman untuk melihat halaman lengkap.</p>`;
-    const item=(type==='section'?snapshot.sections:type==='question'?snapshot.questions:[])[active];
-    if(type==='section'&&item)return `<h2>${esc(item.heading)}</h2>${item.content.map(renderBlock).join('')}`;
-    if(type==='question'&&item)return `<h2>Soal ${active+1}</h2><p>${contentFormat.inline(item.prompt)}</p>${(item.images||[]).map(image=>renderBlock({...image,type:'image'})).join('')}<ol type="A">${item.options.map(option=>`<li>${contentFormat.inline(option)}</li>`).join('')}</ol>${item.answer?`<p><strong>Kunci:</strong> ${esc(item.answer)}</p>`:''}${item.explanation?`<p>${contentFormat.inline(item.explanation)}</p>`:''}`;
-    return `<h2>${esc(homeGroups[active]||snapshot.title)}</h2><p>Gunakan Pratinjau laman untuk melihat susunan lengkap halaman.</p>`;
-  }
+  function sendSectionPreview(){if(previewReady&&previewPacket&&previewFrame)previewFrame.contentWindow.postMessage(previewPacket,location.origin)}
+  window.addEventListener('message',event=>{
+    if(!previewFrame||event.source!==previewFrame.contentWindow||event.origin!==location.origin||event.data?.request!==String(previewRequest))return;
+    if(event.data.type==='brainacademy-preview-ready'){previewReady=true;sendSectionPreview()}
+    if(event.data.type==='brainacademy-preview-error')$('workspace-preview-error').textContent=event.data.message||'Pratinjau belum dapat ditampilkan.';
+  });
   function renderPreview(){
     clearTimeout(previewTimer);if(!previewOpen||!data)return;
-    try{$('workspace-preview-body').innerHTML=previewContent();$('workspace-preview-error').textContent=''}catch(error){$('workspace-preview-body').innerHTML='';$('workspace-preview-error').textContent=error instanceof SyntaxError?'JSON belum valid. Periksa kutip, koma, dan kurung.':error.message;return}
-    previewTimer=setTimeout(()=>contentFormat.renderMath($('workspace-preview-body')).catch(()=>{$('workspace-preview-error').textContent='Rumus belum dapat dimuat. Teks dan data tetap tersimpan di editor.'}),120);
+    try{
+      const snapshot=codec.previewSnapshot(selectedId,data,{sectionIndex:active,...(markdownDirty?{markdown:$('markdown-editor').value}:{}),...(jsonDirty?{json:editor.value}:{})});
+      const images=Object.create(null);
+      const visit=value=>{if(!value||typeof value!=='object')return;if(typeof value.src==='string')images[value.src]=window.contentStore.imageUrl(value.src);Object.values(value).forEach(visit)};visit(snapshot);
+      if(!previewFrame||previewFrame.dataset.page!==selectedId){
+        previewFrame=document.createElement('iframe');previewFrame.title='Pratinjau bagian dengan tampilan laman belajar';previewFrame.className='section-preview-frame';previewFrame.dataset.page=selectedId;previewReady=false;previewRequest++;
+        const route=catalog.parse(selectedId),url=new URL('pages/admin/preview.html',document.baseURI);
+        url.searchParams.set('subtes',route?.subtest||'pu');url.searchParams.set('kategori',route?.category||'beranda');if(route?.slot)url.searchParams.set('halaman',route.slot);url.searchParams.set('request',String(previewRequest));url.searchParams.set('scope','section');
+        $('workspace-preview-body').replaceChildren(previewFrame);previewFrame.src=url.href;
+      }
+      previewPacket={type:'brainacademy-preview-content',request:String(previewRequest),id:selectedId,content:snapshot,images,readerRole:$('preview-reader-role')?.value||'user',sectionIndex:active,pageInfo:isPageInfo()};
+      $('workspace-preview-error').textContent='';sendSectionPreview();
+    }catch(error){previewPacket=null;$('workspace-preview-error').textContent=error instanceof SyntaxError?'JSON belum valid. Periksa kutip, koma, dan kurung.':error.message;}
   }
   function changed(){
     if(!data)return;outline();
@@ -102,6 +100,7 @@
     if(pageLoading||!commit())return;
     const button=event.target.closest('[data-outline-index]');if(button){active=Number(button.dataset.outlineIndex);pageInfo=false;render();revealActive();$('section-outline').querySelector('[aria-current="true"]')?.focus({preventScroll:true})}
   });
+  $('preview-reader-role')?.addEventListener('change',renderPreview);
   $('workspace-page-info').addEventListener('click',()=>{if(pageLoading||!commit())return;pageInfo=true;mode='visual';render()});
   $('workspace-section-preview-toggle').addEventListener('click',()=>{if(pageLoading||!data)return;previewOpen=!previewOpen;sync()});
   $('workspace-preview-close').addEventListener('click',()=>{previewOpen=false;sync();$('workspace-section-preview-toggle').focus()});

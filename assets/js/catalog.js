@@ -16,7 +16,7 @@
     const parts=id.split('/');
     const subtest=get(parts[0]) ? parts.shift() : 'pu';
     const [category, slot='']=parts;
-    if (!categories.includes(category) || parts.length>2 || slot && !/^(pengenalan|page-[1-9][0-9]{0,8})$/.test(slot) || slot==='pengenalan' && category!=='materi') return null;
+    if (!categories.includes(category) || parts.length>2 || slot && (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slot) || slot.length>160 || /^page-/.test(slot)&&!/^page-[1-9][0-9]{0,8}$/.test(slot)) || slot==='pengenalan' && category!=='materi') return null;
     return {subtest,category,slot};
   };
   const canonicalId = id => {const route=parse(id);return route?pageId(route.subtest,route.category,route.slot):id};
@@ -42,9 +42,28 @@
     const {number, ...content} = value;
     return content;
   };
-  const canRemovePage = id => !!parse(id)?.slot.startsWith('page-');
+  const canRemovePage = id => !!parse(id)?.slot && parse(id).slot!=='pengenalan';
+  const slug = title => String(title).normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,120).replace(/-$/,'') || 'halaman';
+  const titleId = (subtest,category,title,occupied=[]) => {
+    let name=slug(title);if(name==='pengenalan'||/^page-/.test(name))name='halaman-'+name;
+    const base=pageId(subtest,category,name),ids=new Set(occupied);let id=base;
+    while(ids.has(id))id=base+'-'+globalThis.crypto.randomUUID().slice(0,8);
+    return id;
+  };
+  const roles=['superadmin','admin','teacher_admin','teacher','user'];
+  const reviewRoles = content => Array.isArray(content?.settings?.answerReviewRoles)?content.settings.answerReviewRoles:content?.settings?.showAnswerReview===true?[...roles]:[];
+  const validReviewRoles = value => Array.isArray(value)&&new Set(value).size===value.length&&value.every(role=>roles.includes(role));
+  const readerContent = (content,role) => {
+    const page=structuredClone(content);
+    if(page.category==='latihan-soal'){
+      const enabled=reviewRoles(page).includes(role);
+      page.settings={...page.settings,showAnswerReview:enabled};
+      if(!enabled)page.questions=(page.questions||[]).map(({answer,explanation,...question})=>question);
+    }
+    return page;
+  };
   const navigationDefaults = () => Object.fromEntries(categories.map(category=>[category,true]));
   const navigationVisibility = value => Object.fromEntries(categories.map(category=>[category,value?.[category]!==false]));
   const validNavigation = value => !!value && typeof value==='object' && !Array.isArray(value) && Object.keys(value).length===categories.length && categories.every(category=>typeof value[category]==='boolean');
-  globalThis.learningCatalog={categories,subtests,get,pageId,parse,url,starter,cleanContent,canRemovePage,canonicalId,legacyId,staticPath,navigationDefaults,navigationVisibility,validNavigation};
+  globalThis.learningCatalog={categories,subtests,get,pageId,parse,url,starter,cleanContent,canRemovePage,canonicalId,legacyId,staticPath,navigationDefaults,navigationVisibility,validNavigation,slug,titleId,roles,reviewRoles,validReviewRoles,readerContent};
 })();

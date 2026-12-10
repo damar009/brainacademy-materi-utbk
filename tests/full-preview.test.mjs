@@ -56,7 +56,7 @@ test('preview bridge sends only a snapshot to its own frame and rejects unrelate
   listeners.message({...message,origin:'https://other.test'});listeners.message({...message,source:{}});assert.equal(sent.length,0);
   listeners.message(message);assert.equal(sent.length,1);assert.equal(sent[0].origin,'https://example.test');
   assert.deepEqual(plain(sent[0].data.content),fixture);assert.equal(JSON.stringify(fixture),before);
-  assert.deepEqual(Object.keys(sent[0].data).sort(),['content','id','images','request','type']);
+  assert.deepEqual(Object.keys(sent[0].data).sort(),['content','id','images','readerRole','request','type']);
   ctx.editorFullPreview.close();assert.equal(frame.src,'about:blank');listeners.message(message);assert.equal(sent.length,1);
 });
 test('Desktop and Mobile resize the same frame without resending content, navigating or mutating JSON',async()=>{

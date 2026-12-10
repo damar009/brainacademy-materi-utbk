@@ -111,5 +111,5 @@ test('Supabase navigation writes use role rank 4 and deny teacher_admin writes',
   assert.match(sql,/for insert to authenticated with check \(\(select public.role_rank\(\)\) >= 4\)/);
   assert.match(sql,/for update to authenticated using \(\(select public.role_rank\(\)\) >= 4\)/);
   assert.match(sql,/for select to anon, authenticated using \(true\)/);
-  assert.ok((await read('supabase/setup.sql')).endsWith(sql));
+  assert.ok((await read('supabase/setup.sql')).includes(sql));
 });

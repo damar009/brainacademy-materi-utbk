@@ -98,3 +98,17 @@ Repository belum memiliki migration runner/ledger otomatis. Tambahkan pencatatan
 | Materi tertimpa | Pulihkan konten dari cadangan data/ekspor yang benar, bukan dari branch kode lama. |
 
 Sebelum rollback gabungan, identifikasi pasangan frontend–Function–schema yang masih kompatibel. Catat dampak perubahan data sejak backup supaya pemulihan tidak diam-diam menghilangkan suntingan pengguna yang lebih baru.
+
+## Rilis slug judul dan pembahasan per role
+
+Untuk database yang sudah memakai prefix PU, jalankan [upgrade-title-pages-review.sql](../supabase/upgrade-title-pages-review.sql) **sebelum** menerbitkan frontend terkait. Skrip transaksional ini mengubah ID `page-*` aktif maupun Sampah menjadi slug judul, menangani judul yang sama, membuat alias yang ikut terhapus saat purge, memperbarui daftar/Sampah/purge, serta memasang RPC `get_page` dan `save_page` dan pembatasan akses JSON. URL gambar tidak diubah. `setup.sql` telah mencakup perubahan ini untuk instalasi baru. Jangan menerapkan ulang migrasi RLS/RPC lama setelah migrasi ini.
+
+Skrip juga membersihkan snapshot halaman yang telah di-purge dari `migration_backups.pu_assets_before_20261208`, bila tabel tersebut ada. Ia tidak menghapus halaman aktif/Sampah. Tidak ada tabel riwayat revisi aplikasi; snapshot migrasi, gambar Storage, dan backup layanan merupakan penyimpanan berbeda. Purge tidak menjanjikan pemusnahan seketika dari backup eksternal/PITR yang diatur penyedia layanan.
+
+Untuk konten lokal, hentikan server lalu jalankan `npm run migrate:titles` dan mulai ulang server. Isi JSON dipindahkan ke folder slug dan peta ID disimpan privat di `.data/page-aliases.json`; gambar tetap di lokasi semula. Proses dapat dijalankan ulang dan memulihkan perpindahan bila terjadi kegagalan penulisan. Jangan menjalankan skrip ini bersamaan dengan editor lokal.
+
+Validasi kode dengan `npm run check`; uji SQL secara terisolasi dengan `npm run check:database` (PGlite/PostgreSQL, tanpa koneksi produksi). Uji SQL mencakup migrasi ulang, judul duplikat, alias, lima role, penolakan baca tabel langsung, pengaturan teacher admin, dan pembersihan snapshot saat purge. Verifikasi produksi tetap memerlukan akses sah ke proyek Supabase tujuan.
+
+### Catatan penerapan produksi · 10 Desember 2026
+
+`upgrade-title-pages-review.sql` telah dijalankan melalui SQL Editor pada proyek yang ditetapkan di konfigurasi situs. Pemeriksaan sebelum/sesudah: 137 halaman (136 aktif, 1 Sampah); sidik isi dan status penghapusan identik (`44e1ae68feec07097fa7a2597599c3eb`). Sebanyak 132 ID nomor diubah menjadi slug dan 132 alias dibuat; ID nomor pada tabel halaman menjadi 0. Alias `pu/materi/page-20` menunjuk ke `pu/materi/silogisme-kategoris`. Snapshot migrasi berkurang dari 154 menjadi 135 baris setelah 19 salinan halaman terhapus permanen dibersihkan; snapshot konten yatim menjadi 0. Tidak ada halaman aktif/Sampah yang dihapus oleh migrasi.

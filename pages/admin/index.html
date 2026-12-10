@@ -8,7 +8,7 @@
     <title>Kelola Konten · Nalar UTBK</title>
     <link rel="stylesheet" href="assets/css/site.css">
     <link rel="stylesheet" href="pages/admin/style.css?v=5">
-    <link rel="stylesheet" href="pages/admin/workspace.css?v=5">
+    <link rel="stylesheet" href="pages/admin/workspace.css?v=6">
 </head>
 
 <body class="content-editor-page">
@@ -43,15 +43,15 @@
                 </div>
                 <div class="page-picker-filters">
                     <div class="page-picker-tabs" id="page-picker-tabs" aria-label="Kategori halaman"></div>
-                    <label class="page-picker-search" for="page-search">Cari halaman<input id="page-search" type="search" placeholder="Cari judul atau nomor halaman..."></label>
+                    <label class="page-picker-search" for="page-search">Cari halaman<input id="page-search" type="search" placeholder="Cari judul halaman..."></label>
                 </div>
-                <section id="page-trash" class="profile-card" hidden><h2>Sampah halaman</h2><p>Halaman di sini tidak tampil pada daftar belajar. Pulihkan untuk menampilkannya kembali, atau hapus permanen jika sudah tidak diperlukan.</p><form id="purge-page-form" class="profile-card" hidden><h3>Hapus halaman permanen</h3><p id="purge-page-name"></p><p>Isi halaman akan dihapus dan tidak dapat dipulihkan. Gambar yang mungkin digunakan halaman lain tetap disimpan.</p><label>Ketik HAPUS PERMANEN untuk melanjutkan<input id="purge-page-confirmation" type="text" autocomplete="off" required></label><div class="account-actions"><button type="submit" class="danger">Hapus permanen sekarang</button><button id="cancel-page-purge" type="button">Batal</button></div></form><div id="page-trash-list" role="status" aria-live="polite"></div></section>
+                <section id="page-trash" class="profile-card" hidden><h2>Sampah halaman</h2><p>Halaman di sini tidak tampil pada daftar belajar. Pulihkan untuk menampilkannya kembali, atau hapus permanen jika sudah tidak diperlukan.</p><div id="page-trash-list" role="status" aria-live="polite"></div></section>
                 <div id="page-picker-results" class="page-picker-results"></div>
             </section>
             <div id="editor-empty" class="editor-empty" role="status" hidden><h2>Pilih halaman untuk mulai mengedit</h2><p>Pilih subtes dan kategori, lalu klik halaman yang ingin diedit.</p></div>
             <div class="workspace-tools" hidden>
                 <span id="workspace-page-kind">Memuat halaman…</span>
-                <div><button id="import-json-open" type="button">Impor JSON</button><button id="workspace-preview-toggle" type="button" aria-haspopup="dialog" aria-controls="full-page-preview">Pratinjau laman</button><button id="writing-guide-open" type="button">Panduan penulisan</button></div>
+                <div><button id="import-json-open" type="button">Impor JSON</button><button id="workspace-preview-toggle" type="button" aria-haspopup="dialog" aria-controls="full-page-preview">Pratinjau laman</button><label class="preview-role-label" for="preview-reader-role">Pratinjau sebagai <select id="preview-reader-role"><option value="user">User</option><option value="teacher">Teacher</option><option value="teacher_admin">Teacher admin</option><option value="admin">Admin</option><option value="superadmin">Super admin</option></select></label><button id="writing-guide-open" type="button">Panduan penulisan</button></div>
             </div>
             <div id="editor-workspace" class="editor-workspace" hidden inert>
                 <aside class="workspace-outline" aria-label="Daftar bagian halaman"><div class="workspace-outline-inner">
@@ -109,14 +109,14 @@
         <div id="toast" class="admin-toast" role="status" aria-live="polite" hidden></div>
     </main>
     <script defer src="assets/js/formatting.js?v=2"></script>
-    <script defer src="assets/js/catalog.js?v=5"></script>
-    <script defer src="assets/js/online.js?v=13"></script>
+    <script defer src="assets/js/catalog.js?v=6"></script>
+    <script defer src="assets/js/online.js?v=14"></script>
     <script defer src="pages/admin/formatting.js?v=3"></script>
-    <script defer src="pages/admin/document.js?v=2"></script>
-    <script defer src="pages/admin/script.js?v=18"></script>
+    <script defer src="pages/admin/document.js?v=3"></script>
+    <script defer src="pages/admin/script.js?v=19"></script>
     <script defer src="pages/admin/navigation-settings.js?v=1"></script>
-    <script defer src="pages/admin/workspace.js?v=3"></script>
-    <script defer src="pages/admin/full-preview.js?v=2"></script>
+    <script defer src="pages/admin/workspace.js?v=4"></script>
+    <script defer src="pages/admin/full-preview.js?v=3"></script>
 </body>
 
 </html>

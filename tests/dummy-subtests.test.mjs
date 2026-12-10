@@ -7,8 +7,8 @@ test('six other subtests have five complete dummy pages in each content category
   assert.equal(pages.length, 90);
   assert.equal(new Set(pages.map(page => page.id)).size, 90);
   for (const {id, content} of pages) {
-    assert.match(id, /^(ppu|pbm|pk|lbi|lbe|pm)\/(materi|contoh-soal|latihan-soal)\/page-[1-5]$/);
-    assert.match(content.title, /Dummy [1-5]$/);
+    assert.match(id, /^(ppu|pbm|pk|lbi|lbe|pm)\/(materi|contoh-soal|latihan-soal)\/[a-z-]+$/);
+    assert.match(content.title, /Dummy (Konsep Dasar|Strategi|Penerapan|Pendalaman|Evaluasi)$/);
     assert.equal(Object.hasOwn(content,'number'),false);
     assert.equal(content.category, id.split('/')[1]);
     if (content.category === 'materi') assert.ok(content.sections.length >= 1 && content.sections.every(section => section.content.length));

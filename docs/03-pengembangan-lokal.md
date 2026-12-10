@@ -23,9 +23,9 @@ npm ci
 JSON konten lokal diabaikan Git, sehingga clone baru tidak membawa dua halaman uji dari laptop pengelola sebelumnya. Contoh di `docs/contoh/` adalah data buatan yang boleh disalin:
 
 ```sh
-mkdir -p pages/beranda pages/pu/materi/page-1
+mkdir -p pages/beranda pages/pu/materi/materi-demo
 cp -n docs/contoh/beranda.demo.json pages/beranda/file.json
-cp -n docs/contoh/materi.demo.json pages/pu/materi/page-1/file.json
+cp -n docs/contoh/materi.demo.json pages/pu/materi/materi-demo/file.json
 ```
 
 Perintah tersebut untuk macOS/Linux. Opsi `-n` mencegah penimpaan file yang sudah ada. Jika file tujuan ada, periksa isinya dahulu; jangan menggantinya hanya agar contoh sama dengan dokumentasi. Pengguna Windows dapat membuat folder dan menyalin kedua file melalui file manager dengan nama tujuan `file.json`.
@@ -63,7 +63,7 @@ Mengisi ulang variabel bootstrap tidak mengganti akun yang sudah ada. Jangan men
 | --- | --- |
 | Beranda | `http://127.0.0.1:3000/` |
 | Login | `http://127.0.0.1:3000/pages/login/index.html` |
-| Materi uji | `http://127.0.0.1:3000/pages/belajar/index.html?subtes=pu&kategori=materi&halaman=page-1` |
+| Materi uji | `http://127.0.0.1:3000/pages/belajar/index.html?subtes=pu&kategori=materi&halaman=materi-demo` |
 | Editor | `http://127.0.0.1:3000/pages/admin/index.html` |
 | Profil | `http://127.0.0.1:3000/pages/admin/profile.html` |
 
@@ -75,7 +75,7 @@ Pemeriksaan mode yang tidak mengubah data:
 curl http://127.0.0.1:3000/assets/supabase-config.json
 ```
 
-Hasil pada `start:local` harus `{}`. Berkas asli di disk tidak dikosongkan; server mengganti respons HTTP khusus route tersebut. Setelah login, ubah konten demo melalui editor, simpan, dan pastikan `pages/pu/materi/page-1/file.json` berubah. Jangan menggunakan materi penting untuk pengujian penimpaan.
+Hasil pada `start:local` harus `{}`. Berkas asli di disk tidak dikosongkan; server mengganti respons HTTP khusus route tersebut. Setelah login, ubah konten demo melalui editor, simpan, dan pastikan `pages/pu/materi/materi-demo/file.json` berubah. Jangan menggunakan materi penting untuk pengujian penimpaan.
 
 ## Port, restart, dan mode online
 

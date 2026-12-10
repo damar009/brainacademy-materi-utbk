@@ -45,6 +45,8 @@ Path di bawah relatif terhadap origin proyek Supabase; contoh hanya menunjukkan 
 | `/rest/v1/editors` | GET | Baca membership akun yang sedang masuk sesuai RLS. |
 | `/rest/v1/subtest_navigation` | GET / POST | Baca/upsert visibilitas kategori. |
 | `/rest/v1/rpc/page_summaries` | GET | Ringkasan halaman untuk daftar. |
+| `/rest/v1/rpc/get_page` | POST | Baca dengan penyaringan pembahasan menurut role; `for_edit=true` memerlukan pengelola konten aktif. |
+| `/rest/v1/rpc/save_page` | POST | Simpan sumber JSON; perubahan role penerima hanya admin/superadmin. |
 | `/rest/v1/rpc/purge_page` | POST | Hapus halaman dari Sampah secara permanen. |
 | `/storage/v1/object/materi-images/<nama>` | POST | Unggah gambar. |
 | `/storage/v1/object/public/materi-images/<nama>` | GET | Muat gambar publik. |
@@ -117,3 +119,6 @@ where id ~ '^(materi|contoh-soal|latihan-soal)(/|$)';
 ```
 
 Setelah migrasi prefix yang berhasil, `old_pu_ids` harus 0. Jangan memublikasikan output query yang berisi `content`, email, nama lengkap, atau UUID akun nyata.
+
+
+Migrasi judul menambahkan `page_aliases(alias,page_id)` tanpa konten, dengan foreign key `ON DELETE CASCADE`. Pembaca non-editor tidak dapat membaca sumber latihan melalui tabel `pages`; gunakan `get_page`. `get_page` memperlakukan `for_edit=null` sebagai false dan menghapus field jawaban/pembahasan yang tidak diizinkan. Server lokal menyediakan kontrak setara pada `GET /api/content/<id>`; query `editing=true` memerlukan pengelola konten. JSON konten statis lokal juga melalui pemeriksaan akses.

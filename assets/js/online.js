@@ -48,27 +48,27 @@
       return session.access_token;
     } catch { remember(null); return null }
   }
-  const localPage = async id => {
-    const response = await fetch(new URL(`pages/${id}/file.json`, base), {cache:'no-store'});
-    if (!response.ok) { if(response.status===404) { const fallback=catalog.starter(id, id.endsWith('/pengenalan')?await localPage('beranda'):{}); if(fallback)return fallback; } throw new Error(`Konten ${id} tidak ditemukan.`); }
-    return response.json();
-  };
-  async function page(id) {
+  const resolvedIds=new Map();
+  const resolvedId = id => resolvedIds.get(catalog.canonicalId(id))||catalog.canonicalId(id);
+  async function page(id,{editing=false}={}) {
     id=catalog.canonicalId(id);
     if (id!=='beranda' && !catalog.parse(id)) throw new Error('Halaman tidak valid.');
     if (await config()) {
-      const publicPage = id==='beranda' || !catalog.parse(id)?.slot;
-      const token = publicPage ? null : await accessToken();
-      if (!publicPage && !token) throw new Error('Masuk untuk mengakses materi.');
-      let rows = await request(`/rest/v1/pages?id=eq.${encodeURIComponent(id)}&select=content,deleted_at`, {token});
-      if(!rows.length&&id.startsWith('pu/'))rows=await request(`/rest/v1/pages?id=eq.${encodeURIComponent(catalog.legacyId(id))}&select=content,deleted_at`,{token});
-      if (rows.length && rows[0].deleted_at) throw new Error('Halaman sudah dipindahkan ke Sampah.');
-      if (rows.length) return catalog.cleanContent(rows[0].content);
+      const publicPage=id==='beranda'||!catalog.parse(id)?.slot;
+      const token=publicPage?null:await accessToken();
+      if(!publicPage&&!token)throw new Error('Masuk untuk mengakses materi.');
+      const rows=await request('/rest/v1/rpc/get_page',{method:'POST',token,headers:{'Content-Type':'application/json'},body:JSON.stringify({page_id:id,for_edit:editing})});
+      if(rows.length&&rows[0].deleted_at)throw new Error('Halaman sudah dipindahkan ke Sampah.');
+      if(rows.length){resolvedIds.set(id,rows[0].id);return catalog.cleanContent(rows[0].content);}
       const fallback=catalog.starter(id,id.endsWith('/pengenalan')?await page('beranda'):{});
       if(fallback)return fallback;
-      throw new Error('Konten belum tersedia di Supabase.');
+      throw new Error('Konten belum tersedia.');
     }
-    return catalog.cleanContent(await localPage(id));
+    // Local content follows the same server-side answer filtering as Supabase.
+    const response=await fetch(new URL(`api/content/${id}${editing?'?editing=true':''}`,root),{credentials:'same-origin',cache:'no-store'});
+    const body=await response.json();
+    if(!response.ok)throw new Error(body.error||'Konten belum tersedia.');
+    resolvedIds.set(id,body.id);return catalog.cleanContent(body.content);
   }
   async function summaries(section, subtest='pu') {
     if (!catalog.categories.includes(section) || !catalog.get(subtest)) throw new Error('Kategori atau subtes tidak valid.');
@@ -84,7 +84,7 @@
       const id=catalog.pageId(subtest,section,'pengenalan');
       if(!rows.some(item=>item.id===id))rows.unshift({id,title:'Pengenalan Subtes '+catalog.get(subtest).title,description:catalog.get(subtest).description});
     }
-    return rows.sort((a,b)=>a.id.endsWith('/pengenalan')?-1:b.id.endsWith('/pengenalan')?1:Number(a.id.match(/page-(\d+)$/)?.[1]||0)-Number(b.id.match(/page-(\d+)$/)?.[1]||0));
+    return rows.sort((a,b)=>a.id.endsWith('/pengenalan')?-1:b.id.endsWith('/pengenalan')?1:String(a.title).localeCompare(String(b.title),'id'));
   }
   async function editor() {
     const token = await accessToken();
@@ -141,13 +141,13 @@
       await request('/auth/v1/user', {method:'PUT', token:access, headers:{'Content-Type':'application/json'}, body:JSON.stringify({password})});
     } catch (error) { remember(null); throw error }
   }
-  async function save(id, content) {
+  async function save(id, content, {create=false}={}) {
     id=catalog.canonicalId(id);
     const token = await accessToken();
     if (!token) throw new Error('Sesi habis. Masuk kembali.');
     const account = await editor();
     if (!account || account.editorStatus !== 'active' || !['superadmin','admin','teacher_admin'].includes(account.editorRole)) throw new Error('Peran ini tidak dapat mengelola konten.');
-    await request('/rest/v1/pages?on_conflict=id', {method:'POST', token, headers:{'Content-Type':'application/json', Prefer:'resolution=merge-duplicates,return=minimal'}, body:JSON.stringify({id,content:catalog.cleanContent(content)})});
+    return request('/rest/v1/rpc/save_page', {method:'POST',token,headers:{'Content-Type':'application/json'},body:JSON.stringify({page_id:id,page_content:catalog.cleanContent(content),create_only:create})});
   }
   async function trash(category, subtest='pu') {
     if (!catalog.categories.includes(category) || !catalog.get(subtest)) throw new Error('Kategori atau subtes tidak valid.');
@@ -160,7 +160,7 @@
     const token = await accessToken();
     const account = token ? await editor() : null;
     if (!account || account.editorStatus !== 'active' || !['superadmin','admin','teacher_admin'].includes(account.editorRole)) throw new Error('Akun ini tidak dapat mengelola Sampah halaman.');
-    const prefix = catalog.pageId(subtest,category)+'/page-';
+    const prefix = catalog.pageId(subtest,category)+'/';
     return request(`/rest/v1/pages?deleted_at=not.is.null&id=like.${prefix}*&select=id,title:content->>title,deleted_at&order=deleted_at.desc`,{token});
   }
   async function archivePage(id, restore=false) {
@@ -210,5 +210,5 @@
     if(token) await request('/auth/v1/logout', {method:'POST', token}).catch(()=>{});
     remember(null);
   }
-  window.contentStore = {ready, config, page, summaries, editor, navigation, login, loginUrl, postLoginDestination, acceptInvite, save, trash, remove:id=>archivePage(id), restore:id=>archivePage(id,true), purge, upload, imageUrl, logout, accessToken, request};
+  window.contentStore = {ready, config, page, resolvedId, summaries, editor, navigation, login, loginUrl, postLoginDestination, acceptInvite, save, trash, remove:id=>archivePage(id), restore:id=>archivePage(id,true), purge, upload, imageUrl, logout, accessToken, request};
 })();

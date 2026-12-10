@@ -642,3 +642,7 @@ select:not([multiple]):not([size]){
  background-repeat:no-repeat!important;background-position:right 14px center!important;background-size:16px 16px!important;
 }
 @media(forced-colors:active){select:not([multiple]):not([size]){appearance:auto;-webkit-appearance:auto;background-image:none!important}}
+
+/* Section preview runs in its own document with the reader's unmodified styles. */
+.section-preview-page #main-content{margin:0 auto;padding:16px;width:100%;max-width:900px}
+.section-preview-page .material-section{margin:0}

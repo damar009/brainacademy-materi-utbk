@@ -91,3 +91,13 @@ Online memakai bucket `materi-images`; lokal memakai `pages/<id>/images/`. Nama 
 Sampah hanya untuk halaman isi `page-N`. Beranda, daftar kategori, dan pengenalan dilindungi. Online menggunakan `deleted_at`, lokal memindahkan JSON ke `.data/deleted-pages/`. Daftar siswa tidak memasukkan halaman di Sampah. Pemulihan mengembalikan halaman dengan identitas semula.
 
 Hapus permanen hanya berlaku setelah masuk Sampah, membutuhkan konfirmasi UI, dan tidak menghapus gambar yang mungkin dipakai halaman lain. ID yang dipurge dapat dialokasikan ulang. Memulihkan commit Git tidak memulihkan konten yang telah dipurge di Supabase; gunakan cadangan data yang sesuai.
+
+## Judul halaman, hapus, dan akses pembahasan
+
+Halaman baru memakai slug judul, misalnya `pu/materi/silogisme-kategoris`, dengan URL `pages/belajar/index.html?subtes=pu&kategori=materi&halaman=silogisme-kategoris`. Judul yang sama memperoleh akhiran acak pendek, bukan nomor urut. Slug tetap stabil ketika judul disunting agar tautan yang sudah dibagikan tetap berlaku. Migrasi judul menyimpan peta URL lama tanpa salinan isi; membuka URL `page-20` lama mengarah ke URL judul. Kartu pemilih dan judul editor tidak menampilkan ID nomor.
+
+**Hapus halaman** memindahkan isi ke Sampah dengan satu konfirmasi. Dari **Sampah halaman**, **Pulihkan** mengembalikan halaman langsung; **Hapus permanen** memakai satu konfirmasi tanpa mengetik frasa. Purge menghapus baris halaman, alias, serta salinan di tabel cadangan migrasi yang diketahui. Gambar tetap disimpan karena dapat digunakan halaman lain. Cadangan layanan/ekspor di luar aplikasi memiliki siklus retensi tersendiri.
+
+Pada halaman latihan, buka **Informasi halaman → Role yang mendapat penilaian dan pembahasan**. Hanya admin dan superadmin yang dapat mengubah pilihan. Pilih role penerima atau kosongkan semua. Aturannya berlaku per halaman. Pengelola konten tetap bisa melihat sumber soal di editor; laman belajar mengikuti role pembacanya. Pembaca yang tidak diizinkan tidak menerima field `answer`/`explanation` dalam response API. Pengaturan lama `showAnswerReview: true` tetap berarti semua role hingga pilihan khusus ditetapkan.
+
+**Pratinjau sebagai** menentukan role simulasi untuk pratinjau bagian dan laman lengkap, dengan default User. Pratinjau bagian menggunakan dokumen iframe, renderer, dan CSS laman belajar. Lebar panel memengaruhi pembungkusan teks; pratinjau laman menyediakan ukuran Desktop/Mobile untuk memeriksa lebar layar tujuan. Dropdown konten mengikuti kelompok Struktur teks (Subjudul H3, Paragraf, Daftar), Penjelas, dan Media; judul bagian adalah H2. Kartu konten memakai warna dan label jenis untuk membantu pemindaian.

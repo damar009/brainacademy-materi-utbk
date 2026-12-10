@@ -7,7 +7,7 @@ const loadingSource=source.slice(source.indexOf('let pageLoadVersion='),source.i
 function setup(){
   const pending=new Map(),save={disabled:false},subtest={value:'pu'},viewSite={href:'preview/materi/page-1',inert:false},messages=[];
   const context={
-    select:{value:'materi/page-1'},visual:{inert:false,setAttribute(key,value){this[key]=value}},editor:{disabled:false},preview:{inert:false},
+    window:{contentStore:{}},select:{value:'materi/page-1'},visual:{inert:false,setAttribute(key,value){this[key]=value}},editor:{disabled:false},preview:{inert:false},
     document:{getElementById:id=>id==='save-button'?save:id==='view-site-link'?viewSite:subtest},
     api:id=>new Promise((resolve,reject)=>pending.set(id,{resolve,reject})),
     data:{title:'Halaman semula'},selectedId:'materi/page-1',editorSubtest:'pu',dirty:false,jsonDirty:false,advanced:{open:false},pageTitles:new Map(),
@@ -65,25 +65,15 @@ test('failed deletion retains current data and system pages never issue a delete
   }
 });
 
-test('permanent deletion requires typed confirmation and cancellation sends no request',async()=>{
-  for(const typed of ['hapus permanen','HAPUS PERMANEN']){
-    const {c,el,calls}=trashEditor();c.window.contentStore.trash=async()=>[];
-    const button={dataset:{purgePage:'pk/materi/page-7'}};
-    await el('page-trash-list').handler({target:{closest:()=>button}});
-    assert.equal(calls.length,0);assert.equal(el('purge-page-form').hidden,false);
-    el('purge-page-confirmation').value=typed;
-    await el('purge-page-form').handler({preventDefault(){}});
-    assert.equal(calls.length,typed==='HAPUS PERMANEN'?1:0);
-    if(calls.length){assert.equal(calls[0].options.method,'POST');assert.equal(JSON.parse(calls[0].options.body).action,'purge');}
+test('permanent deletion uses one confirmation and cancellation sends no request',async()=>{
+  for(const accept of [false,true]){
+    const {c,el,calls}=trashEditor();let confirmations=0;c.confirm=()=>{confirmations++;return accept};c.window.contentStore.trash=async()=>[];
+    await el('page-trash-list').handler({target:{closest:()=>({dataset:{purgePage:'pk/materi/page-7'}})}});
+    assert.equal(confirmations,1);assert.equal(calls.length,accept?1:0);
+    if(accept){assert.equal(calls[0].options.method,'POST');assert.equal(JSON.parse(calls[0].options.body).action,'purge');}
     assert.equal(c.data.title,'Selected');assert.equal(c.editorPanel.inert,false);
   }
-  const canceled=trashEditor();
-  await canceled.el('page-trash-list').handler({target:{closest:()=>({dataset:{purgePage:'pk/materi/page-7'}})}});
-  canceled.el('cancel-page-purge').handler();canceled.el('purge-page-confirmation').value='HAPUS PERMANEN';
-  await canceled.el('purge-page-form').handler({preventDefault(){}});assert.equal(canceled.calls.length,0);
   const failed=trashEditor({rejectDelete:true});
   await failed.el('page-trash-list').handler({target:{closest:()=>({dataset:{purgePage:'pk/materi/page-7'}})}});
-  failed.el('purge-page-confirmation').value='HAPUS PERMANEN';await failed.el('purge-page-form').handler({preventDefault(){}});
   assert.equal(failed.c.pageTitles.get('pk/materi/page-7'),'Selected');assert.equal(failed.c.editorPanel.inert,false);
-  assert.equal(failed.el('purge-page-form').hidden,false);
 });

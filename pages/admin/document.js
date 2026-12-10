@@ -30,6 +30,7 @@
         page.questions.forEach((q,i)=>{if(!object(q)||typeof q.prompt!=='string'||!Array.isArray(q.options)||q.options.some(x=>typeof x!=='string')||['answer','explanation','topic'].some(key=>q[key]!=null&&typeof q[key]!=='string')||q.images!==undefined&&(!Array.isArray(q.images)||q.images.some(x=>!object(x)||typeof x.src!=='string'||typeof x.alt!=='string')))fail(`Soal ${i+1}: pertanyaan, pilihan, atau gambar tidak valid.`)});
         if(route.category==='latihan-soal'){
           if(page.settings===undefined)page.settings={showAnswerReview:false};
+          if(page.settings.answerReviewRoles!==undefined&&!globalThis.learningCatalog.validReviewRoles(page.settings.answerReviewRoles))fail('Daftar role pembahasan tidak valid.');
           if(!object(page.settings)||typeof page.settings.showAnswerReview!=='boolean')fail('Pengaturan showAnswerReview harus true atau false.');
         }
       }

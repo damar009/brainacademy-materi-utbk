@@ -72,6 +72,7 @@ test('online aliases read canonical rows, retain image URLs, and never resurrect
   if(u.pathname.endsWith('config.json'))body={url:'https://demo.supabase.co',publishableKey:'public'};
   else if(u.pathname==='/auth/v1/user')body={id:'test'};
   else if(u.pathname==='/rest/v1/editors')body=[{role:'admin',status:'active'}];
+  else if(u.pathname.endsWith('/rpc/get_page')){const id=JSON.parse(options.body).page_id;body=records.has(id)?[records.get(id)]:records.has(id.replace(/^pu\//,''))?[records.get(id.replace(/^pu\//,''))]:[];}
   else body=records.has(u.searchParams.get('id')?.slice(3))?[records.get(u.searchParams.get('id').slice(3))]:[];
   return {ok:true,json:async()=>body};
  }};
@@ -83,7 +84,7 @@ test('online aliases read canonical rows, retain image URLs, and never resurrect
  assert.equal((await store.page('materi/page-1')).images[0].src,content.images[0].src);
  records.set('pu/materi/page-1',{content,deleted_at:'2026-12-08'});
  await assert.rejects(store.page('materi/page-1'),/Sampah/);
- await store.save('materi/page-1',content);assert.equal(JSON.parse(calls.at(-1).options.body).id,'pu/materi/page-1');
+ await store.save('materi/page-1',content);assert.equal(JSON.parse(calls.at(-1).options.body).page_id,'pu/materi/page-1');
  const target=root+'pages/pu/materi/page-99/index.html#bagian-2';
  assert.equal(new URL(store.loginUrl(target)).searchParams.get('next'),'pages/pu/materi/page-99/index.html#bagian-2');
 });
@@ -91,7 +92,7 @@ test('online aliases read canonical rows, retain image URLs, and never resurrect
 test('local legacy and canonical APIs share the same content, images and trash lifecycle',async()=>{
  await isolated(async dir=>{
   const source=(await read('server.mjs')).replace(/^import .*;\n/gm,'').replace(/server.listen\([^\n]+\n?/,'');
-  const c={...fs,...crypto,...path,process:{env:{NALAR_BOOTSTRAP_EMAIL:'owner@example.test',NALAR_BOOTSTRAP_PASSWORD:crypto.randomBytes(24).toString('hex')}},Buffer,URL,console,http:{createServer:handler=>handler}};
+  const c={...fs,...crypto,...path,structuredClone,process:{env:{NALAR_BOOTSTRAP_EMAIL:'owner@example.test',NALAR_BOOTSTRAP_PASSWORD:crypto.randomBytes(24).toString('hex')}},Buffer,URL,console,http:{createServer:handler=>handler}};
   const realDir=await fs.realpath(dir);c.resolve=(...args)=>path.resolve(realDir,...args);vm.createContext(c);vm.runInContext(catalogSource,c);
   const handler=await vm.runInContext('(async()=>{'+source+';sessions.set("test",{userId:accounts[0].id,expires:Date.now()+60000});return server})()',c);
   const invoke=async(url,method='GET',body)=>{let status,data;await handler({url,method,headers:{host:'localhost',origin:'http://localhost',cookie:'nalar_session=test'},async *[Symbol.asyncIterator](){if(body)yield Buffer.from(JSON.stringify(body))}},{setHeader(){},writeHead(code){status=code},end(value){data=Buffer.isBuffer(value)?value:JSON.parse(value)}});return {status,data}};
@@ -100,7 +101,7 @@ test('local legacy and canonical APIs share the same content, images and trash l
   await fs.mkdir(path.join(dir,'pages/pu/materi/page-1/images'),{recursive:true});await fs.writeFile(path.join(dir,catalog.staticPath(src)),'image bytes');
   assert.equal((await invoke('/api/pages/materi/page-1','PUT',content)).status,200);
   assert.equal((await invoke('/api/pages/pu/materi/page-1')).data.title,'PU');
-  assert.equal((await invoke('/pages/materi/page-1/file.json')).data.toString(),JSON.stringify(content,null,2)+'\n');
+  assert.deepEqual((await invoke('/pages/materi/page-1/file.json')).data,content);
   assert.equal((await invoke('/'+src)).data.toString(),'image bytes');
   assert.equal((await invoke('/api/summaries?subtest=pu&section=materi')).data[0].id,'pu/materi/page-1');
   assert.equal((await invoke('/api/pages/materi/page-1','DELETE')).status,200);

@@ -9,8 +9,9 @@ const options = ['Pilihan jawaban A', 'Pilihan jawaban B', 'Pilihan jawaban C', 
 
 function contentFor(subtest, category, number) {
   const label = labels[category];
-  const title = `${label} Dummy ${number}`;
-  const description = `Halaman dummy ${label.toLowerCase()} ${number} untuk subtes ${subtest.title}. Ganti konten ini melalui editor.`;
+  const topic=['Konsep Dasar','Strategi','Penerapan','Pendalaman','Evaluasi'][number-1];
+  const title = `${label} Dummy ${topic}`;
+  const description = `Halaman dummy ${label.toLowerCase()} ${topic} untuk subtes ${subtest.title}. Ganti konten ini melalui editor.`;
   const common = {title, eyebrow:label.toUpperCase(), description, category};
   if (category === 'materi') return {...common, sections:[
     {heading:'Pengenalan Topik', content:[{type:'paragraph', text:`Ini adalah materi sementara untuk subtes ${subtest.title}. Ganti paragraf ini dengan penjelasan topik yang sebenarnya.`}]},
@@ -18,13 +19,13 @@ function contentFor(subtest, category, number) {
     {heading:'Ringkasan', content:[{type:'paragraph', text:'Tuliskan rangkuman materi di sini sebelum halaman digunakan untuk belajar.'}]},
   ]};
   if (category === 'contoh-soal') return {...common, questions:[{
-    prompt:`Ini adalah contoh soal dummy ${number} untuk subtes ${subtest.title}. Ganti pertanyaan dan pilihan jawaban ini melalui editor.`,
+    prompt:`Ini adalah contoh soal dummy ${topic} untuk subtes ${subtest.title}. Ganti pertanyaan dan pilihan jawaban ini melalui editor.`,
     options:[...options], answer:'A',
     explanation:'Ini adalah pembahasan dummy. Ganti dengan langkah penyelesaian dan alasan jawaban yang benar.',
   }]};
   return {...common, settings:{showAnswerReview:false}, questions:[{
-    topic:`Latihan Dummy ${number}`,
-    prompt:`Ini adalah latihan soal dummy ${number} untuk subtes ${subtest.title}. Ganti pertanyaan dan pilihan jawaban ini melalui editor.`,
+    topic:`Latihan Dummy ${topic}`,
+    prompt:`Ini adalah latihan soal dummy ${topic} untuk subtes ${subtest.title}. Ganti pertanyaan dan pilihan jawaban ini melalui editor.`,
     options:[...options], answer:null, explanation:null,
   }]};
 }
@@ -34,7 +35,8 @@ export function buildDummyPages() {
     globalThis.learningCatalog.categories.flatMap(category =>
       Array.from({length:5}, (_,index) => {
         const number = index + 1;
-        return {id:globalThis.learningCatalog.pageId(subtest.id, category, `page-${number}`), content:contentFor(subtest, category, number)};
+        const content=contentFor(subtest,category,number);
+        return {id:globalThis.learningCatalog.titleId(subtest.id,category,content.title),content};
       })
     )
   );
