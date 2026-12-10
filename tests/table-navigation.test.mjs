@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFile} from 'node:fs/promises';
 const read=name=>readFile(new URL('../'+name,import.meta.url),'utf8');
-const [catalog,format,reader,editor,codec,html]=await Promise.all(['assets/js/catalog.js','assets/js/formatting.js','assets/js/site.js','pages/admin/script.js','pages/admin/document.js','pages/admin/index.html'].map(read));
+const [catalog,format,reader,editor,codec,html,tableTools]=await Promise.all(['assets/js/catalog.js','assets/js/formatting.js','assets/js/site.js','pages/admin/script.js','pages/admin/document.js','pages/admin/index.html','pages/admin/table.js'].map(read));
 const table={type:'table',headers:['Label','Penalaran','Keterangan'],rows:[['Pasti benar','Deduktif','Semua syarat terpenuhi.']]};
 function readerContext(){
  const c={URLSearchParams,structuredClone,location:{search:'?subtes=pk&kategori=materi&halaman=konsep'},document:{body:{dataset:{learning:'true',editorPreview:'true'}},getElementById:()=>({})},window:{contentStore:{imageUrl:x=>x}}};vm.createContext(c);vm.runInContext(catalog+'\n'+format+'\n'+reader,c);return c;
@@ -24,7 +24,7 @@ test('JSON import validates table settings and preserves layout through round tr
  }
 });
 test('table row and column operations keep cells and layout arrays aligned',()=>{
- const c={structuredClone,data:{sections:[{content:[structuredClone(table)]}]} };vm.createContext(c);vm.runInContext(catalog,c);c.catalog=c.learningCatalog;
+ const c={structuredClone,data:{sections:[{content:[structuredClone(table)]}]} };vm.createContext(c);vm.runInContext(catalog+'\n'+tableTools,c);c.catalog=c.learningCatalog;
  vm.runInContext(editor.slice(editor.indexOf('function tableForm('),editor.indexOf('function blockForm('))+'\n'+editor.slice(editor.indexOf('function getTarget('),editor.indexOf('function applyField(')),c);
  const invoke=(action,index=0)=>c.tableAction({dataset:{action,index:String(index),target:'sections.0.content.0'}});
  invoke('add-table-column');invoke('add-table-row');let b=c.data.sections[0].content[0];assert.equal(b.headers.length,4);assert.equal(b.rows.length,2);assert.equal(b.rows[1].length,4);assert.equal(b.layout.columnWidths.length,4);

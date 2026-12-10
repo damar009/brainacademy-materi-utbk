@@ -234,3 +234,8 @@ html.full-preview-open{overflow:hidden}
 /* Override the legacy JSON textarea height for individual table cells. */
 .content-editor-page .table-editor-grid textarea{height:96px}
 .content-editor-page .table-editor-grid thead textarea{height:64px}
+.table-editor-grid tr>:first-child{width:88px;min-width:88px}
+.table-axis-actions{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;margin-top:6px}
+.table-axis-actions button{margin:0}
+.table-axis-actions button[data-action^="insert-"]{color:#315f86;border-color:#bed3e4;background:#f4f9fd}
+.table-axis-actions--row{flex-direction:column}

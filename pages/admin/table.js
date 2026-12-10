@@ -1,0 +1,70 @@
+/* Table operations preserve cells outside the edited range and never interpret formulas. */
+(function () {
+  const layoutFor=block=>globalThis.learningCatalog.tableLayout(block);
+  function insertRow(block,index=block.rows.length){
+    const at=Math.max(0,Math.min(block.rows.length,index));
+    block.rows.splice(at,0,block.headers.map(()=>''));
+  }
+  function insertColumn(block,index=block.headers.length){
+    const layout=layoutFor(block),at=Math.max(0,Math.min(block.headers.length,index));
+    block.headers.splice(at,0,'Kolom '+(at+1));block.rows.forEach(row=>row.splice(at,0,''));
+    layout.columnWidths.splice(at,0,160);layout.columnAlignments.splice(at,0,'left');block.layout=layout;
+  }
+  function parseTSV(input){
+    const text=String(input).replace(/\r\n?/g,'\n'),rows=[];
+    let row=[],cell='',quoted=false,atStart=true;
+    for(let i=0;i<text.length;i++){
+      const char=text[i];
+      if(quoted){
+        if(char==='"'&&text[i+1]==='"'){cell+='"';i++;}
+        else if(char==='"')quoted=false;
+        else cell+=char;
+      }else if(char==='"'&&atStart){quoted=true;atStart=false;}
+      else if(char==='\t'){row.push(cell);cell='';atStart=true;}
+      else if(char==='\n'){row.push(cell);rows.push(row);row=[];cell='';atStart=true;}
+      else {cell+=char;atStart=false;}
+    }
+    if(quoted)throw Error('Tanda kutip pada data salinan belum lengkap. Salin ulang rentang dari Google Sheets.');
+    if(cell!==''||row.length||!rows.length){row.push(cell);rows.push(row);}
+    return rows;
+  }
+  function parseClipboard(text,html=''){
+    if(html&&typeof DOMParser==='function'){
+      const table=new DOMParser().parseFromString(html,'text/html').querySelector('table');
+      if(table){
+        const rows=[];
+        Array.from(table.rows).forEach((row,r)=>{
+          rows[r]??=[];let c=0;
+          Array.from(row.cells).forEach(cell=>{
+            while(rows[r][c]!==undefined)c++;
+            const copy=cell.cloneNode(true);copy.querySelectorAll('br').forEach(br=>br.replaceWith('\n'));
+            const spanRows=Math.min(cell.rowSpan||table.rows.length-r,table.rows.length-r);
+            if((r+spanRows)*(c+cell.colSpan)>20000)throw Error('Rentang terlalu besar. Tempel maksimal 20.000 sel sekaligus.');
+            for(let dr=0;dr<spanRows;dr++)for(let dc=0;dc<cell.colSpan;dc++){
+              rows[r+dr]??=[];rows[r+dr][c+dc]=dr===0&&dc===0?copy.textContent:'';
+            }
+            c+=cell.colSpan;
+          });
+        });
+        if(rows.length)return rows.map(row=>Array.from({length:row.length},(_,i)=>row[i]??''));
+      }
+    }
+    return parseTSV(text);
+  }
+  function pasteRange(block,rows,{row=0,column=0}={}){
+    if(!Array.isArray(rows)||!rows.length||rows.some(cells=>!Array.isArray(cells)||cells.some(cell=>typeof cell!=='string')))throw Error('Rentang tabel tidak valid.');
+    if(!Number.isInteger(row)||row< -1||!Number.isInteger(column)||column<0)throw Error('Posisi tempel tidak valid.');
+    const width=Math.max(...rows.map(cells=>cells.length));
+    if(!width)throw Error('Rentang tabel kosong.');
+    if((Math.max(0,row)+rows.length)*Math.max(block.headers.length,column+width)>20000)throw Error('Rentang terlalu besar. Tempel maksimal 20.000 sel sekaligus.');
+    while(block.headers.length<column+width)insertColumn(block);
+    const bodyStart=Math.max(0,row),bodyRows=rows.length-(row===-1?1:0);
+    while(block.rows.length<bodyStart+bodyRows)insertRow(block);
+    rows.forEach((cells,r)=>Array.from({length:width},(_,c)=>cells[c]??'').forEach((value,c)=>{
+      if(row===-1&&r===0)block.headers[column+c]=value;
+      else block.rows[bodyStart+r-(row===-1?1:0)][column+c]=value;
+    }));
+    return {rows:rows.length,columns:width};
+  }
+  globalThis.editorTable={insertRow,insertColumn,parseTSV,parseClipboard,pasteRange};
+})();

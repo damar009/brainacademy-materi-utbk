@@ -2,6 +2,7 @@
 (function () {
   const codec=globalThis.editorDocument,$=id=>document.getElementById(id);
   let active=0,pageInfo=false,mode='visual',markdownDirty=false,previewOpen=false,history=[],needsReveal=false,previewTimer,previewFrame=null,previewReady=false,previewPacket=null,previewRequest=0;
+  let restoringFocus=false;
   let importTarget=null,importCandidate=null,importSource='',fileVersion=0,newPageResolve=null;
   const homeGroups=['Judul kartu dan label','Sumber informasi','Kerangka tes','Peta tes','Gambar Beranda'];
   function kind(){const route=catalog.parse(selectedId);return selectedId==='beranda'?'home':route?.slot&&data?.category==='materi'?'section':route?.slot&&Array.isArray(data?.questions)?'question':'overview'}
@@ -11,6 +12,7 @@
   function resizeTitles(){for(const field of visual.querySelectorAll('[data-autosize]')){field.style.height='auto';field.style.height=Math.max(field.scrollHeight+2,40)+'px'}}
   function revealActive(){const list=$('section-outline'),button=list.querySelector('[aria-current="true"]');if(!button)return;const row=button.getBoundingClientRect(),box=list.getBoundingClientRect();if(row.top<box.top)list.scrollTop-=box.top-row.top+4;else if(row.bottom>box.bottom)list.scrollTop+=row.bottom-box.bottom+4}
   function checkpoint(){if(!data)return;const value=JSON.stringify({data,active,pageInfo});if(history.at(-1)!==value){history.push(value);if(history.length>25)history.shift()}$('workspace-undo').disabled=!history.length}
+  function restoreFocus(field){restoringFocus=true;try{field?.focus({preventScroll:true})}finally{restoringFocus=false}}
   function capture(){return entries()[active]}
   function afterAction(previous,{action,kind:actionKind,i}){
     needsReveal=true;if(action==='add-section'||action==='add-question')pageInfo=false;
@@ -114,7 +116,7 @@
     const titleObserver=new ResizeObserver(entries=>{const width=entries[0]?.contentRect.width;if(width!==lastWidth){lastWidth=width;resizeTitles()}});
     titleObserver.observe(visual);
   }
-  visual.addEventListener('focusin',event=>{if(event.target.matches('[data-path],[data-table-setting]'))checkpoint()});
+  visual.addEventListener('focusin',event=>{if(!restoringFocus&&event.target.matches('[data-path],[data-table-setting]'))checkpoint()});
   editor.addEventListener('focusin',checkpoint);$('markdown-editor').addEventListener('focusin',checkpoint);
   $('markdown-editor').addEventListener('input',()=>{markdownDirty=true;markDirty();$('markdown-status').textContent='Perubahan Markdown belum diterapkan.'});
   $('markdown-apply').addEventListener('click',()=>{if(commit()){render();message('Markdown diterapkan. Simpan perubahan untuk memperbarui website.')}});
@@ -159,6 +161,6 @@
   $('new-page-form').addEventListener('submit',event=>{event.preventDefault();const title=$('new-page-name').value.trim();if(!title){$('new-page-name').focus();return}const resolve=newPageResolve;newPageResolve=null;$('new-page-dialog').close();resolve?.(title)});
   $('new-page-cancel').addEventListener('click',()=>$('new-page-dialog').close());
   $('new-page-dialog').addEventListener('close',()=>{const resolve=newPageResolve;newPageResolve=null;resolve?.(null)});
-  globalThis.editorWorkspace={index:()=>isPageInfo()?-1:active,isPageInfo,checkpoint,capture,afterAction,changed,sync,commit,loaded,requestNewPage};
+  globalThis.editorWorkspace={index:()=>isPageInfo()?-1:active,isPageInfo,checkpoint,restoreFocus,capture,afterAction,changed,sync,commit,loaded,requestNewPage};
   if(data)render();
 })();

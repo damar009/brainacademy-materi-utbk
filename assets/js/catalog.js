@@ -62,12 +62,13 @@
     }
     return page;
   };
+  const tableColumnLimits={min:40,max:600,default:160};
   const tableLayout = table => {
     const value=table?.layout||{},count=table?.headers?.length||0;
-    return {columnWidths:Array.from({length:count},(_,i)=>Number.isInteger(value.columnWidths?.[i])&&value.columnWidths[i]>=100&&value.columnWidths[i]<=600?value.columnWidths[i]:160),columnAlignments:Array.from({length:count},(_,i)=>['left','center','right'].includes(value.columnAlignments?.[i])?value.columnAlignments[i]:'left'),density:value.density==='compact'?'compact':'comfortable',verticalAlign:value.verticalAlign==='middle'?'middle':'top',firstColumnHeader:value.firstColumnHeader!==false,striped:value.striped!==false};
+    return {columnWidths:Array.from({length:count},(_,i)=>Number.isInteger(value.columnWidths?.[i])&&value.columnWidths[i]>=tableColumnLimits.min&&value.columnWidths[i]<=tableColumnLimits.max?value.columnWidths[i]:160),columnAlignments:Array.from({length:count},(_,i)=>['left','center','right'].includes(value.columnAlignments?.[i])?value.columnAlignments[i]:'left'),density:value.density==='compact'?'compact':'comfortable',verticalAlign:value.verticalAlign==='middle'?'middle':'top',firstColumnHeader:value.firstColumnHeader!==false,striped:value.striped!==false};
   };
   const validTableLayout = (value,count) => value===undefined || !!value&&typeof value==='object'&&!Array.isArray(value)
-    && (value.columnWidths===undefined||Array.isArray(value.columnWidths)&&value.columnWidths.length===count&&value.columnWidths.every(n=>Number.isInteger(n)&&n>=100&&n<=600))
+    && (value.columnWidths===undefined||Array.isArray(value.columnWidths)&&value.columnWidths.length===count&&value.columnWidths.every(n=>Number.isInteger(n)&&n>=tableColumnLimits.min&&n<=tableColumnLimits.max))
     && (value.columnAlignments===undefined||Array.isArray(value.columnAlignments)&&value.columnAlignments.length===count&&value.columnAlignments.every(a=>['left','center','right'].includes(a)))
     && (value.density===undefined||['compact','comfortable'].includes(value.density))
     && (value.verticalAlign===undefined||['top','middle'].includes(value.verticalAlign))
@@ -75,5 +76,5 @@
   const navigationDefaults = () => Object.fromEntries(categories.map(category=>[category,true]));
   const navigationVisibility = value => Object.fromEntries(categories.map(category=>[category,value?.[category]!==false]));
   const validNavigation = value => !!value && typeof value==='object' && !Array.isArray(value) && Object.keys(value).length===categories.length && categories.every(category=>typeof value[category]==='boolean');
-  globalThis.learningCatalog={categories,subtests,get,pageId,parse,url,starter,cleanContent,canRemovePage,canonicalId,legacyId,staticPath,navigationDefaults,navigationVisibility,validNavigation,slug,titleId,roles,reviewRoles,validReviewRoles,readerContent,tableLayout,validTableLayout};
+  globalThis.learningCatalog={categories,subtests,get,pageId,parse,url,starter,cleanContent,canRemovePage,canonicalId,legacyId,staticPath,navigationDefaults,navigationVisibility,validNavigation,slug,titleId,roles,reviewRoles,validReviewRoles,readerContent,tableLayout,validTableLayout,tableColumnLimits};
 })();
