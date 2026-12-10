@@ -236,14 +236,19 @@ html.full-preview-open{overflow:hidden}
 .sheet-tool-group{padding-right:6px;border-right:1px solid #dce5ed}
 .table-axis-toolbar button[data-action^="remove-"]{color:#a23f46}
 .table-axis-toolbar button:disabled{opacity:.3;cursor:default}
-.table-editor-grid{border-collapse:separate;border-spacing:0;table-layout:fixed;width:max-content;min-width:100%;font:13px/1.55 ui-sans-serif,system-ui,sans-serif;color:#334155}
-.table-editor-grid th,.table-editor-grid td{width:190px;min-width:190px;padding:0;vertical-align:top;border-right:1px solid #e0e6ec;border-bottom:1px solid #e0e6ec;text-align:left;background:#fff}
+.table-editor-grid{border-collapse:separate;border-spacing:0;table-layout:fixed;font:13px/1.55 ui-sans-serif,system-ui,sans-serif;color:#334155}
+.table-editor-grid th,.table-editor-grid td{padding:0;vertical-align:top;border-right:1px solid #e0e6ec;border-bottom:1px solid #e0e6ec;text-align:left;background:#fff}
 .table-editor-grid tr>:first-child{width:44px;min-width:44px;position:sticky;left:0;z-index:2;text-align:center;background:#f4f6f9}
 .table-editor-grid thead{position:sticky;top:0;z-index:3}
 .table-editor-grid .sheet-axis-row th{height:30px;background:#eef2f6}
 .table-editor-grid .sheet-axis-row th:first-child{z-index:4}
 .table-editor-grid [data-table-select-axis]{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;min-height:30px;padding:5px;border:0;border-radius:0;background:transparent;color:#66788e;font:600 11px/1.5 ui-sans-serif,system-ui,sans-serif;cursor:pointer}
-.table-editor-grid [data-table-select-axis] span{font-size:10px;opacity:.5}
+.table-editor-grid .sheet-axis-row th:not(:first-child){position:relative}
+.table-editor-grid .sheet-column-resize{position:absolute;top:0;right:-4px;bottom:0;width:9px;z-index:5;cursor:col-resize;touch-action:none;user-select:none}
+.table-editor-grid .sheet-column-resize::after{content:"";position:absolute;inset:0 3px;background:transparent}
+.table-editor-grid .sheet-column-resize:hover::after,.table-editor-grid .sheet-column-resize:focus-visible::after{background:#558bd2}
+.table-editor.is-resizing-column,.table-editor.is-resizing-column *{cursor:col-resize!important;user-select:none!important}
+.table-editor-grid tbody [data-table-select-axis="row"]{position:absolute;inset:0;height:100%;align-items:flex-start;padding-top:10px}
 .table-editor-grid [data-table-select-axis]:hover{background:#e1eaf5;color:#245b96}
 .table-editor-grid [data-table-select-axis][aria-pressed="true"]{background:#dceafd;color:#255f9f;box-shadow:inset 0 -2px #6096d7}
 .table-editor-grid .sheet-heading-row td{background:#f8fafd}

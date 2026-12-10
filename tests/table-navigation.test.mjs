@@ -24,11 +24,13 @@ test('JSON import validates table settings and preserves layout through round tr
  }
 });
 test('table row and column operations keep cells and layout arrays aligned',()=>{
- const c={structuredClone,data:{sections:[{content:[structuredClone(table)]}]} };vm.createContext(c);vm.runInContext(catalog+'\n'+tableTools,c);c.catalog=c.learningCatalog;
- vm.runInContext(editor.slice(editor.indexOf('function tableForm('),editor.indexOf('function blockForm('))+'\n'+editor.slice(editor.indexOf('function getTarget('),editor.indexOf('function applyField(')),c);
+ const c={structuredClone,selectedId:'pk/materi/konsep',data:{sections:[{content:[structuredClone(table)]}]} };vm.createContext(c);vm.runInContext(catalog+'\n'+tableTools,c);c.catalog=c.learningCatalog;
+ vm.runInContext(editor.slice(editor.indexOf('// Editor column widths'),editor.indexOf('function blockForm('))+'\n'+editor.slice(editor.indexOf('function getTarget('),editor.indexOf('function applyField(')),c);
  const invoke=(action,index=0)=>c.tableAction({dataset:{action,index:String(index),target:'sections.0.content.0'}});
+ vm.runInContext("tableEditorView('sections.0.content.0',3).widths=[240,110,300]",c);
  invoke('add-table-column');invoke('add-table-row');let b=c.data.sections[0].content[0];assert.equal(b.headers.length,4);assert.equal(b.rows.length,2);assert.equal(b.rows[1].length,4);assert.equal(b.layout.columnWidths.length,4);
- invoke('remove-table-column',1);assert.deepEqual(b.rows[0],['Pasti benar','Semua syarat terpenuhi.','']);assert.equal(b.layout.columnAlignments.length,3);
+ invoke('remove-table-column',1);assert.deepEqual(b.rows[0],['Pasti benar','Semua syarat terpenuhi.','']);assert.equal(b.layout.columnAlignments.length,3);assert.deepEqual(JSON.parse(vm.runInContext("JSON.stringify(tableEditorView('sections.0.content.0').widths)",c)),[240,300,190]);
+ c.tableAction({dataset:{action:'move-table-column',index:'0',direction:'1',target:'sections.0.content.0'}});assert.deepEqual(JSON.parse(vm.runInContext("JSON.stringify(tableEditorView('sections.0.content.0').widths)",c)),[300,240,190]);assert.equal(JSON.stringify(b).includes('240'),false);
  invoke('remove-table-row',1);assert.equal(b.rows.length,1);
 });
 test('category navigation provides page dropdowns for the selected subtest and keeps hidden categories hidden',()=>{

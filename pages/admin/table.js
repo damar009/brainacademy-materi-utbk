@@ -30,6 +30,42 @@
       const height=Math.max(38,...fields.map(field=>field.scrollHeight));fields.forEach(field=>{field.style.height=height+'px'});
     }
   }
+  function applyEditorWidths(root,widths){
+    const grid=root.querySelector('.table-editor-grid');
+    grid.querySelectorAll('[data-editor-column]').forEach((column,i)=>{column.style.width=widths[i]+'px'});
+    grid.style.width=(44+widths.reduce((sum,width)=>sum+width,0))+'px';
+    root.querySelectorAll('[data-table-resize-column]').forEach((handle,i)=>handle.setAttribute('aria-valuenow',String(widths[i])));
+    resizeCells(root);
+  }
+  function bindColumnResize(container,widthsFor){
+    let drag=null;
+    const handleFor=event=>event.target.closest('[data-table-resize-column]');
+    const setWidth=(root,widths,index,width)=>{widths[index]=Math.max(40,Math.min(1200,Math.round(width)));applyEditorWidths(root,widths)};
+    const finish=(event,cancel=false)=>{
+      if(!drag||event.pointerId!==drag.pointerId)return;
+      const current=drag;drag=null;
+      if(cancel)setWidth(current.root,current.widths,current.index,current.startWidth);
+      current.root.classList.remove('is-resizing-column');
+      if(current.handle.hasPointerCapture(current.pointerId))current.handle.releasePointerCapture(current.pointerId);
+    };
+    container.addEventListener('pointerdown',event=>{
+      const handle=handleFor(event);if(!handle||event.button!==0||drag)return;
+      event.preventDefault();const root=handle.closest('.table-editor'),widths=widthsFor(root),index=Number(handle.dataset.tableResizeColumn);
+      drag={handle,root,widths,index,startX:event.clientX,startWidth:widths[index],pointerId:event.pointerId};
+      handle.focus({preventScroll:true});handle.setPointerCapture(event.pointerId);root.classList.add('is-resizing-column');
+    });
+    container.addEventListener('pointermove',event=>{if(!drag||event.pointerId!==drag.pointerId)return;setWidth(drag.root,drag.widths,drag.index,drag.startWidth+event.clientX-drag.startX)});
+    container.addEventListener('pointerup',event=>finish(event));
+    container.addEventListener('pointercancel',event=>finish(event,true));
+    container.addEventListener('lostpointercapture',event=>finish(event));
+    container.addEventListener('dblclick',event=>{const handle=handleFor(event);if(!handle)return;event.preventDefault();const root=handle.closest('.table-editor');setWidth(root,widthsFor(root),Number(handle.dataset.tableResizeColumn),190)});
+    container.addEventListener('keydown',event=>{
+      const handle=handleFor(event);if(!handle||!['ArrowLeft','ArrowRight','Home','Escape'].includes(event.key))return;
+      if(event.key==='Escape'){if(drag)finish({pointerId:drag.pointerId},true);return;}
+      event.preventDefault();const root=handle.closest('.table-editor'),widths=widthsFor(root),index=Number(handle.dataset.tableResizeColumn);
+      setWidth(root,widths,index,event.key==='Home'?190:widths[index]+(event.key==='ArrowLeft'?-1:1)*(event.shiftKey?1:10));
+    });
+  }
   function parseTSV(input){
     const text=String(input).replace(/\r\n?/g,'\n'),rows=[];
     let row=[],cell='',quoted=false,atStart=true;
@@ -86,5 +122,5 @@
     }));
     return {rows:rows.length,columns:width};
   }
-  globalThis.editorTable={insertRow,insertColumn,columnLabel,moveRow,moveColumn,resizeCells,parseTSV,parseClipboard,pasteRange};
+  globalThis.editorTable={insertRow,insertColumn,columnLabel,moveRow,moveColumn,resizeCells,applyEditorWidths,bindColumnResize,parseTSV,parseClipboard,pasteRange};
 })();
