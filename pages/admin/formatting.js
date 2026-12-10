@@ -5,9 +5,9 @@
   const opened=new Set();
   let activeField=null,guideTrigger=null,previewTimers=new WeakMap();
   const fieldId=path=>'format-'+path.replace(/[^a-zA-Z0-9_-]/g,'-');
-  function field(label,value,path){
+  function field(label,value,path,{paragraph=false}={}){
     const id=fieldId(path),isOptions=path.endsWith('.optionsText');
-    return `<div class="form-field format-field" data-format-path="${esc(path)}"><label for="${id}">${esc(label)}</label><div class="format-tools" role="toolbar" aria-label="Format ${esc(label)}"><button type="button" data-format-action="bold" aria-label="Bold" title="Bold (Ctrl/Cmd+B)"><b>B</b></button><button type="button" data-format-action="italic" aria-label="Italic" title="Italic (Ctrl/Cmd+I)"><i>I</i></button><button type="button" data-format-action="strike" aria-label="Strikethrough" title="Strikethrough"><s>S</s></button><button type="button" data-format-action="clear">Hapus format</button><button type="button" data-writing-guide="format" aria-label="Bantuan format teks" title="Panduan format">?</button></div><textarea id="${id}" data-path="${esc(path)}" data-format-editor ${isOptions?'data-format-options':''} rows="3" aria-describedby="${id}-hint">${esc(value)}</textarea><small id="${id}-hint" class="format-hint">${isOptions?'Satu opsi per baris. ':''}Pilih teks, lalu gunakan toolbar. Penanda format terlihat di kolom ini.</small><button type="button" class="format-preview-toggle" data-format-preview aria-expanded="false" aria-controls="${id}-preview">Lihat pratinjau</button><section class="format-preview" id="${id}-preview" aria-label="Pratinjau ${esc(label)}" hidden><strong class="format-preview-label">Pratinjau</strong><div class="format-preview-body"></div><small class="format-preview-status" role="status"></small></section></div>`;
+    return `<div class="form-field format-field${paragraph?' format-field--paragraph':''}"${paragraph?' data-format-blocks':''} data-format-path="${esc(path)}"><label for="${id}">${esc(label)}</label><div class="format-tools" role="toolbar" aria-label="Format ${esc(label)}">${paragraph?`<label class="paragraph-style-label"><span>Format baris</span><select data-paragraph-style aria-label="Format baris"><option value="paragraph">Teks biasa</option><option value="bullet">• Poin</option><option value="number">1. Angka</option><option value="letter">a. Huruf</option></select></label><button type="button" data-format-action="outdent" title="Kurangi tingkat subpoin" aria-label="Kurangi tingkat subpoin">← Tingkat</button><button type="button" data-format-action="indent" title="Jadikan subpoin" aria-label="Jadikan subpoin">Tingkat →</button><span class="format-tool-divider" aria-hidden="true"></span>`:''}<button type="button" data-format-action="bold" aria-label="Bold" title="Bold (Ctrl/Cmd+B)"><b>B</b></button><button type="button" data-format-action="italic" aria-label="Italic" title="Italic (Ctrl/Cmd+I)"><i>I</i></button><button type="button" data-format-action="strike" aria-label="Strikethrough" title="Strikethrough"><s>S</s></button><button type="button" data-format-action="clear">Hapus format</button><button type="button" data-writing-guide="format" aria-label="Bantuan format teks" title="Panduan format">?</button></div><textarea id="${id}" data-path="${esc(path)}" data-format-editor ${isOptions?'data-format-options':''} rows="3" aria-describedby="${id}-hint">${esc(value)}</textarea><small id="${id}-hint" class="format-hint">${paragraph?'Pilih baris, lalu pilih format daftar. Gunakan Tingkat → untuk subpoin dan ← Tingkat untuk kembali. ':isOptions?'Satu opsi per baris. ':''}Pilih teks untuk mengatur formatnya.</small><button type="button" class="format-preview-toggle" data-format-preview aria-expanded="false" aria-controls="${id}-preview">Lihat pratinjau</button><section class="format-preview" id="${id}-preview" aria-label="Pratinjau ${esc(label)}" hidden><strong class="format-preview-label">Pratinjau</strong><div class="format-preview-body"></div><small class="format-preview-status" role="status"></small></section></div>`;
   }
   function updatePreview(wrapper){
     const panel=wrapper.querySelector('.format-preview');if(panel.hidden)return;
@@ -17,12 +17,13 @@
     if(input.hasAttribute('data-format-options')){
       const options=value.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
       body.innerHTML=options.length?`<ol type="A">${options.map(option=>`<li>${format.inline(option)}</li>`).join('')}</ol>`:'<span class="format-preview-empty">Belum ada pilihan jawaban.</span>';
-    }else body.innerHTML=value?format.inline(value):'<span class="format-preview-empty">Teks akan tampil di sini.</span>';
+    }else body.innerHTML=value?(wrapper.hasAttribute('data-format-blocks')?format.blocks(value):format.inline(value)):'<span class="format-preview-empty">Teks akan tampil di sini.</span>';
     clearTimeout(previewTimers.get(wrapper));
     previewTimers.set(wrapper,setTimeout(()=>format.renderMath(body).catch(()=>{if(body.isConnected)status.textContent='Rumus belum dapat ditampilkan. Periksa koneksi lalu buka ulang pratinjau.'}),150));
   }
   function refresh(){
     for(const wrapper of visual.querySelectorAll('.format-field')){
+      syncListStyle(wrapper.querySelector('[data-format-editor]'));
       if(opened.has(wrapper.dataset.formatPath)){
         wrapper.querySelector('.format-preview').hidden=false;
         const button=wrapper.querySelector('[data-format-preview]');button.setAttribute('aria-expanded','true');button.textContent='Tutup pratinjau';updatePreview(wrapper);
@@ -30,20 +31,28 @@
     }
   }
   function apply(input,action){
-    const result=format.edit(input.value,input.selectionStart,input.selectionEnd,action);
+    const result=action==='continue-list'?format.continueList(input.value,input.selectionStart,input.selectionEnd):['paragraph','bullet','number','letter','indent','outdent'].includes(action)?format.editLines(input.value,input.selectionStart,input.selectionEnd,action):format.edit(input.value,input.selectionStart,input.selectionEnd,action);
+    if(!result)return;
     if(result.error){const hint=input.closest('.format-field').querySelector('.format-hint');hint.textContent=result.error;hint.setAttribute('role','status');return;}
-    const hint=input.closest('.format-field').querySelector('.format-hint');hint.textContent=(input.hasAttribute('data-format-options')?'Satu opsi per baris. ':'')+'Pilih teks, lalu gunakan toolbar. Penanda format terlihat di kolom ini.';
+    const hint=input.closest('.format-field').querySelector('.format-hint');hint.removeAttribute('role');hint.textContent=(input.hasAttribute('data-format-options')?'Satu opsi per baris. ':'')+(input.closest('[data-format-blocks]')?'Pilih baris untuk daftar. Gunakan tombol Tingkat untuk subpoin.':'Pilih teks, lalu gunakan toolbar. Penanda format terlihat di kolom ini.');
     input.focus();
     // setRangeText preserves the textarea's scroll position and dispatching input updates the existing data model.
     input.setRangeText(result.value,0,input.value.length,'preserve');
     input.setSelectionRange(result.start,result.end);
-    input.dispatchEvent(new Event('input',{bubbles:true}));
+    input.dispatchEvent(new Event('input',{bubbles:true}));syncListStyle(input);
   }
+  function syncListStyle(input){
+    const select=input.closest('.format-field')?.querySelector('[data-paragraph-style]');if(!select)return;
+    const start=input.selectionStart===0?0:input.value.lastIndexOf('\n',input.selectionStart-1)+1;
+    select.value=format.listLine(input.value.slice(start).split('\n')[0])?.style||'paragraph';
+  }
+  visual.addEventListener('change',event=>{if(!event.target.matches('[data-paragraph-style]'))return;apply(event.target.closest('.format-field').querySelector('[data-format-editor]'),event.target.value)});
+  for(const name of ['click','keyup','select'])visual.addEventListener(name,event=>{if(event.target.matches('[data-format-editor]'))syncListStyle(event.target)});
   visual.addEventListener('focusin',event=>{
     const wrapper=event.target.closest('.format-field');
     if(activeField&&activeField!==wrapper)activeField.classList.remove('is-active');
     activeField=wrapper;
-    if(wrapper)wrapper.classList.add('is-active');
+    if(wrapper)wrapper.classList.add('is-active');if(event.target.matches('[data-format-editor]'))syncListStyle(event.target);
   });
   visual.addEventListener('focusout',()=>queueMicrotask(()=>{
     if(activeField&&!activeField.contains(document.activeElement)){activeField.classList.remove('is-active');activeField=null;}
@@ -55,15 +64,21 @@
     const toggle=event.target.closest('[data-format-preview]');
     if(toggle){const wrapper=toggle.closest('.format-field'),panel=wrapper.querySelector('.format-preview');panel.hidden=!panel.hidden;toggle.setAttribute('aria-expanded',String(!panel.hidden));toggle.textContent=panel.hidden?'Lihat pratinjau':'Tutup pratinjau';if(panel.hidden)opened.delete(wrapper.dataset.formatPath);else{opened.add(wrapper.dataset.formatPath);updatePreview(wrapper)}}
   });
-  visual.addEventListener('input',event=>{if(event.target.matches('[data-format-editor]'))updatePreview(event.target.closest('.format-field'))});
+  visual.addEventListener('input',event=>{if(event.target.matches('[data-format-editor]')){updatePreview(event.target.closest('.format-field'));syncListStyle(event.target)}});
   visual.addEventListener('keydown',event=>{
+    const input=event.target;
+    if(input.matches('[data-format-editor]')&&input.closest('[data-format-blocks]')&&!event.isComposing&&!event.ctrlKey&&!event.metaKey&&!event.altKey){
+      if(event.key==='Enter'&&!event.shiftKey&&format.continueList(input.value,input.selectionStart,input.selectionEnd)){event.preventDefault();apply(input,'continue-list');return;}
+      const start=input.selectionStart===0?0:input.value.lastIndexOf('\n',input.selectionStart-1)+1;
+      if(event.key==='Tab'&&format.listLine(input.value.slice(start).split('\n')[0])){event.preventDefault();apply(input,event.shiftKey?'outdent':'indent');return;}
+    }
     if(!event.target.matches('[data-format-editor]')||event.isComposing||event.altKey||!(event.ctrlKey||event.metaKey))return;
     const action=({b:'bold',i:'italic'})[event.key.toLowerCase()];if(action){event.preventDefault();apply(event.target,action)}
   });
 
   const guide=document.createElement('dialog');guide.id='writing-guide';guide.setAttribute('aria-labelledby','writing-guide-title');
   guide.innerHTML=String.raw`<div class="writing-guide-header"><h2 id="writing-guide-title">Panduan penulisan</h2><button type="button" id="writing-guide-close" aria-label="Tutup panduan">Tutup</button></div><p>Panduan ini berlaku untuk materi, contoh soal, dan latihan soal. Simpan perubahan halaman setelah selesai mengedit.</p>
-  <details data-guide-section="punctuation" open><summary>Tanda baca di editor visual</summary><p>Ketik kutip satu <code>'</code>, kutip dua <code>"</code>, kutip melengkung <code>“ ” ‘ ’</code>, kurung, titik dua, titik koma, <code>&amp;</code>, <code>&lt;</code>, dan <code>&gt;</code> secara langsung. Editor menangani penyimpanan kutipan secara otomatis.</p><p>Contoh: <code>Ia berkata, "Istilah 'valid' berarti sah."</code></p><p>Tanda hubung <code>-</code> untuk kata seperti <code>sebab-akibat</code>. Tanda pisah <code>—</code> dapat digunakan untuk sisipan kalimat. Tanda tersebut tidak membuat daftar otomatis; gunakan blok Daftar untuk daftar materi.</p><p>Tekan Enter untuk baris baru. Dalam pilihan jawaban, setiap baris menjadi satu opsi. Gunakan blok Daftar dan Tabel yang tersedia untuk struktur materi.</p></details>
+  <details data-guide-section="punctuation" open><summary>Tanda baca di editor visual</summary><p>Ketik kutip satu <code>'</code>, kutip dua <code>"</code>, kutip melengkung <code>“ ” ‘ ’</code>, kurung, titik dua, titik koma, <code>&amp;</code>, <code>&lt;</code>, dan <code>&gt;</code> secara langsung. Editor menangani penyimpanan kutipan secara otomatis.</p><p>Contoh: <code>Ia berkata, "Istilah 'valid' berarti sah."</code></p><p>Tanda hubung <code>-</code> untuk kata seperti <code>sebab-akibat</code>. Tanda pisah <code>—</code> dapat digunakan untuk sisipan kalimat. Untuk daftar materi, gunakan Format baris pada Paragraf: Poin, Angka, atau Huruf. Gunakan tombol Tingkat untuk membuat subpoin.</p><p>Tekan Enter untuk baris baru. Dalam pilihan jawaban, setiap baris menjadi satu opsi. Pada Paragraf, penanda awal baris seperti <code>- </code>, <code>1. </code>, dan <code>a. </code> ditampilkan sebagai daftar. Dua spasi di awal membuat subpoin. Gunakan blok Tabel untuk data berkolom.</p></details>
   <details data-guide-section="format" open><summary>Bold, italic, dan strikethrough</summary><p>Aktifkan kolom teks, seleksi kata atau kalimat, lalu klik tombol format. Klik format yang sama lagi untuk melepas pembungkusnya. Tombol Hapus format membersihkan teks yang dipilih; tanpa seleksi, tombol itu membersihkan seluruh kolom.</p><table><thead><tr><th>Penulisan</th><th>Hasil</th></tr></thead><tbody><tr><td><code>**Kesimpulan utama**</code></td><td><strong>Kesimpulan utama</strong></td></tr><tr><td><code>*istilah asing*</code></td><td><em>istilah asing</em></td></tr><tr><td><code>~~kalimat dibatalkan~~</code></td><td><del>kalimat dibatalkan</del></td></tr><tr><td><code>***sangat penting***</code></td><td><strong><em>sangat penting</em></strong></td></tr></tbody></table><p>Pintasan: Ctrl/Cmd+B untuk bold dan Ctrl/Cmd+I untuk italic. Tanpa seleksi, penanda disisipkan di posisi kursor; ketik teks di tengahnya. Buka Lihat pratinjau di bawah kolom untuk melihat hasil yang diperbarui langsung.</p><p>Untuk bintang atau tilde yang ingin ditampilkan sebagai tanda biasa, tulis <code>\*</code> atau <code>\~</code>. Untuk tanda dolar biasa, tulis <code>\$</code>. Garis bawah <code>_</code> ditampilkan sebagai teks biasa. Kode HTML ditampilkan sebagai teks.</p><p>Format tersedia pada deskripsi, isi paragraf/catatan/definisi, butir daftar, pertanyaan, pilihan jawaban, dan pembahasan. Judul serta kunci jawaban mengikuti penulisan biasa; kunci dipakai untuk penilaian.</p></details>
   <details data-guide-section="math" open><summary>Rumus matematika</summary><p>Di teks biasa, gunakan <code>$x_1^2$</code> untuk rumus sebaris atau <code>$$\frac{1}{2}$$</code> untuk rumus terpisah. Pembatas <code>\( ... \)</code> dan <code>\[ ... \]</code> juga didukung.</p><p>Pada blok Rumus LaTeX, tulis <code>\frac{1}{2}</code> tanpa pembatas dolar. Backslash cukup ditulis satu kali dalam editor visual. Tanda di dalam rumus dipertahankan; seleksi teks di luar rumus untuk memakai toolbar.</p></details>
   <details data-guide-section="json" open><summary>Editor JSON lanjutan</summary><p>Nama properti dan nilai teks memakai kutip dua. Kutip satu tidak dapat menggantikan pembatas string JSON. Tulis <code>\"</code> untuk kutip dua di dalam kalimat, <code>\\</code> untuk satu backslash, dan <code>\n</code> untuk baris baru. Gunakan koma antarproperti atau antaritem, tanpa koma setelah item terakhir.</p><pre><code>{

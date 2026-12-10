@@ -63,6 +63,93 @@
   const inline=value=>output(parse(value));
   const clear=value=>output(parse(value),true);
   const plain=value=>clear(value).replace(/\\([*~_$\\])/g,'$1');
+  // Paragraph lists use text markers, keeping the existing paragraph JSON schema.
+  function listLine(line){
+    const match=/^([ \t]*)([-+*]|\d{1,7}[.)]|[a-zA-Z][.)])(?:[ \t]+(.*)|$)/.exec(line);
+    if(!match)return null;
+    const marker=match[2],style=/^\d/.test(marker)?'number':/^[a-zA-Z]/.test(marker)?'letter':'bullet';
+    return {indent:Math.min(32,match[1].replace(/\t/g,'  ').length),space:match[1],marker,style,text:match[3]||''};
+  }
+  function blocks(value){
+    const text=String(value??'').replace(/\r\n?/g,'\n'),lines=text.split('\n'),mathLines=new Set();
+    // A displayed formula is a single token: its internal lines are never lists.
+    for(let i=0,line=0;i<text.length;){
+      const math=mathAt(text,i);
+      if(math){const count=(math.match(/\n/g)||[]).length;if(count)for(let n=line;n<=line+count;n++)mathLines.add(n);line+=count;i+=math.length;}
+      else {if(text[i]==='\n')line++;i+=text[i]==='\\'?2:1;}
+    }
+    const tokens=[];
+    for(let i=0;i<lines.length;i++){
+      if(mathLines.has(i)){let raw=lines[i];while(mathLines.has(i+1))raw+='\n'+lines[++i];tokens.push({raw,list:null});}
+      else tokens.push({raw:lines[i],list:listLine(lines[i])});
+    }
+    function group(start){
+      const first=tokens[start].list,{indent,style}=first,tag=style==='bullet'?'ul':'ol';
+      const type=style==='letter'?(/[A-Z]/.test(first.marker)?'A':'a'):null;
+      const initial=style==='number'?Math.max(1,Math.min(1000000,parseInt(first.marker))):style==='letter'?first.marker.toLowerCase().charCodeAt(0)-96:1;
+      let html=`<${tag} class="material-list"${type?` type="${type}"`:''}${initial!==1?` start="${initial}"`:''}>`,i=start;
+      while(i<tokens.length){
+        const token=tokens[i];if(!token.list||token.list.indent!==indent||token.list.style!==style)break;
+        html+='<li>'+inline(token.list.text);i++;
+        while(i<tokens.length){
+          const next=tokens[i],spaces=next.raw.match(/^[ \t]*/)[0].replace(/\t/g,'  ').length;
+          if(next.list&&next.list.indent>indent){const child=group(i);html+=child.html;i=child.next;}
+          else if(!next.list&&next.raw.trim()&&spaces>indent){html+='<br>'+inline(next.raw.trimStart());i++;}
+          else break;
+        }
+        html+='</li>';
+      }
+      return {html:html+`</${tag}>`,next:i};
+    }
+    let html='',paragraph=[];
+    const flush=()=>{if(paragraph.length){html+='<p>'+inline(paragraph.join('\n'))+'</p>';paragraph=[];}};
+    for(let i=0;i<tokens.length;){
+      if(tokens[i].list){flush();const list=group(i);html+=list.html;i=list.next;}
+      else {if(!tokens[i].raw.trim())flush();else paragraph.push(tokens[i].raw);i++;}
+    }
+    flush();return html;
+  }
+  function editLines(value,start,end,action){
+    const text=String(value),from=start===0?0:text.lastIndexOf('\n',start-1)+1;
+    let to=text.indexOf('\n',Math.max(start,end>start&&text[end-1]==='\n'?end-1:end));if(to<0)to=text.length;
+    for(let i=0;i<text.length;){const math=mathAt(text,i);if(math){if(math.includes('\n')&&i<to&&i+math.length>from)return {value:text,start,end,error:'Pilih teks di luar rumus terpisah untuk mengatur daftar.'};i+=math.length;}else i++;}
+    const counters=new Map();
+    const changed=text.slice(from,to).split('\n').map(line=>{
+      const item=listLine(line),space=item?.space||line.match(/^[ \t]*/)[0],body=item?item.text:line.trimStart();
+      if(action==='paragraph')return body;
+      if(action==='indent'||action==='outdent'){
+        if(!item)return line;
+        return (action==='indent'?'  '+space:space.replace(/^(?:\t| {1,2})/,''))+item.marker+' '+body;
+      }
+      if(!body&&from!==to)return line;
+      const n=(counters.get(space)||0)+1;counters.set(space,n);
+      for(const key of counters.keys())if(key.length>space.length)counters.delete(key);
+      const marker=action==='number'?n+'.':action==='letter'?String.fromCharCode(97+(n-1)%26)+'.':'-';
+      return space+marker+' '+body;
+    }).join('\n');
+    const result=text.slice(0,from)+changed+text.slice(to),caret=start===end;
+    return {value:result,start:caret?Math.max(from,Math.min(from+changed.length,start+changed.length-(to-from))):from,end:caret?Math.max(from,Math.min(from+changed.length,start+changed.length-(to-from))):from+changed.length};
+  }
+  function listText(block){
+    const label=value=>String(value||'').replace(/[\\*~]/g,'\\$&');
+    const line=item=>(item.label?'**'+label(item.label)+'** ':'')+(item.text||'');
+    return (block.items||[]).map((item,i)=>{
+      const marker=block.style==='number'?(i+1)+'.':block.style==='letter'?String.fromCharCode(65+i%26)+'.':'-';
+      return marker+' '+line(item).replace(/\n/g,'\n  ')+(item.details||[]).map(detail=>'\n  - '+line(detail).replace(/\n/g,'\n    ')).join('');
+    }).join('\n');
+  }
+  function continueList(value,start,end){
+    const text=String(value),from=start===0?0:text.lastIndexOf('\n',start-1)+1,to=text.indexOf('\n',start),line=text.slice(from,to<0?text.length:to),item=listLine(line);
+    if(!item||start<from+item.space.length+item.marker.length)return null;
+    const guarded=editLines(text,start,end,'indent');if(guarded.error)return guarded;
+    if(!item.text.trim()){
+      const replacement=item.space.length?item.space.replace(/^(?:\t| {1,2})/,'')+item.marker+' ':'';
+      return {value:text.slice(0,from)+replacement+text.slice(to<0?text.length:to),start:from+replacement.length,end:from+replacement.length};
+    }
+    const marker=item.style==='number'?(parseInt(item.marker)+1)+'.':item.style==='letter'?String.fromCharCode(item.marker.charCodeAt(0)+(/[zZ]/.test(item.marker)?-25:1))+'.':item.marker;
+    const addition='\n'+item.space+marker+' ',caret=start+addition.length;
+    return {value:text.slice(0,start)+addition+text.slice(end),start:caret,end:caret};
+  }
   function edit(value,start,end,action) {
     const text=String(value), marker=({bold:'**',italic:'*',strike:'~~'})[action];
     // Formatting a partial formula would alter its operators or LaTeX commands.
@@ -129,5 +216,5 @@
     if(!root.isConnected)return;
     globalThis.renderMathInElement(root,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false},{left:'$',right:'$',display:false}],throwOnError:false,trust:false,ignoredClasses:['format-literal']});
   }
-  globalThis.contentFormat={escape,inline,clear,plain,edit,renderMath};
+  globalThis.contentFormat={escape,inline,clear,plain,edit,blocks,listLine,editLines,listText,continueList,renderMath};
 })();

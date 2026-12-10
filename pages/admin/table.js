@@ -37,7 +37,14 @@
     root.querySelectorAll('[data-table-resize-column]').forEach((handle,i)=>handle.setAttribute('aria-valuenow',String(widths[i])));
     resizeCells(root);
   }
-  function bindColumnResize(container,widthsFor){
+  const widthsKey=(page,path)=>'brainacademy.editor-columns.v1:'+page+':'+path;
+  function readEditorWidths(page,path){
+    try{const widths=JSON.parse(globalThis.localStorage.getItem(widthsKey(page,path)));return Array.isArray(widths)&&widths.length<=2000&&widths.every(width=>Number.isInteger(width)&&width>=40&&width<=1200)?widths:[];}catch{return [];}
+  }
+  function saveEditorWidths(page,path,widths){
+    try{globalThis.localStorage.setItem(widthsKey(page,path),JSON.stringify(widths));}catch{/* Editing also works when browser storage is unavailable. */}
+  }
+  function bindColumnResize(container,widthsFor,remember=()=>{}){
     let drag=null;
     const handleFor=event=>event.target.closest('[data-table-resize-column]');
     const setWidth=(root,widths,index,width)=>{widths[index]=Math.max(40,Math.min(1200,Math.round(width)));applyEditorWidths(root,widths)};
@@ -45,6 +52,7 @@
       if(!drag||event.pointerId!==drag.pointerId)return;
       const current=drag;drag=null;
       if(cancel)setWidth(current.root,current.widths,current.index,current.startWidth);
+      else remember(current.root,current.widths);
       current.root.classList.remove('is-resizing-column');
       if(current.handle.hasPointerCapture(current.pointerId))current.handle.releasePointerCapture(current.pointerId);
     };
@@ -58,12 +66,13 @@
     container.addEventListener('pointerup',event=>finish(event));
     container.addEventListener('pointercancel',event=>finish(event,true));
     container.addEventListener('lostpointercapture',event=>finish(event));
-    container.addEventListener('dblclick',event=>{const handle=handleFor(event);if(!handle)return;event.preventDefault();const root=handle.closest('.table-editor');setWidth(root,widthsFor(root),Number(handle.dataset.tableResizeColumn),190)});
+    container.addEventListener('dblclick',event=>{const handle=handleFor(event);if(!handle)return;event.preventDefault();const root=handle.closest('.table-editor'),widths=widthsFor(root);setWidth(root,widths,Number(handle.dataset.tableResizeColumn),190);remember(root,widths)});
     container.addEventListener('keydown',event=>{
       const handle=handleFor(event);if(!handle||!['ArrowLeft','ArrowRight','Home','Escape'].includes(event.key))return;
       if(event.key==='Escape'){if(drag)finish({pointerId:drag.pointerId},true);return;}
       event.preventDefault();const root=handle.closest('.table-editor'),widths=widthsFor(root),index=Number(handle.dataset.tableResizeColumn);
       setWidth(root,widths,index,event.key==='Home'?190:widths[index]+(event.key==='ArrowLeft'?-1:1)*(event.shiftKey?1:10));
+      remember(root,widths);
     });
   }
   function parseTSV(input){
@@ -122,5 +131,5 @@
     }));
     return {rows:rows.length,columns:width};
   }
-  globalThis.editorTable={insertRow,insertColumn,columnLabel,moveRow,moveColumn,resizeCells,applyEditorWidths,bindColumnResize,parseTSV,parseClipboard,pasteRange};
+  globalThis.editorTable={insertRow,insertColumn,columnLabel,moveRow,moveColumn,resizeCells,applyEditorWidths,readEditorWidths,saveEditorWidths,bindColumnResize,parseTSV,parseClipboard,pasteRange};
 })();
