@@ -19,7 +19,7 @@ test('JSON import validates table settings and preserves layout through round tr
  const c={structuredClone};vm.createContext(c);vm.runInContext(catalog+'\n'+codec,c);
  const page={title:'Tabel',description:'',category:'materi',sections:[{heading:'Konsep',content:[{...table,layout:{columnWidths:[160,120,280],columnAlignments:['left','center','left']}}]}]};
  assert.deepEqual(c.editorDocument.prepare('pk/materi/konsep',page),page);
- for(const layout of [{columnWidths:[20,120,280]},{columnWidths:[160]},{columnAlignments:['left','middle','right']},{density:'huge'},{firstColumnHeader:'yes'}]){
+ for(const layout of [{columnWidths:[9,120,280]},{columnWidths:[160]},{columnAlignments:['left','middle','right']},{density:'huge'},{firstColumnHeader:'yes'}]){
   const invalid=structuredClone(page);invalid.sections[0].content[0].layout=layout;assert.throws(()=>c.editorDocument.prepare('pk/materi/konsep',invalid),/pengaturan tabel/);
  }
 });

@@ -196,22 +196,13 @@ html.full-preview-open{overflow:hidden}
 
 
 /* Tables occupy the full block width and have independent horizontal scrolling. */
-.table-editor{grid-column:1/-1;min-width:0;max-width:100%}
-.table-editor-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.table-editor{grid-column:1/-1;min-width:0;max-width:100%;border:1px solid #d7e1e9;border-radius:10px;background:#fff;overflow:hidden}
+.table-editor-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px}
 .table-editor-toolbar>strong{font-size:12px;color:#476747}
-.table-editor-hint{font-size:12px;line-height:1.6;color:#637785;margin:10px 0}
-.table-editor-scroll{max-width:100%;overflow:auto;border:1px solid #d3e0db;border-radius:9px;background:#fff;scrollbar-width:thin}
-.table-editor-grid{border-collapse:collapse;table-layout:fixed;width:max-content;min-width:100%;font-size:12px}
-.table-editor-grid th,.table-editor-grid td{width:200px;min-width:200px;padding:9px;vertical-align:top;border-right:1px solid #dce6df;border-bottom:1px solid #dce6df}
-.table-editor-grid tr>:first-child{width:62px;min-width:62px;text-align:center;background:#f2f6f1}
-.table-editor-grid th{background:#edf4e9;font-weight:600}
-.table-editor-grid tbody th>span{display:block;margin:4px 0 12px;color:#5b7259}
-.table-editor-grid textarea{display:block;box-sizing:border-box;width:100%;min-width:0;min-height:80px!important;resize:vertical;border:1px solid #d3dfd3;border-radius:6px;padding:9px;font:13px/1.6 Quicksand,sans-serif;background:#fff;color:#29446f}
-.table-editor-grid thead textarea{font-weight:700;min-height:56px!important}
-.table-editor-grid button{font:inherit;font-size:11px;padding:5px 7px;min-height:30px;border:1px solid #e5caca;border-radius:6px;background:#fff;color:#91464b;margin-top:6px;cursor:pointer}
-.table-editor-grid button:disabled{opacity:.4;cursor:default}
+.table-editor-hint{font-size:11px;line-height:1.6;color:#64748b;margin:0;padding:10px 14px;border-top:1px solid #e2e8ef}
+.table-editor-scroll{max-width:100%;max-height:480px;overflow:auto;background:#fff;scrollbar-width:thin;overscroll-behavior:contain}
 .table-editor>.admin-add{margin-top:12px}
-.table-layout-settings{margin-top:18px;padding-top:16px;border-top:1px solid #dce5d5}
+.table-layout-settings{margin:0;padding:12px 14px;border-top:1px solid #e2e8ef}
 .table-layout-settings>summary{cursor:pointer;font-size:13px;font-weight:700;color:#3f6141}
 .table-layout-settings p{font-size:12px;line-height:1.7;color:#5d7361}
 .table-layout-check{display:flex;align-items:center;gap:9px;font-size:12px;line-height:1.5}
@@ -232,10 +223,33 @@ html.full-preview-open{overflow:hidden}
 .content-editor-page :is(button,input,textarea,select,summary):focus-visible{outline:3px solid #73acd5;outline-offset:2px}
 @media(max-width:700px){.workspace-tools{align-items:flex-start}.workspace-tools>span{width:100%}.content-editor-page .workspace-tools>div{justify-content:flex-start}.workspace-modebar .workspace-view-actions{margin-left:0;width:100%}.content-editor-page .workspace-content-block{padding:14px}.table-column-settings{grid-template-columns:minmax(0,1fr)}.table-editor-grid textarea{font-size:16px}.table-layout-settings>.field-grid{grid-template-columns:minmax(0,1fr)}.content-editor-page .editor-bottom{padding:12px 16px}.content-editor-page #editor-status{flex-basis:180px;font-size:12px}}
 /* Override the legacy JSON textarea height for individual table cells. */
-.content-editor-page .table-editor-grid textarea{height:96px}
-.content-editor-page .table-editor-grid thead textarea{height:64px}
-.table-editor-grid tr>:first-child{width:88px;min-width:88px}
-.table-axis-actions{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;margin-top:6px}
-.table-axis-actions button{margin:0}
-.table-axis-actions button[data-action^="insert-"]{color:#315f86;border-color:#bed3e4;background:#f4f9fd}
-.table-axis-actions--row{flex-direction:column}
+
+/* Spreadsheet grid: compact cells and one context toolbar instead of per-cell controls. */
+.table-editor-toolbar>div:first-child{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:#334155}
+.sheet-size{font-size:11px;color:#64748b;background:#f1f5f9;padding:4px 7px;border-radius:5px}
+.sheet-add-actions,.sheet-tool-group{display:flex;align-items:center;gap:4px}
+.sheet-add-actions button,.table-axis-toolbar button{font:600 11px/1.4 ui-sans-serif,system-ui,sans-serif;min-height:30px;padding:6px 9px;border:1px solid transparent;border-radius:5px;background:transparent;color:#475569;cursor:pointer;white-space:nowrap}
+.sheet-add-actions button{border-color:#dce5ed;background:#fff;color:#315c80}
+.sheet-add-actions button:hover,.table-axis-toolbar button:hover:enabled{background:#eaf3fd;color:#255c91}
+.table-axis-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:7px 12px;border-block:1px solid #e0e7ee;background:#f7f9fc;min-height:44px}
+.sheet-selection{font:700 11px/1.4 ui-sans-serif,system-ui,sans-serif;color:#315f91;min-width:62px}
+.sheet-tool-group{padding-right:6px;border-right:1px solid #dce5ed}
+.table-axis-toolbar button[data-action^="remove-"]{color:#a23f46}
+.table-axis-toolbar button:disabled{opacity:.3;cursor:default}
+.table-editor-grid{border-collapse:separate;border-spacing:0;table-layout:fixed;width:max-content;min-width:100%;font:13px/1.55 ui-sans-serif,system-ui,sans-serif;color:#334155}
+.table-editor-grid th,.table-editor-grid td{width:190px;min-width:190px;padding:0;vertical-align:top;border-right:1px solid #e0e6ec;border-bottom:1px solid #e0e6ec;text-align:left;background:#fff}
+.table-editor-grid tr>:first-child{width:44px;min-width:44px;position:sticky;left:0;z-index:2;text-align:center;background:#f4f6f9}
+.table-editor-grid thead{position:sticky;top:0;z-index:3}
+.table-editor-grid .sheet-axis-row th{height:30px;background:#eef2f6}
+.table-editor-grid .sheet-axis-row th:first-child{z-index:4}
+.table-editor-grid [data-table-select-axis]{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;min-height:30px;padding:5px;border:0;border-radius:0;background:transparent;color:#66788e;font:600 11px/1.5 ui-sans-serif,system-ui,sans-serif;cursor:pointer}
+.table-editor-grid [data-table-select-axis] span{font-size:10px;opacity:.5}
+.table-editor-grid [data-table-select-axis]:hover{background:#e1eaf5;color:#245b96}
+.table-editor-grid [data-table-select-axis][aria-pressed="true"]{background:#dceafd;color:#255f9f;box-shadow:inset 0 -2px #6096d7}
+.table-editor-grid .sheet-heading-row td{background:#f8fafd}
+.table-editor-grid .sheet-heading-row textarea{font-weight:700;color:#2d4b71}
+.table-editor-grid .sheet-header-label{font:600 9px/38px ui-sans-serif,system-ui,sans-serif;color:#7a8b9c}
+.table-editor-grid td.is-selected-column,.table-editor-grid tr.is-selected-row td{background:#f2f7fe}
+.content-editor-page .table-editor-grid textarea{display:block;box-sizing:border-box;width:100%;min-width:0;height:38px;min-height:38px;padding:9px 10px;margin:0;border:0;border-radius:0;resize:none;overflow:hidden;background:transparent;color:#334155;font:13px/1.55 ui-sans-serif,system-ui,sans-serif;box-shadow:none}
+.content-editor-page .table-editor-grid textarea:focus{outline:2px solid #558bd2;outline-offset:-2px;background:#fff;position:relative;z-index:1}
+@media(max-width:700px){.table-editor-toolbar{padding:10px}.table-axis-toolbar{padding:6px 8px;gap:4px}.sheet-selection{width:100%;padding:2px 3px}.table-editor-hint{padding:9px 10px}.content-editor-page .table-editor-grid textarea{font-size:16px;min-height:42px}.table-editor-scroll{max-height:420px}}

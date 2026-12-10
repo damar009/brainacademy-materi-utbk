@@ -110,10 +110,10 @@
     handleAction({dataset:{action:direction,kind:kind(),i:String(active),j:''}});revealActive();
   });
   $('workspace-add-section').addEventListener('click',()=>{if(!pageLoading&&commit())handleAction({dataset:{action:kind()==='question'?'add-question':'add-section'}})});
-  window.addEventListener('resize',resizeTitles);
+  window.addEventListener('resize',()=>{resizeTitles();globalThis.editorTable?.resizeCells(visual)});
   if(typeof ResizeObserver==='function'){
     let lastWidth=-1;
-    const titleObserver=new ResizeObserver(entries=>{const width=entries[0]?.contentRect.width;if(width!==lastWidth){lastWidth=width;resizeTitles()}});
+    const titleObserver=new ResizeObserver(entries=>{const width=entries[0]?.contentRect.width;if(width!==lastWidth){lastWidth=width;resizeTitles();globalThis.editorTable?.resizeCells(visual)}});
     titleObserver.observe(visual);
   }
   visual.addEventListener('focusin',event=>{if(!restoringFocus&&event.target.matches('[data-path],[data-table-setting]'))checkpoint()});

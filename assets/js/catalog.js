@@ -62,7 +62,7 @@
     }
     return page;
   };
-  const tableColumnLimits={min:40,max:600,default:160};
+  const tableColumnLimits={min:10,max:600,default:160};
   const tableLayout = table => {
     const value=table?.layout||{},count=table?.headers?.length||0;
     return {columnWidths:Array.from({length:count},(_,i)=>Number.isInteger(value.columnWidths?.[i])&&value.columnWidths[i]>=tableColumnLimits.min&&value.columnWidths[i]<=tableColumnLimits.max?value.columnWidths[i]:160),columnAlignments:Array.from({length:count},(_,i)=>['left','center','right'].includes(value.columnAlignments?.[i])?value.columnAlignments[i]:'left'),density:value.density==='compact'?'compact':'comfortable',verticalAlign:value.verticalAlign==='middle'?'middle':'top',firstColumnHeader:value.firstColumnHeader!==false,striped:value.striped!==false};

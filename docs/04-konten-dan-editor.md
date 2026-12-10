@@ -104,7 +104,7 @@ Pratinjau bagian dan laman lengkap menampilkan isi sumber editor tanpa pilihan r
 
 ## Mengatur tabel dan berpindah halaman
 
-Blok Tabel memiliki editor sel. Ubah judul kolom atau isi sel langsung, gunakan **+ Kolom** / **+ Baris**, dan hapus kolom/baris melalui tombolnya. Buka **Tampilan tabel** untuk mengatur lebar tiap kolom (40–600 px), rata teks, jarak isi sel, posisi vertikal, penebalan kolom pertama, dan warna baris bergantian. Pengaturan berlaku hanya untuk tabel itu dan tampil sama pada pratinjau serta laman belajar. Tabel lebar dapat digeser ke samping; kata tidak dipaksa menjadi deretan potongan pendek.
+Blok Tabel memiliki editor sel. Ubah judul kolom atau isi sel langsung, gunakan **+ Kolom** / **+ Baris**, dan hapus kolom/baris melalui tombolnya. Buka **Tampilan tabel** untuk mengatur lebar tiap kolom (10–600 px), rata teks, jarak isi sel, posisi vertikal, penebalan kolom pertama, dan warna baris bergantian. Pengaturan berlaku hanya untuk tabel itu dan tampil sama pada pratinjau serta laman belajar. Tabel lebar dapat digeser ke samping; kata tidak dipaksa menjadi deretan potongan pendek.
 
 Pengaturan disimpan pada `layout` blok tabel. Contoh:
 
@@ -130,8 +130,14 @@ Setelah subtes dipilih, **Materi**, **Contoh Soal**, dan **Latihan Soal** pada n
 
 ### Sisip dan tempel rentang tabel
 
-Gunakan **+ Kiri** / **+ Kanan** di kepala kolom dan **+ Atas** / **+ Bawah** di nomor baris untuk menyisipkan posisi baru, termasuk di awal atau di antara dua kolom/baris. **+ Kolom** dan **+ Baris** tetap menambah di akhir. Nilai dan pengaturan kolom yang sudah ada ikut bergeser.
+Pilih huruf kolom (A, B, C, …) atau nomor baris, lalu gunakan **+ Kiri** / **+ Kanan** atau **+ Atas** / **+ Bawah** pada toolbar untuk menyisipkan posisi baru, termasuk di awal atau di antara dua kolom/baris. **+ Kolom** dan **+ Baris** tetap menambah di akhir. Nilai dan pengaturan kolom yang sudah ada ikut bergeser.
 
 Untuk menempel dari Google Sheets, salin rentang sel, klik sel tujuan di editor, lalu tekan **Ctrl/Cmd+V**. Rentang ditempel mulai dari sel aktif dan tabel diperluas otomatis. Sel kosong dalam salinan ikut menimpa sel tujuan; isi di luar rentang tetap dipertahankan. Jika mulai dari judul kolom, baris pertama salinan menjadi judul kolom, dan sisanya mengisi baris data mulai baris pertama. Nilai, tanda kutip, serta baris baru di dalam sel dipertahankan. Formula disimpan sebagai teks sesuai isi clipboard, tanpa dihitung oleh editor. Satu operasi tempel dapat diurungkan dengan **Urungkan**, kemudian simpan halaman untuk menerapkannya.
 
-Batas lebar kolom kini 40–600 px sehingga kolom 50 px dapat dipakai untuk kode atau isi singkat. Kolom sempit memakai padding lebih kecil pada laman belajar.
+Batas lebar kolom kini 10–600 px sehingga kolom 50 px dapat dipakai untuk kode atau isi singkat. Kolom sempit memakai padding lebih kecil pada laman belajar.
+
+### Memindahkan urutan dalam grid spreadsheet
+
+Klik **huruf kolom** atau **nomor baris** untuk memilihnya. Pilihan ditandai biru, dan toolbar di atas grid menampilkan kolom/baris yang sedang diatur. Gunakan **← Geser / Geser →** untuk kolom atau **↑ Geser / Geser ↓** untuk baris. Judul, seluruh isi, lebar, serta perataan kolom ikut berpindah. Tombol arah dinonaktifkan saat sudah mencapai tepi. Perubahan dapat diurungkan, lalu disimpan seperti edit lainnya.
+
+Grid kini menggunakan garis sel tipis, header yang tetap terlihat saat grid digulir, dan tinggi baris yang menyesuaikan isi. Pengaturan lebar 10–600 px berlaku pada **hasil laman belajar**; lebar grid editor tetap cukup untuk mengedit teks. Kolom yang lebih kecil dari 32 px tidak memakai padding horizontal tambahan agar ukuran yang dipilih dapat diterapkan.

@@ -15,8 +15,8 @@ test('insertion supports the beginning, middle, and end while preserving cell co
 });
 test('50px columns are valid and survive layout normalization',()=>{
  const block=fixture();assert.equal(catalog.validTableLayout(block.layout,3),true);assert.deepEqual(plain(catalog.tableLayout(block).columnWidths),[50,220,180]);
- for(const width of [40,50,75,600])assert.equal(catalog.validTableLayout({columnWidths:[width]},1),true);
- for(const width of [0,39,601,50.5])assert.equal(catalog.validTableLayout({columnWidths:[width]},1),false);
+ for(const width of [10,11,40,50,75,600])assert.equal(catalog.validTableLayout({columnWidths:[width]},1),true);
+ for(const width of [0,9,601,50.5])assert.equal(catalog.validTableLayout({columnWidths:[width]},1),false);
 });
 test('Sheets TSV preserves blank cells, escaped quotes, tabs and line breaks inside cells',()=>{
  assert.deepEqual(plain(table.parseTSV('A\tB\t\r\n1\t"dua\nbaris"\t"Ia berkata ""ya"""\r\n')), [['A','B',''],['1','dua\nbaris','Ia berkata "ya"']]);
@@ -37,3 +37,12 @@ test('pasting into a header uses the first row as column titles and leaves other
 test('short rows clear blank cells within the pasted rectangle while keeping neighboring cells',()=>{
  const block=fixture();table.pasteRange(block,[['X','Y'],['Z']],{row:0,column:0});assert.deepEqual(block.rows,[['X','Y','Simpan ini'],['Z','','Tetap utuh']]);
 });
+
+test('moving columns carries headers, every row, widths and alignments together',()=>{
+ const block=fixture(),before=structuredClone(block);assert.equal(table.moveColumn(block,1,-1),0);assert.deepEqual(block.headers,['Judul','Kode','Catatan']);assert.deepEqual(block.rows,[['Pertama','A','Simpan ini'],['Kedua','B','Tetap utuh']]);assert.deepEqual(plain(block.layout.columnWidths),[220,50,180]);assert.deepEqual(plain(block.layout.columnAlignments),['left','center','right']);table.moveColumn(block,0,1);assert.deepEqual(plain(block),before);
+ const edge=structuredClone(block);assert.equal(table.moveColumn(block,0,-1),0);assert.equal(table.moveColumn(block,2,1),2);assert.deepEqual(plain(block),edge);
+});
+test('moving rows changes only their order and boundary moves are harmless',()=>{
+ const block=fixture(),before=structuredClone(block);assert.equal(table.moveRow(block,0,1),1);assert.deepEqual(block.rows,[['B','Kedua','Tetap utuh'],['A','Pertama','Simpan ini']]);assert.deepEqual(block.headers,before.headers);assert.deepEqual(block.layout,before.layout);table.moveRow(block,1,-1);assert.deepEqual(block,before);table.moveRow(block,0,-1);table.moveRow(block,1,1);assert.deepEqual(block,before);
+});
+test('spreadsheet column letters keep working after Z',()=>{assert.deepEqual([0,25,26,27,51,52].map(table.columnLabel),['A','Z','AA','AB','AZ','BA']);});

@@ -10,6 +10,26 @@
     block.headers.splice(at,0,'Kolom '+(at+1));block.rows.forEach(row=>row.splice(at,0,''));
     layout.columnWidths.splice(at,0,160);layout.columnAlignments.splice(at,0,'left');block.layout=layout;
   }
+  function columnLabel(index){
+    let label='',n=index+1;while(n>0){n--;label=String.fromCharCode(65+n%26)+label;n=Math.floor(n/26);}return label;
+  }
+  function moveRow(block,index,direction){
+    const target=index+direction;if(![-1,1].includes(direction)||index<0||index>=block.rows.length||target<0||target>=block.rows.length)return index;
+    [block.rows[index],block.rows[target]]=[block.rows[target],block.rows[index]];return target;
+  }
+  function moveColumn(block,index,direction){
+    const target=index+direction;if(![-1,1].includes(direction)||index<0||index>=block.headers.length||target<0||target>=block.headers.length)return index;
+    const layout=layoutFor(block),swap=list=>{[list[index],list[target]]=[list[target],list[index]]};
+    swap(block.headers);block.rows.forEach(swap);swap(layout.columnWidths);swap(layout.columnAlignments);if(block.layout?.columnWidths)block.layout.columnWidths=layout.columnWidths;if(block.layout?.columnAlignments)block.layout.columnAlignments=layout.columnAlignments;return target;
+  }
+  function resizeCells(root){
+    if(!root)return;
+    const rows=root.matches?.('[data-sheet-row]')?[root]:root.querySelectorAll('[data-sheet-row]');
+    for(const row of rows){
+      const fields=[...row.querySelectorAll('textarea')];fields.forEach(field=>{field.style.height='0px'});
+      const height=Math.max(38,...fields.map(field=>field.scrollHeight));fields.forEach(field=>{field.style.height=height+'px'});
+    }
+  }
   function parseTSV(input){
     const text=String(input).replace(/\r\n?/g,'\n'),rows=[];
     let row=[],cell='',quoted=false,atStart=true;
@@ -66,5 +86,5 @@
     }));
     return {rows:rows.length,columns:width};
   }
-  globalThis.editorTable={insertRow,insertColumn,parseTSV,parseClipboard,pasteRange};
+  globalThis.editorTable={insertRow,insertColumn,columnLabel,moveRow,moveColumn,resizeCells,parseTSV,parseClipboard,pasteRange};
 })();
