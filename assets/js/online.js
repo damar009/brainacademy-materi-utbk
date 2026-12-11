@@ -55,8 +55,8 @@
     if (id!=='beranda' && !catalog.parse(id)) throw new Error('Halaman tidak valid.');
     if (await config()) {
       const publicPage=id==='beranda'||!catalog.parse(id)?.slot;
-      const token=publicPage?null:await accessToken();
-      if(!publicPage&&!token)throw new Error('Masuk untuk mengakses materi.');
+      const token=publicPage&&!editing?null:await accessToken();
+      if((!publicPage||editing)&&!token)throw new Error('Masuk untuk mengakses materi.');
       const rows=await request('/rest/v1/rpc/get_page',{method:'POST',token,headers:{'Content-Type':'application/json'},body:JSON.stringify({page_id:id,for_edit:editing})});
       if(rows.length&&rows[0].deleted_at)throw new Error('Halaman sudah dipindahkan ke Sampah.');
       if(rows.length){resolvedIds.set(id,rows[0].id);return catalog.cleanContent(rows[0].content);}
@@ -72,19 +72,19 @@
   }
   async function summaries(section, subtest='pu') {
     if (!catalog.categories.includes(section) || !catalog.get(subtest)) throw new Error('Kategori atau subtes tidak valid.');
-    let rows;
-    if (await config()) rows=await request(`/rest/v1/rpc/page_summaries?section_id=${section}&subtest_id=${subtest}`);
-    else {
+    const [loaded,hub]=await Promise.all([(async()=>{
+      if(await config())return request(`/rest/v1/rpc/page_summaries?section_id=${section}&subtest_id=${subtest}`);
       const response=await fetch(new URL(`api/summaries?section=${section}&subtest=${subtest}`,root),{cache:'no-store'});
       if(!response.ok)throw new Error('Daftar konten belum dapat dimuat.');
-      rows=await response.json();
-    }
+      return response.json();
+    })(),page(catalog.pageId(subtest,section))]);
+    let rows=loaded;
     rows=rows.map(row=>({...row,id:catalog.canonicalId(row.id)}));
     if(section==='materi') {
       const id=catalog.pageId(subtest,section,'pengenalan');
       if(!rows.some(item=>item.id===id))rows.unshift({id,title:'Pengenalan Subtes '+catalog.get(subtest).title,description:catalog.get(subtest).description});
     }
-    return rows.sort((a,b)=>a.id.endsWith('/pengenalan')?-1:b.id.endsWith('/pengenalan')?1:String(a.title).localeCompare(String(b.title),'id'));
+    return catalog.orderPages(rows,hub.pageOrder);
   }
   async function editor() {
     const token = await accessToken();

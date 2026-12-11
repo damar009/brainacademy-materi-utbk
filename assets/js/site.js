@@ -24,9 +24,11 @@ const sectionName = id => sections.find(item => item[0] === id)?.[1] || 'Beranda
 const sectionURL = id => id==='beranda'?'index.html':catalog.url(subtestId,id);
 const pageURL = id => catalog.url(subtestId,id,slot);
 const icons = {'materi':'✦','contoh-soal':'◈','latihan-soal':'✎'};
-function hero(data, badge) {
-  return `<header class="hero"><div class="hero__decor hero__decor--one" aria-hidden="true">✧</div><div class="hero__decor hero__decor--two" aria-hidden="true">∑</div><div class="hero__decor hero__decor--three" aria-hidden="true">✦</div><div class="hero__inner"><a class="brand" href="index.html" aria-label="Brain Academy, kembali ke beranda"><strong>BRAIN <span>ACADEMY</span></strong><small>By Ruangguru</small></a><p class="hero__eyebrow">${esc(badge)}</p><h1>${esc(data.title)}</h1><p class="hero__subtitle">Media Pembelajaran <span aria-hidden="true">|</span> <strong>Yuk, Belajar!</strong></p></div></header>`;
+function hero() {
+  return `<header class="hero hero--compact"><a class="brand" href="index.html" aria-label="Brain Academy, kembali ke beranda"><strong>BRAIN <span>ACADEMY</span></strong><small>By Ruangguru</small></a></header>`;
 }
+function pageIntro(data,label){return `<div class="material-intro page-intro"><div><span class="material-intro__eyebrow">${esc(label)}</span><h1>${esc(data.title)}</h1></div></div>`;}
+
 function navigation() {
   const categoryLinks=sections.filter(([id])=>(current!=='beranda'||id==='beranda')&&navigationVisibility[id]!==false).map(([id,label])=>id==='beranda'?`<a href="${sectionURL(id)}" ${id===current?'aria-current="page"':''}>${esc(label)}</a>`:`<details class="nav-category" data-category="${id}"${id===current?' data-current="true"':''}><summary>${esc(label)}<span class="nav-category-chevron" aria-hidden="true"></span></summary><div class="nav-category-panel"><a class="nav-category-all" href="${sectionURL(id)}">Semua ${esc(label)}</a><div class="nav-category-pages" data-category-pages="${id}" aria-live="polite"><p>Memuat halaman…</p></div></div></details>`).join('');
   return `<nav class="site-nav" aria-label="Navigasi utama"><button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Daftar halaman <span aria-hidden="true">☰</span></button><div class="nav-links" id="nav-links">${current!=='beranda'?`<label class="subtest-switch">Subtes <select id="subtest-switch" aria-label="Pilih subtes">${catalog.subtests.map(item=>`<option value="${item.id}" ${item.id===subtestId?'selected':''}>${esc(item.title)}</option>`).join('')}</select></label>`:''}${categoryLinks}<a id="site-login-link" href="pages/login/index.html">Masuk</a><a id="site-profile-link" href="pages/admin/profile.html" hidden>Profil</a></div></nav>`;
@@ -73,13 +75,13 @@ function renderHome(data) {
   const structure = card(copy.testMapTitle||'Peta Tes UTBK-SNBT 2026', '☰', `<p class="content-block">${esc('Kenali tujuh subtes dalam Tes Potensi Skolastik dan Tes Literasi.')}</p><div class="test-groups">${groups}</div>`);
   const categories = catalog.subtests.map(item => card(item.title, '✦', `<p class="content-block">${rich(item.description)}</p><a class="materi-link" href="${catalog.url(item.id)}">Pelajari ${esc(item.title)}</a>`)).join('');
   const source = data.source?.url ? `<p class="source-note">${esc(copy.sourcePrefix||'Sumber informasi tes')}: <a href="${esc(data.source.url)}" target="_blank" rel="noopener noreferrer">${esc(data.source.label)}</a>.</p>` : '';
-  return `${hero({...data,title:data.title.includes('Penalaran Umum')?'Bahan Ajar UTBK-SNBT':data.title}, 'TUJUH SUBTES UTBK')}${navigation()}<main id="main-content">${intro}${homeImagesAt(data,'overview')}<div class="section-label"><span class="section-label__icon">☰</span><h2>${esc(copy.startTitle||'Mulai Belajar')}</h2></div>${categories}${homeImagesAt(data,'categories')}${structure}${homeImagesAt(data,'map')}${source}</main>${footer()}`;
+  return `${hero({...data,title:data.title.includes('Penalaran Umum')?'Bahan Ajar UTBK-SNBT':data.title}, 'TUJUH SUBTES UTBK')}${navigation()}<main id="main-content">${pageIntro({...data,title:"Bahan Ajar UTBK-SNBT"},"MULAI BELAJAR")}${intro}${homeImagesAt(data,'overview')}<div class="section-label"><span class="section-label__icon">☰</span><h2>${esc(copy.startTitle||'Mulai Belajar')}</h2></div>${categories}${homeImagesAt(data,'categories')}${structure}${homeImagesAt(data,'map')}${source}</main>${footer()}`;
 }
 function renderHub(data) {
   const items=data.items||[];
   const description=String(data.description||'').replace(/^Daftar \d+ halaman/i,`Daftar ${items.length} halaman`);
   const list=items.map(item=>{const route=catalog.parse(item.id);return `<a class="page-tile" href="${catalog.url(subtestId,current,route.slot)}"><span class="page-tile__icon" aria-hidden="true">${icons[current]}</span><span><strong>${esc(item.title)}</strong><small>${rich(item.description)}</small></span><span class="page-tile__action" aria-hidden="true">Buka</span></a>`}).join('');
-  return `${hero({...data,title:sectionName(current)+' '+subtest.title},subtest.title.toUpperCase())}${navigation()}<main id="main-content">${breadcrumb()}${card(`Daftar ${sectionName(current)}`,icons[current],`<p class="content-block">${rich(description)}</p><div class="page-grid">${list||'<p>Konten sedang disiapkan. Silakan pelajari materi pengenalan atau pilih kategori lain.</p>'}</div>`)}</main>${footer()}`;
+  return `${hero({...data,title:sectionName(current)+' '+subtest.title},subtest.title.toUpperCase())}${navigation()}<main id="main-content">${breadcrumb()}${pageIntro({...data,title:sectionName(current)+" · "+subtest.title},"DAFTAR LAMAN")}${card(`Daftar ${sectionName(current)}`,icons[current],`<p class="content-block">${rich(description)}</p><div class="page-grid">${list||'<p>Konten sedang disiapkan. Silakan pelajari materi pengenalan atau pilih kategori lain.</p>'}</div>`)}</main>${footer()}`;
 }
 function pageNavigation(){return `<div class="page-navigation"><a class="materi-link" href="${sectionURL(current)}">Semua halaman</a></div>`;}
 function materialText(item) {
@@ -116,10 +118,16 @@ function renderMaterial(data){
   });
   const outline=groups.map((group,i)=>`<details class="material-toc-group" ${i===0?'open':''}><summary><span>${esc(group.name)}</span><small>${group.items.length} bagian</small></summary><div class="material-sidebar__links">${group.items.map(({part,index})=>`<a href="${pageURL(current)}#bagian-${index}" title="${esc(part.heading)}" ${index===1?'aria-current="location"':''}><span>${String(index).padStart(2,'0')}</span>${esc(part.navTitle||part.heading)}</a>`).join('')}</div></details>`).join('');
   const items=sections.map((part,i)=>renderMaterialSection(part,i)).join('');
-  const jump=`<div class="material-jump"><label for="material-jump-select">Langsung ke bagian</label><select id="material-jump-select"><option value="">Pilih bagian materi</option>${sections.map((part,i)=>`<option value="bagian-${i+1}">${esc(part.navTitle||part.heading)}</option>`).join('')}</select></div>`;
-  return `${hero(data,sectionName(current).toUpperCase())}${navigation()}<main id="main-content" class="material-page">${breadcrumb(data.title)}<div class="material-intro"><div><span class="material-intro__eyebrow">MODUL ${esc(subtest.title.toUpperCase())}</span><h2>Mulai belajar</h2><p>${rich(data.description)}</p></div><span class="material-intro__count">${sections.length}<small>bagian materi</small></span></div>${jump}<div class="material-layout"><aside class="material-sidebar"><nav aria-label="Daftar isi materi"><strong>Daftar isi</strong><p>${groups.length} bab · ${sections.length} bagian</p>${outline}</nav></aside><div class="material-article">${items}${pageNavigation()}</div></div></main>${footer()}`;
+
+  return `${hero(data,sectionName(current).toUpperCase())}${navigation()}<main id="main-content" class="material-page">${breadcrumb(data.title)}<div class="material-intro"><div><span class="material-intro__eyebrow">MODUL ${esc(subtest.title.toUpperCase())}</span><h1>${esc(data.title)}</h1><p>${rich(data.description)}</p></div><span class="material-intro__count">${sections.length}<small>bagian materi</small></span></div><div class="material-reading-tools"><button type="button" class="toc-toggle" aria-label="Tampilkan daftar isi" title="Tampilkan daftar isi" aria-expanded="false" aria-controls="material-toc"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5h16v14H4zM9 5v14M12 9h5M12 13h5"/></svg></button></div><div class="material-layout"><aside class="material-sidebar" id="material-toc" inert aria-hidden="true"><nav aria-label="Daftar isi materi"><strong>Daftar isi</strong><p>${groups.length} bab · ${sections.length} bagian</p>${outline}</nav></aside><div class="material-article">${items}${pageNavigation()}</div></div></main>${footer()}`;
 }
 function initMaterialTOC(){
+  const toggle=document.querySelector('.toc-toggle'),layout=document.querySelector('.material-layout'),sidebar=document.getElementById('material-toc');
+  toggle?.addEventListener('click',()=>{
+    const open=toggle.getAttribute('aria-expanded')!=='true';
+    toggle.setAttribute('aria-expanded',String(open));toggle.setAttribute('aria-label',open?'Sembunyikan daftar isi':'Tampilkan daftar isi');toggle.title=toggle.getAttribute('aria-label');
+    sidebar.inert=!open;sidebar.setAttribute('aria-hidden',String(!open));layout.classList.toggle('toc-is-open',open);
+  });
   const links=[...document.querySelectorAll('.material-sidebar__links a')];
   const sections=[...document.querySelectorAll('.material-section')];
   if(!links.length||!('IntersectionObserver' in window))return;
@@ -142,7 +150,7 @@ function renderExample(data) {
     const reveal=`<button class="solution-toggle" type="button" aria-controls="${id}" aria-expanded="false"><span class="solution-toggle__label">View Solution</span><span class="solution-toggle__chevron" aria-hidden="true"></span></button>`;
     return `<div class="contoh-box"><span class="contoh-box__title">✦ &nbsp; Contoh Soal ${i+1}</span><p class="soal-title">${rich(q.prompt)}</p>${renderImages(q.images)}${q.options?.length?optionsList(q.options):'<p class="sub-info">Isian singkat</p>'}${q.answer||q.explanation?reveal+solution:''}</div>`;
   }).join('');
-  return `${hero(data,sectionName(current).toUpperCase())}${navigation()}<main id="main-content">${breadcrumb(data.title)}${card('Contoh Soal','◈',`<p class="content-block">${rich(data.description)}</p>${examples}`)}${pageNavigation()}</main>${footer()}`;
+  return `${hero(data,sectionName(current).toUpperCase())}${navigation()}<main id="main-content">${breadcrumb(data.title)}${pageIntro(data,sectionName(current))}${card('Contoh Soal','◈',`<p class="content-block">${rich(data.description)}</p>${examples}`)}${pageNavigation()}</main>${footer()}`;
 }
 function initExampleToggle() {
   document.querySelectorAll('.solution-toggle').forEach(button=>button.addEventListener('click',()=>{
@@ -157,7 +165,7 @@ function initExampleToggle() {
 function renderPractice(data) {
   const guidance=data.settings?.showAnswerReview===true?'Jawab soal sesuai urutan yang kamu inginkan. Kunci dan pembahasan tersedia setelah latihan diselesaikan.':'Jawab soal sesuai urutan yang kamu inginkan. Riwayat jawaban tersedia setelah selesai; kunci dan pembahasan belum ditampilkan.';
   const body=`<p class="content-block">${rich(data.description)}</p><div class="note-box">${guidance}</div><section class="quiz-section" aria-label="Latihan interaktif"><div class="quiz-header"><span class="quiz-title-badge">✎ &nbsp; Latihan Soal</span><span class="timer-badge" id="quiz-position" role="status" aria-live="polite">Soal 1</span></div><div class="quiz-progress"><div id="progress-fill"></div></div><nav id="quiz-number-nav" class="quiz-number-nav" aria-label="Navigasi nomor soal"></nav><div id="quiz-card"></div><div class="quiz-footer"><span id="score-tracking" role="status" aria-live="polite">0 soal dijawab</span></div></section>`;
-  return `${hero(data,sectionName(current).toUpperCase())}${navigation()}<main id="main-content" class="practice-page">${breadcrumb(data.title)}${card('Latihan Soal','✎',body)}${pageNavigation()}</main>${footer()}`;
+  return `${hero(data,sectionName(current).toUpperCase())}${navigation()}<main id="main-content" class="practice-page">${breadcrumb(data.title)}${pageIntro(data,sectionName(current))}${card('Latihan Soal','✎',body)}${pageNavigation()}</main>${footer()}`;
 }
 function initQuiz(data) {
   const questions=data.questions||[];

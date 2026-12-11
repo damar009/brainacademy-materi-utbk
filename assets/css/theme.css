@@ -61,3 +61,23 @@ html[data-theme="dark"] body :is(.page-tile small,.quiz-footer,.nav-category-pag
 html[data-theme="dark"] body .card-materi__icon{background:var(--theme-raised)!important;color:var(--theme-accent)!important}
 html[data-theme="dark"] body .practice-page .quiz-history-card{background:#342f24!important;color:#f6e4b0!important;border-color:#8d7944!important}
 html[data-theme="dark"] body .option-btn.selected-choice{background:var(--theme-selected)!important;border-color:#8ac5fb!important}
+
+/* New controls share semantic surfaces in both modes. */
+:root[data-theme="dark"] .hero.hero--compact{background:linear-gradient(115deg,#18395b,#234b72)!important}
+:root[data-theme="dark"] .page-intro,:root[data-theme="dark"] .toc-toggle{background:var(--theme-surface)!important;color:var(--theme-ink)!important;border-color:var(--theme-border)!important}
+:root[data-theme="dark"] .toc-toggle[aria-expanded="true"]{background:var(--theme-selected)!important;color:var(--theme-accent)!important}
+:root[data-theme="dark"] .material-intro h1{color:var(--theme-ink)!important}
+:root[data-theme="dark"] :is(.material-list li)::marker{color:var(--theme-accent)}
+:root[data-theme="dark"] .material-toc-group summary small{color:var(--theme-muted)!important}
+
+:root[data-theme="dark"] .material-section__heading{border-color:var(--theme-border)!important}
+:root[data-theme="dark"] .material-table-wrap{border-color:var(--theme-border)!important}
+:root[data-theme="dark"] .material-table :is(th,td){border-color:var(--theme-border)!important}
+.material-intro h1{color:var(--theme-ink)}
+
+html[data-theme="dark"] body .sheet-size{background:var(--theme-raised)!important;color:var(--theme-ink)!important;border-color:var(--theme-border)!important}
+html[data-theme="dark"] body .rich-tool-group{border-color:var(--theme-border)!important}
+
+html[data-theme="dark"] body .table-editor :is(.table-editor-toolbar strong,.table-layout-settings summary,.table-layout-settings legend){color:var(--theme-ink)!important}
+html[data-theme="dark"] body .table-editor .sheet-selection{color:var(--theme-accent)!important}
+html[data-theme="dark"] body .table-editor :is(.table-editor-hint,.table-layout-settings){border-color:var(--theme-border)!important}

@@ -35,7 +35,7 @@ test('online metadata stays public while introduction requires a session; login 
   }};
   vm.runInNewContext(catalogSource+'\n'+onlineSource,ctx);const store=ctx.window.contentStore;await store.ready;
   const rows=await store.summaries('materi','pk');assert.equal(rows[0].id,'pk/materi/pengenalan');
-  assert.ok(calls.at(-1).url.includes('subtest_id=pk'));assert.equal(calls.at(-1).options.headers.Authorization,undefined);
+  assert.ok(calls.some(call=>call.url.includes('subtest_id=pk')));assert.ok(calls.every(call=>call.options?.headers?.Authorization===undefined));
   await assert.rejects(store.page('pk/materi/pengenalan'),/Masuk/);
   assert.equal(new URL(store.loginUrl(location.href)).searchParams.get('next'),'pages/belajar/index.html?subtes=pk&kategori=materi&halaman=pengenalan');
 });

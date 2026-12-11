@@ -73,8 +73,15 @@
     && (value.density===undefined||['compact','comfortable'].includes(value.density))
     && (value.verticalAlign===undefined||['top','middle'].includes(value.verticalAlign))
     && ['firstColumnHeader','striped'].every(key=>value[key]===undefined||typeof value[key]==='boolean');
+  // Unknown/deleted IDs are ignored; new pages retain the title-based fallback order.
+  const orderPages = (rows, order) => {
+    const positions=new Map();
+    if(Array.isArray(order))for(const id of order)if(typeof id==='string'&&!positions.has(id))positions.set(id,positions.size);
+    return [...rows].sort((a,b)=>(positions.get(a.id)??Infinity)-(positions.get(b.id)??Infinity)||
+      (a.id.endsWith('/pengenalan')?-1:b.id.endsWith('/pengenalan')?1:String(a.title).localeCompare(String(b.title),'id')));
+  };
   const navigationDefaults = () => Object.fromEntries(categories.map(category=>[category,true]));
   const navigationVisibility = value => Object.fromEntries(categories.map(category=>[category,value?.[category]!==false]));
   const validNavigation = value => !!value && typeof value==='object' && !Array.isArray(value) && Object.keys(value).length===categories.length && categories.every(category=>typeof value[category]==='boolean');
-  globalThis.learningCatalog={categories,subtests,get,pageId,parse,url,starter,cleanContent,canRemovePage,canonicalId,legacyId,staticPath,navigationDefaults,navigationVisibility,validNavigation,slug,titleId,roles,reviewRoles,validReviewRoles,readerContent,tableLayout,validTableLayout,tableColumnLimits};
+  globalThis.learningCatalog={orderPages,categories,subtests,get,pageId,parse,url,starter,cleanContent,canRemovePage,canonicalId,legacyId,staticPath,navigationDefaults,navigationVisibility,validNavigation,slug,titleId,roles,reviewRoles,validReviewRoles,readerContent,tableLayout,validTableLayout,tableColumnLimits};
 })();

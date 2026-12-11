@@ -227,11 +227,20 @@
       if(node.type==='paragraph')return '<p>'+body+'</p>';
       if(node.type==='heading')return '<h3 class="material-subheading">'+body+'</h3>';
       if(node.type==='listItem')return '<li>'+body+'</li>';
-      const tag=node.type==='bulletList'?'ul':'ol',type=node.attrs?.type==='a'?'a':node.attrs?.type==='A'?'A':null;
+      const tag=node.type==='bulletList'?'ul':'ol',type=['1','a','A','i','I'].includes(node.attrs?.type)?node.attrs.type:null;
       const start=Number.isInteger(node.attrs?.start)&&node.attrs.start>0&&node.attrs.start<=1000000?node.attrs.start:1;
       return `<${tag} class="material-list"${type?` type="${type}"`:''}${tag==='ol'&&start!==1?` start="${start}"`:''}>${body}</${tag}>`;
     };
     return render(doc);
+  }
+  function listMarker(value,type){
+    if(type==='a'||type==='A'){
+      let result='';for(let n=value;n>0;n=Math.floor((n-1)/26))result=String.fromCharCode((type==='A'?65:97)+(n-1)%26)+result;return result;
+    }
+    if((type==='i'||type==='I')&&value>0&&value<4000){
+      let result='',n=value;for(const [amount,symbol] of [[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']])while(n>=amount){result+=symbol;n-=amount;}return type==='i'?result.toLowerCase():result;
+    }
+    return String(value);
   }
   function richSource(doc){
     const literal=text=>text.replace(/[\\*~$]/g,'\\$&');
@@ -245,7 +254,7 @@
     const block=(node,depth=0)=>{
       if(node.type==='paragraph'||node.type==='heading')return line(node);
       if(node.type==='bulletList'||node.type==='orderedList')return (node.content||[]).map((item,i)=>{
-        const marker=node.type==='bulletList'?'-':node.attrs?.type==='a'||node.attrs?.type==='A'?String.fromCharCode((node.attrs.type==='A'?65:97)+(i+(node.attrs.start||1)-1)%26)+'.':(i+(node.attrs?.start||1))+'.';
+        const marker=node.type==='bulletList'?'-':listMarker(i+(node.attrs?.start||1),node.attrs?.type)+'.';
         return (item.content||[]).map((child,j)=>child.type==='paragraph'?(j===0?'  '.repeat(depth)+marker+' ':'  '.repeat(depth+1))+line(child).replace(/\n/g,'\n'+'  '.repeat(depth+1)):block(child,depth+1)).join('\n');
       }).join('\n');
       return (node.content||[]).map(child=>block(child,depth)).join('\n\n');

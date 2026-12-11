@@ -28,3 +28,13 @@ test('the paragraph title option is a safe H3 and round-trips alongside text and
  assert.match(f.richSource(doc),/Sebelum\n\n\*Judul \*\$P\$\n\nSesudah/);
  const bad=structuredClone(doc);bad.content[1].attrs.level=1;assert.equal(f.validRich(bad),false);
 });
+
+test('all numbering styles retain their markers through rich render and saved source',()=>{
+ for(const [type,start,marker] of [['1',4,'4'],['a',27,'aa'],['A',28,'AB'],['i',9,'ix'],['I',14,'XIV']]){
+  const doc={type:'doc',content:[{type:'orderedList',attrs:{type,start},content:[{type:'listItem',content:[paragraph(text('Isi', ['bold']))]}]}]};
+  const source=f.richSource(doc);assert.equal(source,marker+'. **Isi**');
+  const saved={text:source,richText:{version:1,source,doc}};
+  assert.match(f.paragraph(saved),new RegExp(`<ol class="material-list" type="${type}" start="${start}">`));
+  assert.match(f.paragraph(saved),/<strong>Isi<\/strong>/);
+ }
+});
