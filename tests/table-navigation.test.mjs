@@ -44,3 +44,14 @@ test('table reader uses rich cell content in headers and body and ignores stale 
  c.table.richCells={'-1:0':rich('Label','italic'),'0:1':rich('Deduktif','superscript'),'0:2':rich('Stale','subscript')};
  const result=vm.runInContext('renderMaterialTable(table)',c);assert.match(result,/<em>Label<\/em>/);assert.match(result,/<sup>Deduktif<\/sup>/);assert.doesNotMatch(result,/<sub>|Stale/);assert.match(result,/Semua syarat terpenuhi\./);
 });
+
+test('footer shortcuts preserve the selected subtest, hidden categories and same-page top anchor with a base URL',()=>{
+ const c=readerContext();vm.runInContext('navigationVisibility["contoh-soal"]=false',c);
+ const html=vm.runInContext('footer()',c);
+ const top=html.match(/class="learning-footer__top" href="([^"]+)"/)[1].replaceAll('&amp;','&');
+ const url=new URL(top,'https://example.test/site/');
+ assert.equal(url.pathname,'/site/pages/belajar/index.html');assert.equal(url.searchParams.get('subtes'),'pk');assert.equal(url.searchParams.get('halaman'),'konsep');assert.equal(url.hash,'#app');
+ assert.match(html,/href="pages\/belajar\/index\.html\?subtes=pk&kategori=latihan-soal"/);
+ assert.doesNotMatch(html,/kategori=contoh-soal/);
+ assert.match(html,/id="site-editor-link"[^>]* hidden/);assert.match(html,/id="site-logout"[^>]* hidden/);
+});
