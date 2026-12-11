@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFile} from 'node:fs/promises';
-import {readEquation,prepareEquation,formulaSource} from '../pages/admin/equation.js';
+import {readEquation,prepareEquation,formulaSource,equationTemplates} from '../pages/admin/equation.js';
 
 test('equation input accepts bare LaTeX and all supported surrounding delimiters',()=>{
  for(const [input,tex,display] of [
@@ -12,9 +12,13 @@ test('equation input accepts bare LaTeX and all supported surrounding delimiters
  assert.equal(prepareEquation('$x^2$').raw,'$x^2$');assert.equal(prepareEquation(String.raw`\(x^2\)`,true).raw,'$$x^2$$');
 });
 test('equation presets and display math render immediately, while invalid or empty input cannot be inserted',()=>{
- for(const tex of [String.raw`\frac{a}{b}`,'x^{n}',String.raw`\sqrt{x}`,String.raw`\sum_{i=1}^{n} a_i`,String.raw`\int_{a}^{b} f(x)\,dx`,String.raw`\begin{pmatrix}a & b \\ c & d\end{pmatrix}`]){
-  assert.match(prepareEquation(tex).html,/class="katex"/);assert.match(prepareEquation(tex,true).html,/katex-display/);
+ const presets=equationTemplates.flatMap(group=>group.items);
+ assert.equal(new Set(presets.map(([label])=>label)).size,presets.length);
+ for(const [label,,tex] of presets){
+  assert.match(prepareEquation(tex).html,/class="katex"/,label);assert.match(prepareEquation(tex,true).html,/katex-display/,label);
  }
+ for(const label of ['Kurung menyesuaikan ukuran','Bilangan real','Limit','Penjumlahan','Akar pangkat n','Diferensial tegak','Alfa','Beta','Gamma','Theta','Pi','Penarikan simpulan','Persamaan sejajar','Array rcl'])assert.ok(presets.some(item=>item[0]===label),label);
+ assert.equal(presets.find(item=>item[0]==='Gamma')[2],String.raw`\gamma`);
  for(const tex of ['', '   ', '$$', '$$ $$'])assert.throws(()=>prepareEquation(tex),/Tulis rumus/);
  for(const tex of [String.raw`\frac{a}{`,String.raw`\unknowncommand{x}`])assert.throws(()=>prepareEquation(tex),/KaTeX parse error/);
  assert.throws(()=>prepareEquation('x'.repeat(19001)),/terlalu panjang/);

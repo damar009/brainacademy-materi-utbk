@@ -463,8 +463,12 @@ html[data-theme="light"] body.content-editor-page .editor-icon-button:is([data-a
 .rich-formula-dialog .equation-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .rich-formula-dialog .equation-heading h2{margin:0;font:700 18px/1.4 Poppins,sans-serif;letter-spacing:0}
 .content-editor-page .rich-formula-dialog .equation-close{display:grid;place-items:center;width:32px;height:32px;padding:0;background:transparent;border-color:transparent;font-size:22px;line-height:1}
-.rich-formula-dialog form>.equation-templates{justify-content:flex-start;flex-wrap:wrap;gap:6px}
-.content-editor-page .equation-templates button{display:grid;place-items:center;min-width:40px;height:34px;padding:4px 8px;font:17px/1 'Cambria Math','Times New Roman',serif;border-color:var(--theme-border);background:var(--theme-soft);color:var(--theme-ink)}
+.rich-formula-dialog form>.equation-templates{display:grid;gap:10px;padding:12px;border:1px solid var(--theme-border);border-radius:9px;background:var(--theme-soft)}
+.equation-template-group{display:grid;grid-template-columns:120px minmax(0,1fr);align-items:start;gap:8px}
+.equation-template-label{padding-top:9px;color:var(--theme-muted);font:600 11px/1.4 Quicksand,sans-serif}
+.equation-template-buttons{display:flex;flex-wrap:wrap;gap:5px}
+.content-editor-page .equation-templates button{display:grid;place-items:center;min-width:40px;height:34px;padding:4px 8px;font:17px/1 'Cambria Math','Times New Roman',serif;border-color:var(--theme-border);background:var(--theme-surface);color:var(--theme-ink)}
+.content-editor-page .equation-templates button:hover{border-color:var(--theme-accent);color:var(--theme-accent)}
 .rich-formula-dialog form>label{margin:0;font:600 12px/1.5 Quicksand,sans-serif}
 .content-editor-page .rich-formula-dialog textarea{min-height:92px;max-height:220px;resize:vertical;margin:0;font:14px/1.6 ui-monospace,SFMono-Regular,monospace}
 .rich-formula-dialog textarea[aria-invalid="true"]{border-color:#be3545!important}
@@ -483,7 +487,7 @@ html[data-theme="dark"] .rich-formula-dialog [data-equation-error]{color:#ffb6bf
 html[data-theme] body.content-editor-page .equation-actions button[value="insert"]{background:#245b8a!important;color:#fff!important;border-color:#245b8a!important}
 .equation-actions button:disabled{opacity:.4;cursor:default}
 html[data-theme] body.content-editor-page #visual-editor .rich-math:hover,html[data-theme] body.content-editor-page #visual-editor .rich-math.ProseMirror-selectednode{background:#e9f2fc!important;color:inherit!important}
-@media(max-width:600px){.content-editor-page .rich-formula-dialog{padding:16px}.content-editor-page .equation-templates button{height:38px;min-width:42px}.content-editor-page .equation-actions button{min-height:40px}.rich-formula-dialog .equation-heading h2{font-size:17px}}
+@media(max-width:600px){.equation-template-group{grid-template-columns:1fr;gap:5px}.equation-template-label{padding-top:0}.content-editor-page .rich-formula-dialog{padding:16px}.content-editor-page .equation-templates button{height:38px;min-width:42px}.content-editor-page .equation-actions button{min-height:40px}.rich-formula-dialog .equation-heading h2{font-size:17px}}
 @media(prefers-reduced-motion:reduce){.content-editor-page .rich-formula-dialog{animation:none}}
 
 .content-editor-page #visual-editor .rich-math[data-math-display="true"]{display:block;margin:8px 0;max-width:100%;overflow-x:auto;text-align:center}

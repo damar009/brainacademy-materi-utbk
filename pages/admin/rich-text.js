@@ -5,15 +5,11 @@ import Subscript from '@tiptap/extension-subscript';
 import Superscript from '@tiptap/extension-superscript';
 import katex from 'katex';
 import {atDocumentTextEdge} from './rich-navigation.js';
-import {readEquation,prepareEquation,formulaSource} from './equation.js';
+import {readEquation,prepareEquation,formulaSource,equationTemplates} from './equation.js';
 
 const format=globalThis.contentFormat,instances=new Map(),activeCells=new Map();
 const esc=format.escape;
 let formulaDialog,formulaTarget=null,formulaPreview,formulaDraft=null;
-const equationTemplates=[
-  ['Pecahan','a/b',String.raw`\frac{a}{b}`],['Pangkat','xⁿ',String.raw`x^{n}`],['Akar','√',String.raw`\sqrt{x}`],
-  ['Penjumlahan','∑',String.raw`\sum_{i=1}^{n} a_i`],['Integral','∫',String.raw`\int_{a}^{b} f(x)\,dx`],['Matriks','[ ]',String.raw`\begin{pmatrix}a & b \\ c & d\end{pmatrix}`],
-];
 function updateFormula(){
   const input=formulaDialog.querySelector('[name="formula"]'),display=formulaDialog.querySelector('[name="display"]').value==='block',error=formulaDialog.querySelector('[data-equation-error]');
   const apply=formulaDialog.querySelector('[value="insert"]');formulaDraft=null;
@@ -28,7 +24,8 @@ function updateFormula(){
 function formula(editor,position=null,raw='',blockInput=null){
   if(!formulaDialog){
     formulaDialog=document.createElement('dialog');formulaDialog.className='rich-formula-dialog';formulaDialog.setAttribute('aria-labelledby','rich-equation-title');
-    formulaDialog.innerHTML=`<form method="dialog" novalidate><header class="equation-heading"><h2 id="rich-equation-title">Sisipkan equation</h2><button type="submit" value="cancel" aria-label="Tutup equation" title="Tutup equation" class="equation-close">×</button></header><div class="equation-templates" role="toolbar" aria-label="Template equation">${equationTemplates.map(([label,symbol],i)=>`<button type="button" data-equation-template="${i}" title="${label}" aria-label="${label}">${symbol}</button>`).join('')}</div><label for="rich-equation-input">LaTeX</label><textarea id="rich-equation-input" name="formula" rows="3" spellcheck="false" aria-describedby="rich-equation-help rich-equation-error" placeholder="\\frac{a}{b}"></textarea><div class="equation-settings"><label for="rich-equation-display">Tampilan</label><select id="rich-equation-display" name="display"><option value="inline">Sebaris dengan teks</option><option value="block">Terpisah</option></select></div><p id="rich-equation-help">Hasil diperbarui saat mengetik. Klik dua kali rumus di editor untuk mengeditnya.</p><section class="equation-preview" aria-label="Hasil render equation"><span class="equation-preview-label">Pratinjau</span><div data-equation-preview></div></section><p id="rich-equation-error" data-equation-error role="alert"></p><footer class="equation-actions"><button type="submit" value="cancel">Batal</button><button type="submit" value="insert" disabled>Sisipkan</button></footer></form>`;
+    const presets=equationTemplates.map(({group,items},groupIndex)=>`<div class="equation-template-group"><span class="equation-template-label">${group}</span><div class="equation-template-buttons">${items.map(([label,symbol],itemIndex)=>`<button type="button" data-equation-template="${groupIndex}:${itemIndex}" title="${label}" aria-label="${label}">${symbol}</button>`).join('')}</div></div>`).join('');
+    formulaDialog.innerHTML=`<form method="dialog" novalidate><header class="equation-heading"><h2 id="rich-equation-title">Sisipkan equation</h2><button type="submit" value="cancel" aria-label="Tutup equation" title="Tutup equation" class="equation-close">×</button></header><section class="equation-preview" aria-label="Hasil render equation"><span class="equation-preview-label">Pratinjau</span><div data-equation-preview></div></section><div class="equation-templates" role="toolbar" aria-label="Preset equation">${presets}</div><label for="rich-equation-input">LaTeX</label><textarea id="rich-equation-input" name="formula" rows="3" spellcheck="false" aria-describedby="rich-equation-help rich-equation-error" placeholder="\\frac{a}{b}"></textarea><p id="rich-equation-error" data-equation-error role="alert"></p><div class="equation-settings"><label for="rich-equation-display">Tampilan</label><select id="rich-equation-display" name="display"><option value="inline">Sebaris dengan teks</option><option value="block">Terpisah</option></select></div><p id="rich-equation-help">Hasil diperbarui saat mengetik. Klik dua kali rumus di editor untuk mengeditnya.</p><footer class="equation-actions"><button type="submit" value="cancel">Batal</button><button type="submit" value="insert" disabled>Sisipkan</button></footer></form>`;
     document.body.appendChild(formulaDialog);
     // KaTeX's own styles remain isolated from the surrounding editor styles.
     const shadow=formulaDialog.querySelector('[data-equation-preview]').attachShadow({mode:'open'}),css=document.createElement('link');css.rel='stylesheet';css.href=new URL('assets/vendor/katex/katex.min.css',document.baseURI).href;
@@ -36,7 +33,7 @@ function formula(editor,position=null,raw='',blockInput=null){
     formulaDialog.addEventListener('input',updateFormula);formulaDialog.addEventListener('change',updateFormula);
     formulaDialog.addEventListener('click',event=>{
       const button=event.target.closest('[data-equation-template]');if(!button)return;
-      const input=formulaDialog.querySelector('[name="formula"]');input.setRangeText(equationTemplates[Number(button.dataset.equationTemplate)][2],input.selectionStart,input.selectionEnd,'end');input.focus();updateFormula();
+      const input=formulaDialog.querySelector('[name="formula"]'),[groupIndex,itemIndex]=button.dataset.equationTemplate.split(':').map(Number);input.setRangeText(equationTemplates[groupIndex].items[itemIndex][2],input.selectionStart,input.selectionEnd,'end');input.focus();updateFormula();
     });
     formulaDialog.querySelector('form').addEventListener('submit',event=>{if(event.submitter?.value!=='cancel'&&!updateFormula()){event.preventDefault();formulaDialog.querySelector('textarea').focus();}});
     formulaDialog.addEventListener('keydown',event=>{if(event.key==='Enter'&&(event.metaKey||event.ctrlKey)){event.preventDefault();if(updateFormula())formulaDialog.querySelector('form').requestSubmit(formulaDialog.querySelector('[value="insert"]'));}});

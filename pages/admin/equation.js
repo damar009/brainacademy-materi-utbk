@@ -1,5 +1,33 @@
 import katex from 'katex';
 
+// These snippets are shared by the editor dialog and its rendering tests.
+export const equationTemplates=[
+  {group:'Dasar',items:[
+    ['Pecahan','a/b',String.raw`\frac{a}{b}`],['Pangkat','xⁿ',String.raw`x^{n}`],
+    ['Indeks bawah','xₙ',String.raw`x_{n}`],['Akar kuadrat','√',String.raw`\sqrt{x}`],
+    ['Akar pangkat n','ⁿ√',String.raw`\sqrt[n]{x}`],['Kurung menyesuaikan ukuran','( )',String.raw`\left(  \right)`],
+    ['Bilangan real','ℝ',String.raw`\mathbb{R}`],['Diferensial tegak','dx',String.raw`\mathrm{d}x`],
+  ]},
+  {group:'Operator dan relasi',items:[
+    ['Limit','lim',String.raw`\lim_{x \to a} {f(x)} = L`],
+    ['Penjumlahan','∑',String.raw`\sum_{n=1}^{n} n = 1+2+\ldots+n`],
+    ['Integral','∫',String.raw`\int_{a}^{b} f(x)\,\mathrm{d}x`],
+    ['Implikasi','→',String.raw`\to`],['Negasi','¬',String.raw`\neg`],
+    ['Kurang dari atau sama dengan','≤',String.raw`\leq`],['Lebih dari atau sama dengan','≥',String.raw`\geq`],
+    ['Tak hingga','∞',String.raw`\infty`],
+  ]},
+  {group:'Huruf Yunani',items:[
+    ['Alfa','α',String.raw`\alpha`],['Beta','β',String.raw`\beta`],['Gamma','γ',String.raw`\gamma`],
+    ['Theta','θ',String.raw`\theta`],['Pi','π',String.raw`\pi`],
+  ]},
+  {group:'Susunan',items:[
+    ['Matriks','[ ]',String.raw`\begin{pmatrix}a & b \\ c & d\end{pmatrix}`],
+    ['Penarikan simpulan','P ∴',String.raw`\begin{array}{rl} P_1:\, & P \to Q \\ P_2:\, & \neg Q \\ \hline \text{Simpulan}:\, & \neg P \end{array}`],
+    ['Persamaan sejajar','x =',String.raw`\begin{aligned} x &= y \\ &= y \\ &= y \end{aligned}`],
+    ['Array rcl','rcl',String.raw`\begin{array}{rcl} A &=& B \\ &=& C \\ &=& D \end{array}`],
+  ]},
+];
+
 // Accept pasted LaTeX with or without the usual math delimiters.
 export function readEquation(input){
   const source=String(input??'').trim();
