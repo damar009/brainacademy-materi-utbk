@@ -35,45 +35,43 @@ test('failed page loading preserves the open page and restores controls',async()
 });
 
 
-function trashEditor({id='pk/materi/page-7',rejectDelete=false}={}){
+function deleteEditor({id='pk/materi/page-7',rejectDelete=false}={}){
   const catalogContext={};
   vm.runInNewContext(catalogSource,catalogContext);
   const elements=new Map(),calls=[],notices=[];
   const el=id=>{if(!elements.has(id))elements.set(id,{hidden:true,disabled:false,innerHTML:'',textContent:'',value:'',focus(){},addEventListener(_type,handler){this.handler=handler}});return elements.get(id)};
   const option={value:id,remove(){c.select.options=c.select.options.filter(item=>item!==option)}};
-  const c={catalog:catalogContext.learningCatalog,selectedId:id,select:{value:id,options:[option],appendChild(item){this.options.push(item)}},data:{title:'Selected',number:7},visual:{innerHTML:'old'},editor:{value:'old'},dirty:true,jsonDirty:true,pageLoading:false,editorPanel:{inert:false},editorSubtest:'pk',pickerCategory:'materi',pageIds:['pk/materi',id],pageTitles:new Map([[id,'Selected']]),document:{getElementById:el,createElement:()=>({})},window:{contentStore:{trash:async()=>[{id,title:'Selected'}]}},confirm:()=>true,esc:String,pageName:String,toast:(...args)=>notices.push(args),message:(...args)=>notices.push(args),renderPicker(){},setEditorLoading(busy){c.pageLoading=busy},api:async(path,options)=>{calls.push({path,options});if(rejectDelete)throw new Error('Delete unavailable')},loadPage:async()=>{c.data={title:'Category'};return true}};
-  vm.createContext(c);vm.runInContext(source.slice(source.indexOf('async function loadPageTrash()')),c);
+  const c={catalog:catalogContext.learningCatalog,selectedId:id,select:{value:id,options:[option],appendChild(item){this.options.push(item)}},data:{title:'Selected',number:7},visual:{innerHTML:'old'},editor:{value:'old'},dirty:true,jsonDirty:true,pageLoading:false,editorPanel:{inert:false},editorSubtest:'pk',pickerCategory:'materi',pageIds:['pk/materi',id],pageTitles:new Map([[id,'Selected']]),document:{getElementById:el,createElement:()=>({})},window:{contentStore:{}},confirm:()=>true,esc:String,pageName:String,toast:(...args)=>notices.push(args),message:(...args)=>notices.push(args),renderPicker(){},setEditorLoading(busy){c.pageLoading=busy},api:async(path,options)=>{calls.push({path,options});if(rejectDelete)throw new Error('Delete unavailable')},loadPage:async()=>{c.data={title:'Category'};return true}};
+  vm.createContext(c);vm.runInContext(source.slice(source.indexOf("document.getElementById('delete-content-page').addEventListener")),c);
   return {c,el,calls,notices};
 }
 const catalogSource=await readFile(new URL('../assets/js/catalog.js',import.meta.url),'utf8');
-test('direct permanent delete switches to the category while old archives can still be restored',async()=>{
-  const {c,el,calls}=trashEditor();
+test('direct permanent delete switches to the category and removes the page from the picker',async()=>{
+  const {c,el,calls}=deleteEditor();
   await el('delete-content-page').handler();
   assert.equal(calls[0].options.method,'DELETE');assert.equal(c.selectedId,'pk/materi');
   assert.equal(c.pageIds.includes('pk/materi/page-7'),false);assert.equal(c.editor.value,'');assert.equal(c.dirty,false);
   assert.equal(c.editorPanel.inert,false);
-  const button={dataset:{restorePage:'pk/materi/page-7'}};
-  await el('page-trash-list').handler({target:{closest:()=>button}});
-  assert.equal(calls.at(-1).options.method,'PATCH');assert.equal(c.pageIds.includes('pk/materi/page-7'),true);assert.equal(c.pageTitles.get('pk/materi/page-7'),'Selected');
+
 });
 test('failed deletion retains current data and system pages never issue a delete request',async()=>{
-  const failed=trashEditor({rejectDelete:true});
+  const failed=deleteEditor({rejectDelete:true});
   await failed.el('delete-content-page').handler();
   assert.equal(failed.c.selectedId,'pk/materi/page-7');assert.equal(failed.c.data.title,'Selected');assert.equal(failed.c.dirty,true);assert.equal(failed.c.editorPanel.inert,false);
   for(const id of ['beranda','pk/materi','pk/materi/pengenalan']){
-    const test=trashEditor({id});await test.el('delete-content-page').handler();assert.equal(test.calls.length,0);
+    const test=deleteEditor({id});await test.el('delete-content-page').handler();assert.equal(test.calls.length,0);
   }
 });
 
 test('permanent deletion uses one confirmation and cancellation sends no request',async()=>{
   for(const accept of [false,true]){
-    const {c,el,calls}=trashEditor();let confirmations=0;c.confirm=()=>{confirmations++;return accept};c.window.contentStore.trash=async()=>[];
+    const {c,el,calls}=deleteEditor();let confirmations=0;c.confirm=()=>{confirmations++;return accept};
     await el('delete-content-page').handler();
     assert.equal(confirmations,1);assert.equal(calls.length,accept?1:0);
     if(accept){assert.equal(calls[0].options.method,'DELETE');assert.equal(c.pageIds.includes('pk/materi/page-7'),false);}
     assert.equal(c.data.title,accept?'Category':'Selected');assert.equal(c.editorPanel.inert,false);
   }
-  const failed=trashEditor({rejectDelete:true});
-  await failed.el('page-trash-list').handler({target:{closest:()=>({dataset:{purgePage:'pk/materi/page-7'}})}});
+  const failed=deleteEditor({rejectDelete:true});
+  await failed.el('delete-content-page').handler();
   assert.equal(failed.c.pageTitles.get('pk/materi/page-7'),'Selected');assert.equal(failed.c.editorPanel.inert,false);
 });

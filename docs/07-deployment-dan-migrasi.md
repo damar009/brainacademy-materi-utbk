@@ -115,6 +115,6 @@ Validasi kode dengan `npm run check`; uji SQL secara terisolasi dengan `npm run 
 
 ## Hapus langsung permanen
 
-Jalankan [upgrade-direct-page-delete.sql](../supabase/upgrade-direct-page-delete.sql) setelah migrasi slug/judul dan sebelum frontend hapus langsung. Migrasi mengganti `purge_page` agar menerima laman aktif dan arsip lama dengan perlindungan role/halaman sistem yang sama. Penghapusan konten, alias, referensi urutan kategori, dan snapshot migrasi berjalan dalam satu transaksi. Tidak ada data laman yang dihapus saat migrasi dipasang; satu arsip lama tetap dikelola secara eksplisit melalui editor.
+Jalankan [upgrade-direct-page-delete.sql](../supabase/upgrade-direct-page-delete.sql) setelah migrasi slug/judul dan sebelum frontend hapus langsung. Migrasi mengganti `purge_page` agar menerima laman aktif dan arsip lama dengan perlindungan role/halaman sistem yang sama. Penghapusan konten, alias, referensi urutan kategori, dan snapshot migrasi berjalan dalam satu transaksi. Tidak ada data laman yang dihapus saat migrasi dipasang. UI arsip lama sudah dihilangkan; alur editor hanya hapus langsung dengan konfirmasi.
 
 Verifikasi dengan `npm run check` dan `npm run check:database`. Tes database memakai PostgreSQL lokal terisolasi, mencakup role yang diizinkan/ditolak, laman sistem, laman aktif/arsip, alias, urutan, dan cadangan migrasi. Jangan menguji dengan menghapus konten produksi.

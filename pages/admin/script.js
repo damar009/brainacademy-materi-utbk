@@ -181,7 +181,7 @@ async function loadPage(){
 async function boot(){try{document.getElementById('forgot-password-link').hidden=!await window.contentStore.config();const session=await api('/api/session');editorRole=session.user?.role||'';if(!session.authenticated){location.replace(window.contentStore.loginUrl(location.href));return}if(session.user.status==='pending'){const url=new URL('pages/admin/activate.html',document.baseURI);url.searchParams.set('next','pages/admin/index.html');location.replace(url.href);return}if(session.user.role==='user'){location.href='index.html';return}if(session.user.role==='teacher'){location.href='pages/admin/profile.html';return}loginPanel.hidden=true;editorPanel.hidden=false;setEditorLoading(true);message('Memuat daftar halaman…');document.getElementById('current-account').textContent=`${session.user.email} · ${({superadmin:'Super admin',admin:'Admin',teacher_admin:'Teacher admin'})[session.user.role]||session.user.role}`;pageIds=['beranda'];const groups=await Promise.all(catalog.subtests.flatMap(subtest=>catalog.categories.map(async category=>({id:catalog.pageId(subtest.id,category),rows:await window.contentStore.summaries(category,subtest.id)}))));for(const {id,rows} of groups){pageIds.push(id,...rows.map(item=>item.id));for(const item of rows)pageTitles.set(item.id,item.title)}select.innerHTML='';for(const id of pageIds){const option=document.createElement('option');option.value=id;option.textContent=pageName(id);select.appendChild(option)}let requested=catalog.canonicalId(new URLSearchParams(location.search).get('page')||'');if(requested&&!pageIds.includes(requested)){try{await window.contentStore.page(requested,{editing:true});requested=window.contentStore.resolvedId(requested)}catch{}}if(requested&&pageIds.includes(requested)){select.value=requested;await loadPage()}else{select.value='';data=null;selectedId='';dirty=false;jsonDirty=false;visual.innerHTML='';editor.value='';picker.hidden=false;setEditorLoading(false);message(requested?'Halaman tidak ditemukan. Pilih halaman yang tersedia.':'Pilih halaman untuk mulai mengedit.')}pickerCategory=catalog.parse(selectedId)?.category||'beranda';syncPicker();renderPicker()}catch(error){loginPanel.hidden=false;editorPanel.hidden=true;document.querySelector('#login-panel p').textContent=error.message}}
 document.getElementById('login-form').addEventListener('submit',async event=>{event.preventDefault();const button=event.currentTarget.querySelector('button[type=submit]');setBusy(button,true,'Memeriksa akun');try{const result=await api('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:document.getElementById('email').value,password:document.getElementById('password').value})});document.getElementById('password').value='';if(result.pending){location.href='pages/admin/activate.html';return}if(result.role==='user'){location.href='index.html';return}if(result.role==='teacher'){location.href='pages/admin/profile.html';return}await boot();toast('Berhasil masuk sebagai admin')}catch(error){toast(error.message,true)}finally{setBusy(button,false)}});
 document.getElementById('toggle-page-picker').addEventListener('click',()=>{picker.hidden=!picker.hidden;pickerCategory=catalog.parse(selectedId)?.category||'beranda';syncPicker();renderPicker();if(!picker.hidden){pageSearch.focus();loadPickerTitles(pickerCategory)}});
-pickerTabs.addEventListener('click',event=>{const button=event.target.closest('[data-category]');if(!button)return;document.getElementById('page-trash').hidden=true;pickerCategory=button.dataset.category;pageSearch.value='';renderPicker();loadPickerTitles(pickerCategory)});
+pickerTabs.addEventListener('click',event=>{const button=event.target.closest('[data-category]');if(!button)return;pickerCategory=button.dataset.category;pageSearch.value='';renderPicker();loadPickerTitles(pickerCategory)});
 pageSearch.addEventListener('input',renderPicker);
 pickerResults.addEventListener('click',async event=>{const button=event.target.closest('[data-page-id]');if(!button)return;if(button.dataset.pageId===selectedId){picker.hidden=true;syncPicker();return}if(dirty&&!confirm('Perubahan belum disimpan. Pindah halaman?'))return;select.value=button.dataset.pageId;const loaded=await loadPage();if(loaded)picker.hidden=true;pageSearch.value='';syncPicker()});
 select.addEventListener('change',async()=>{if(dirty&&!confirm('Perubahan belum disimpan. Pindah halaman?')){select.value=selectedId;return}await loadPage()});
@@ -230,7 +230,7 @@ document.getElementById('collapse-all').addEventListener('click',()=>visual.quer
 boot();
 
 document.getElementById('editor-subtest').innerHTML=catalog.subtests.map(item=>`<option value="${item.id}">${esc(item.title)}</option>`).join('');
-document.getElementById('editor-subtest').addEventListener('change',event=>{document.getElementById('page-trash').hidden=true;editorSubtest=event.target.value;if(pickerCategory==='beranda')pickerCategory='materi';renderPicker();loadPickerTitles(pickerCategory)});
+document.getElementById('editor-subtest').addEventListener('change',event=>{editorSubtest=event.target.value;if(pickerCategory==='beranda')pickerCategory='materi';renderPicker();loadPickerTitles(pickerCategory)});
 document.getElementById('add-content-page').addEventListener('click',async()=>{
   if(pickerCategory==='beranda'){toast('Pilih Materi, Contoh Soal, atau Latihan Soal dahulu.',true);return}
   if(dirty&&!confirm('Perubahan belum disimpan. Buat halaman baru?'))return;
@@ -284,19 +284,6 @@ pageOrderDialog.querySelector('form').addEventListener('submit',async event=>{
  finally{orderSaving=false;pageOrderDialog.querySelector('form').inert=false;}
 });
 
-async function loadPageTrash(){
-  const subtest=editorSubtest,category=pickerCategory;
-  if(!catalog.categories.includes(category))throw new Error('Pilih Materi, Contoh Soal, atau Latihan Soal dahulu.');
-  const panel=document.getElementById('page-trash'),list=document.getElementById('page-trash-list');
-  panel.hidden=false;list.textContent='Memuat arsip lama...';
-  try{
-    const rows=await window.contentStore.trash(category,subtest);
-    if(subtest!==editorSubtest||category!==pickerCategory)return;
-    for(const item of rows)pageTitles.set(item.id,item.title||pageName(item.id));
-    list.innerHTML=rows.length?rows.map(item=>`<div class="admin-account"><div><strong>${esc(item.title||pageName(item.id))}</strong><small>${esc(pageName(item.id))}</small></div><div class="account-actions"><button type="button" data-restore-page="${esc(item.id)}">Pulihkan halaman</button><button type="button" class="danger" data-purge-page="${esc(item.id)}">Hapus permanen</button></div></div>`).join(''):'Tidak ada arsip lama untuk kategori ini.';
-  }catch(error){list.textContent=error.message;throw error}
-}
-document.getElementById('show-page-trash').addEventListener('click',()=>loadPageTrash().catch(error=>toast(error.message,true)));
 document.getElementById('delete-content-page').addEventListener('click',async()=>{
   const id=selectedId,route=catalog.parse(id);
   if(pageLoading||!data||!catalog.canRemovePage(id)||id!==select.value)return;
@@ -308,24 +295,6 @@ document.getElementById('delete-content-page').addEventListener('click',async()=
     for(const option of [...select.options])if(option.value===id)option.remove();
     select.value=catalog.pageId(route.subtest,route.category);selectedId=select.value;data=null;visual.innerHTML='';editor.value='';dirty=false;jsonDirty=false;
     const loaded=await loadPage();pickerCategory=route.category;renderPicker();
-    document.getElementById('page-trash').hidden=true;
     if(loaded)message('Laman dihapus permanen.');toast(loaded?'Laman berhasil dihapus permanen.':'Laman sudah dihapus permanen, tetapi daftar belum dapat dimuat. Muat ulang editor.',!loaded);
   }catch(error){message(error.message,true);toast(error.message,true)}finally{editorPanel.inert=false;setEditorLoading(false)}
-});
-document.getElementById('page-trash-list').addEventListener('click',async event=>{
-  const button=event.target.closest('[data-restore-page], [data-purge-page]');if(!button||pageLoading)return;
-  const permanent=!!button.dataset.purgePage,id=button.dataset.purgePage||button.dataset.restorePage;if(!catalog.canRemovePage(id))return;
-  if(permanent){
-    if(!confirm(`Hapus permanen "${pageTitles.get(id)||'halaman ini'}"? Isi halaman tidak dapat dipulihkan.`))return;
-    editorPanel.inert=true;setEditorLoading(true);
-    try{await api('/api/pages/'+id,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'purge'})});pageTitles.delete(id);await loadPageTrash();toast('Halaman dihapus permanen.');}
-    catch(error){toast(error.message,true)}finally{editorPanel.inert=false;setEditorLoading(false)}
-    return;
-  }
-  editorPanel.inert=true;setEditorLoading(true);
-  try{
-    await api('/api/pages/'+id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({restore:true})});
-    if(!pageIds.includes(id)){pageIds.push(id);const option=document.createElement('option');option.value=id;option.textContent=pageName(id);select.appendChild(option)}
-    await loadPageTrash();renderPicker();toast('Halaman berhasil dipulihkan.');
-  }catch(error){toast(error.message,true)}finally{editorPanel.inert=false;setEditorLoading(false)}
 });

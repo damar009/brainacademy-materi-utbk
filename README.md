@@ -209,7 +209,7 @@ Teacher admin, admin, dan superadmin aktif dapat memilih **Hapus halaman**. Satu
 
 Jalankan [supabase/upgrade-direct-page-delete.sql](supabase/upgrade-direct-page-delete.sql) setelah `upgrade-title-pages-review.sql` sebelum menerbitkan frontend baru. Migrasi hanya memasang fungsi; tidak menghapus laman apa pun saat dijalankan. Fungsi menghapus baris laman, alias URL, referensi pada urutan kategori, dan salinan konten pada tabel cadangan migrasi yang diketahui dalam satu transaksi. Gambar tetap disimpan karena dapat digunakan laman lain. Cadangan layanan/ekspor di luar aplikasi mengikuti retensinya sendiri.
 
-**Arsip lama** tetap menyediakan pemulihan dan hapus permanen untuk laman yang sudah diarsipkan sebelum alur ini berubah. Migrasi tidak membersihkan arsip lama secara massal. Server lokal menghapus JSON aktif/arsip dan referensi urutannya secara langsung, dengan perlindungan halaman sistem dan gambar bersama yang sama.
+Editor hanya menyediakan **Hapus halaman → konfirmasi → hapus permanen**. Tombol, panel, dan tindakan pemulihan arsip lama sudah dihilangkan. Server lokal menghapus JSON aktif/arsip dan referensi urutannya secara langsung, dengan perlindungan halaman sistem dan gambar bersama yang sama.
 
 Field `number` pada root JSON tidak diperlukan. Identitas laman memakai slug judul; nomor soal, jawaban numerik, dan gaya daftar `number` tetap berlaku.
 

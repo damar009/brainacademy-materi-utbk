@@ -86,9 +86,9 @@ Online memakai bucket `materi-images`; lokal memakai `pages/<id>/images/`. Nama 
 
 `imageUrl()` membatasi gambar ke path statis yang dikenali atau bucket pada origin Supabase yang dikonfigurasi. URL internet sembarang tidak otomatis tampil. Dalam mode lokal yang menonaktifkan Supabase, gambar remote Storage produksi tidak otomatis mendapat dukungan preview; gunakan gambar lokal untuk fixture.
 
-## Penghapusan dan arsip lama
+## Penghapusan permanen
 
-Arsip lama hanya memuat laman isi dari alur hapus sebelumnya. Beranda, daftar kategori, dan pengenalan dilindungi. Arsip online ditandai `deleted_at`; arsip lokal berada di `.data/deleted-pages/`. Daftar siswa tidak menampilkan arsip. Pemulihan arsip lama mengembalikan laman dengan identitas semula. Penghapusan baru tidak membuat arsip.
+Editor tidak menampilkan tombol atau panel arsip. Laman isi dihapus langsung permanen setelah konfirmasi; Beranda, daftar kategori, dan pengenalan tetap dilindungi.
 
 Hapus laman langsung permanen setelah satu konfirmasi UI, tanpa masuk Sampah. Gambar yang mungkin dipakai halaman lain tetap disimpan. ID yang dipurge dapat dialokasikan ulang. Memulihkan commit Git tidak memulihkan konten yang telah dipurge di Supabase; gunakan cadangan data yang sesuai.
 
@@ -96,7 +96,7 @@ Hapus laman langsung permanen setelah satu konfirmasi UI, tanpa masuk Sampah. Ga
 
 Halaman baru memakai slug judul, misalnya `pu/materi/silogisme-kategoris`, dengan URL `pages/belajar/index.html?subtes=pu&kategori=materi&halaman=silogisme-kategoris`. Judul yang sama memperoleh akhiran acak pendek, bukan nomor urut. Slug tetap stabil ketika judul disunting agar tautan yang sudah dibagikan tetap berlaku. Migrasi judul menyimpan peta URL lama tanpa salinan isi; membuka URL `page-20` lama mengarah ke URL judul. Kartu pemilih dan judul editor tidak menampilkan ID nomor.
 
-**Hapus halaman** langsung menghapus permanen setelah satu konfirmasi yang menyebut judul laman. Batal tidak mengirim permintaan. **Arsip lama** hanya untuk laman yang diarsipkan sebelum perubahan alur ini; masih dapat dipulihkan atau dihapus permanen. Purge menghapus baris laman aktif/arsip, alias, referensi urutan kategori, serta salinan di tabel cadangan migrasi yang diketahui dalam satu transaksi. Gambar tetap disimpan karena dapat digunakan halaman lain. Cadangan layanan/ekspor di luar aplikasi memiliki siklus retensi tersendiri.
+**Hapus halaman** langsung menghapus permanen setelah satu konfirmasi yang menyebut judul laman. Batal tidak mengirim permintaan. Tombol dan panel Arsip lama sudah dihapus. Purge menghapus baris laman aktif/arsip, alias, referensi urutan kategori, serta salinan di tabel cadangan migrasi yang diketahui dalam satu transaksi. Gambar tetap disimpan karena dapat digunakan halaman lain. Cadangan layanan/ekspor di luar aplikasi memiliki siklus retensi tersendiri.
 
 Pada halaman latihan, buka **Informasi halaman → Role yang mendapat penilaian dan pembahasan**. Hanya admin dan superadmin yang dapat mengubah pilihan. Pilih role penerima atau kosongkan semua. Aturannya berlaku per halaman. Pengelola konten tetap bisa melihat sumber soal di editor; laman belajar mengikuti role pembacanya. Pembaca yang tidak diizinkan tidak menerima field `answer`/`explanation` dalam response API. Pengaturan lama `showAnswerReview: true` tetap berarti semua role hingga pilihan khusus ditetapkan.
 
