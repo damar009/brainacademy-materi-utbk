@@ -456,3 +456,34 @@ html[data-theme="dark"] .editor-field-error{color:#ffb6bf}
 @keyframes editor-button-spin{to{transform:rotate(360deg)}}
 html[data-theme="light"] body.content-editor-page .editor-icon-button:is([data-action="remove"],[data-action^="remove-"],#delete-content-page){background:#fff8f9;color:#ac3342;border-color:#efd8dc}
 .block-index{color:var(--theme-ink)}
+
+/* Equation insertion uses the same paper canvas as the paragraph and table. */
+.content-editor-page .rich-formula-dialog{width:min(560px,calc(100% - 28px));max-height:88dvh;overflow:auto;padding:20px;border-color:var(--theme-border);border-radius:14px;background:var(--theme-surface);color:var(--theme-ink);animation:editor-popover-enter .18s ease-out}
+.rich-formula-dialog form{display:grid;gap:12px}
+.rich-formula-dialog .equation-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.rich-formula-dialog .equation-heading h2{margin:0;font:700 18px/1.4 Poppins,sans-serif;letter-spacing:0}
+.content-editor-page .rich-formula-dialog .equation-close{display:grid;place-items:center;width:32px;height:32px;padding:0;background:transparent;border-color:transparent;font-size:22px;line-height:1}
+.rich-formula-dialog form>.equation-templates{justify-content:flex-start;flex-wrap:wrap;gap:6px}
+.content-editor-page .equation-templates button{display:grid;place-items:center;min-width:40px;height:34px;padding:4px 8px;font:17px/1 'Cambria Math','Times New Roman',serif;border-color:var(--theme-border);background:var(--theme-soft);color:var(--theme-ink)}
+.rich-formula-dialog form>label{margin:0;font:600 12px/1.5 Quicksand,sans-serif}
+.content-editor-page .rich-formula-dialog textarea{min-height:92px;max-height:220px;resize:vertical;margin:0;font:14px/1.6 ui-monospace,SFMono-Regular,monospace}
+.rich-formula-dialog textarea[aria-invalid="true"]{border-color:#be3545!important}
+.rich-formula-dialog form>.equation-settings{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.equation-settings label{display:block;font-size:12px}
+.content-editor-page .equation-settings select{width:auto;min-height:34px;max-width:220px;margin:0;padding:6px 30px 6px 10px;font-size:12px;border:1px solid var(--theme-border);border-radius:6px;background:var(--theme-soft);color:var(--theme-ink)}
+.rich-formula-dialog #rich-equation-help{margin:0;color:var(--theme-muted);font:12px/1.6 Quicksand,sans-serif}
+html[data-theme] body.content-editor-page .equation-preview{min-width:0;max-height:240px;overflow:auto;padding:12px 14px;border:1px solid var(--theme-border);border-radius:8px;background:#fff;color:#000}
+.equation-preview-label{display:block;margin-bottom:12px;color:#59697c;font:600 10px/1.4 Quicksand,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.equation-preview [data-equation-preview]{min-height:50px;display:grid;align-items:center;font-size:18px;line-height:1.7}
+.rich-formula-dialog [data-equation-error]{margin:0;color:#b3293a;font:600 12px/1.5 Quicksand,sans-serif;overflow-wrap:anywhere}
+.rich-formula-dialog [data-equation-error]:empty{display:none}
+html[data-theme="dark"] .rich-formula-dialog [data-equation-error]{color:#ffb6bf}
+.equation-actions{display:flex;justify-content:flex-end;gap:8px;padding-top:2px}
+.content-editor-page .equation-actions button{min-height:36px;font:600 12px/1.4 Quicksand,sans-serif;padding:7px 14px}
+html[data-theme] body.content-editor-page .equation-actions button[value="insert"]{background:#245b8a!important;color:#fff!important;border-color:#245b8a!important}
+.equation-actions button:disabled{opacity:.4;cursor:default}
+html[data-theme] body.content-editor-page #visual-editor .rich-math:hover,html[data-theme] body.content-editor-page #visual-editor .rich-math.ProseMirror-selectednode{background:#e9f2fc!important;color:inherit!important}
+@media(max-width:600px){.content-editor-page .rich-formula-dialog{padding:16px}.content-editor-page .equation-templates button{height:38px;min-width:42px}.content-editor-page .equation-actions button{min-height:40px}.rich-formula-dialog .equation-heading h2{font-size:17px}}
+@media(prefers-reduced-motion:reduce){.content-editor-page .rich-formula-dialog{animation:none}}
+
+.content-editor-page #visual-editor .rich-math[data-math-display="true"]{display:block;margin:8px 0;max-width:100%;overflow-x:auto;text-align:center}

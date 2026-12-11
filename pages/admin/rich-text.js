@@ -5,33 +5,63 @@ import Subscript from '@tiptap/extension-subscript';
 import Superscript from '@tiptap/extension-superscript';
 import katex from 'katex';
 import {atDocumentTextEdge} from './rich-navigation.js';
+import {readEquation,prepareEquation} from './equation.js';
 
 const format=globalThis.contentFormat,instances=new Map(),activeCells=new Map();
 const esc=format.escape;
-let formulaDialog,formulaTarget=null;
-function formula(editor,position=null,raw='$x$'){
+let formulaDialog,formulaTarget=null,formulaPreview,formulaDraft=null;
+const equationTemplates=[
+  ['Pecahan','a/b',String.raw`\frac{a}{b}`],['Pangkat','xⁿ',String.raw`x^{n}`],['Akar','√',String.raw`\sqrt{x}`],
+  ['Penjumlahan','∑',String.raw`\sum_{i=1}^{n} a_i`],['Integral','∫',String.raw`\int_{a}^{b} f(x)\,dx`],['Matriks','[ ]',String.raw`\begin{pmatrix}a & b \\ c & d\end{pmatrix}`],
+];
+function updateFormula(){
+  const input=formulaDialog.querySelector('[name="formula"]'),display=formulaDialog.querySelector('[name="display"]').value==='block',error=formulaDialog.querySelector('[data-equation-error]');
+  const apply=formulaDialog.querySelector('[value="insert"]');formulaDraft=null;
+  error.textContent='';input.removeAttribute('aria-invalid');
+  if(!input.value.trim()){formulaPreview.textContent='Hasil rumus akan muncul di sini.';apply.disabled=true;return false;}
+  try{
+    formulaDraft=prepareEquation(input.value,display);formulaPreview.innerHTML=formulaDraft.html;apply.disabled=false;return true;
+  }catch(problem){
+    formulaPreview.textContent='Perbaiki LaTeX untuk menampilkan rumus.';error.textContent='LaTeX belum valid: '+problem.message.replace(/^KaTeX parse error:\s*/, '');input.setAttribute('aria-invalid','true');apply.disabled=true;return false;
+  }
+}
+function formula(editor,position=null,raw=''){
   if(!formulaDialog){
-    formulaDialog=document.createElement('dialog');formulaDialog.className='rich-formula-dialog';
-    formulaDialog.innerHTML='<form method="dialog"><h2>Edit rumus</h2><label>Rumus LaTeX<textarea name="formula" rows="3" required></textarea></label><p>Gunakan $…$ untuk rumus sebaris atau $$…$$ untuk rumus terpisah.</p><div><button value="cancel" formnovalidate>Batal</button><button value="insert">Terapkan rumus</button></div></form>';
+    formulaDialog=document.createElement('dialog');formulaDialog.className='rich-formula-dialog';formulaDialog.setAttribute('aria-labelledby','rich-equation-title');
+    formulaDialog.innerHTML=`<form method="dialog" novalidate><header class="equation-heading"><h2 id="rich-equation-title">Sisipkan equation</h2><button type="submit" value="cancel" aria-label="Tutup equation" title="Tutup equation" class="equation-close">×</button></header><div class="equation-templates" role="toolbar" aria-label="Template equation">${equationTemplates.map(([label,symbol],i)=>`<button type="button" data-equation-template="${i}" title="${label}" aria-label="${label}">${symbol}</button>`).join('')}</div><label for="rich-equation-input">LaTeX</label><textarea id="rich-equation-input" name="formula" rows="3" spellcheck="false" aria-describedby="rich-equation-help rich-equation-error" placeholder="\\frac{a}{b}"></textarea><div class="equation-settings"><label for="rich-equation-display">Tampilan</label><select id="rich-equation-display" name="display"><option value="inline">Sebaris dengan teks</option><option value="block">Terpisah</option></select></div><p id="rich-equation-help">Hasil diperbarui saat mengetik. Klik dua kali rumus di editor untuk mengeditnya.</p><section class="equation-preview" aria-label="Hasil render equation"><span class="equation-preview-label">Pratinjau</span><div data-equation-preview></div></section><p id="rich-equation-error" data-equation-error role="alert"></p><footer class="equation-actions"><button type="submit" value="cancel">Batal</button><button type="submit" value="insert" disabled>Sisipkan</button></footer></form>`;
     document.body.appendChild(formulaDialog);
+    // KaTeX's own styles remain isolated from the surrounding editor styles.
+    const shadow=formulaDialog.querySelector('[data-equation-preview]').attachShadow({mode:'open'}),css=document.createElement('link');css.rel='stylesheet';css.href=new URL('assets/vendor/katex/katex.min.css',document.baseURI).href;
+    formulaPreview=document.createElement('div');shadow.append(css,formulaPreview);
+    formulaDialog.addEventListener('input',updateFormula);formulaDialog.addEventListener('change',updateFormula);
+    formulaDialog.addEventListener('click',event=>{
+      const button=event.target.closest('[data-equation-template]');if(!button)return;
+      const input=formulaDialog.querySelector('[name="formula"]');input.setRangeText(equationTemplates[Number(button.dataset.equationTemplate)][2],input.selectionStart,input.selectionEnd,'end');input.focus();updateFormula();
+    });
+    formulaDialog.querySelector('form').addEventListener('submit',event=>{if(event.submitter?.value!=='cancel'&&!updateFormula()){event.preventDefault();formulaDialog.querySelector('textarea').focus();}});
+    formulaDialog.addEventListener('keydown',event=>{if(event.key==='Enter'&&(event.metaKey||event.ctrlKey)){event.preventDefault();if(updateFormula())formulaDialog.querySelector('form').requestSubmit(formulaDialog.querySelector('[value="insert"]'));}});
     formulaDialog.addEventListener('close',()=>{
-      const target=formulaTarget;formulaTarget=null;if(!target||target.editor.isDestroyed)return;
-      if(formulaDialog.returnValue==='insert'){
-        let raw=formulaDialog.querySelector('textarea').value.trim();if(!raw)return;
-        if(format.mathAt(raw,0)!==raw)raw='$'+raw+'$';
-        if(target.position!==null)target.editor.chain().focus().setNodeSelection(target.position).updateAttributes('math',{raw}).run();
-        else target.editor.chain().focus().insertContent({type:'math',attrs:{raw}}).run();
+      const target=formulaTarget,draft=formulaDraft;formulaTarget=null;formulaDraft=null;if(!target||target.editor.isDestroyed)return;
+      if(formulaDialog.returnValue==='insert'&&draft){
+        if(target.position!==null)target.editor.chain().focus().setNodeSelection(target.position).updateAttributes('math',{raw:draft.raw}).run();
+        else target.editor.chain().focus().setTextSelection(target.selection).insertContent({type:'math',attrs:{raw:draft.raw}}).run();
       }else target.editor.commands.focus();
     });
   }
-  formulaTarget={editor,position};formulaDialog.querySelector('textarea').value=raw;formulaDialog.returnValue='cancel';formulaDialog.showModal();formulaDialog.querySelector('textarea').focus();
+  const {tex,display}=readEquation(raw);
+  formulaTarget={editor,position,selection:{from:editor.state.selection.from,to:editor.state.selection.to}};
+  formulaDialog.querySelector('#rich-equation-title').textContent=position===null?'Sisipkan equation':'Edit equation';
+  formulaDialog.querySelector('[value="insert"]').textContent=position===null?'Sisipkan':'Terapkan';
+  formulaDialog.querySelector('[name="formula"]').value=tex;formulaDialog.querySelector('[name="display"]').value=display?'block':'inline';
+  formulaDialog.returnValue='cancel';updateFormula();formulaDialog.showModal();formulaDialog.querySelector('textarea').focus();
 }
+
 function mathDOM(raw,onEdit){
   const dom=document.createElement('span');dom.className='rich-math';dom.contentEditable='false';dom.setAttribute('aria-label','Rumus: '+raw);dom.title='Klik dua kali untuk mengedit rumus';
-  const display=raw.startsWith('$$')||raw.startsWith('\\['),size=display?2:raw.startsWith('\\(')?2:1;
+  const {tex,display}=readEquation(raw);dom.dataset.mathDisplay=String(display);
   const shadow=dom.attachShadow({mode:'open'}),css=document.createElement('link'),math=document.createElement('span');css.rel='stylesheet';css.href=new URL('assets/vendor/katex/katex.min.css',document.baseURI).href;shadow.append(css,math);
   css.addEventListener('load',()=>globalThis.editorTable?.resizeCells(dom.closest('[data-sheet-row]')));
-  try{katex.render(raw.slice(size,-size),math,{displayMode:display,throwOnError:false,trust:false});}catch{math.textContent=raw;}
+  try{katex.render(tex,math,{displayMode:display,throwOnError:false,trust:false});}catch{math.textContent=raw;}
   dom.addEventListener('dblclick',event=>{event.preventDefault();event.stopPropagation();onEdit?.();});return dom;
 }
 const MathNode=Node.create({
@@ -62,7 +92,7 @@ function colorPanel(){return `<div class="rich-color-panel" role="dialog" aria-l
 function field(label,value,path,richText,{heading=false}={}){
   const id='rich-'+path.replace(/[^a-zA-Z0-9_-]/g,'-');
   // Hidden source keeps the existing save, JSON and full-page undo flows intact.
-  return `<div class="form-field rich-field"${heading?' data-rich-heading':''} data-rich-path="${esc(path)}"><label id="${id}-label">${esc(label)}</label><div class="rich-surface"><div class="rich-toolbar" role="toolbar" aria-label="Format ${esc(label)}"><select data-rich-style aria-label="Format teks"><option value="heading">Judul</option><option value="paragraph">Teks</option></select><select data-rich-numbering aria-label="Jenis daftar"><option value="none">Tanpa daftar</option><option value="bullet">• Poin</option><option value="1">1, 2, 3</option><option value="a">a, b, c</option><option value="A">A, B, C</option><option value="i">i, ii, iii</option><option value="I">I, II, III</option></select><div class="rich-tool-group">${icon('outdent','Kurangi tingkat subpoin','←')}${icon('indent','Jadikan subpoin','→')}</div><div class="rich-tool-group">${icon('bold','Bold','<b>B</b>')}${icon('italic','Italic','<i>I</i>')}${icon('strike','Coret','<s>S</s>')}</div><div class="rich-tool-group">${icon('subscript','Subscript','x<sub>2</sub>')}${icon('superscript','Superscript','x<sup>2</sup>')}</div>${colorTools()}<div class="rich-tool-group">${icon('symbols','Sisipkan simbol','Ω')}${icon('clear','Hapus format','T<span class="rich-clear-mark">×</span>')}</div></div><div data-rich-host aria-labelledby="${id}-label"></div>${colorPanel()}<div class="rich-symbol-panel" role="dialog" aria-label="Sisipkan simbol" hidden><div><strong>Sisipkan simbol</strong>${icon('close-symbols','Tutup simbol','×')}</div>${Object.entries(symbols).map(([group,items])=>`<section><h4>${group}</h4><div>${items.map(symbol=>`<button type="button" data-rich-symbol="${esc(symbol)}" aria-label="Sisipkan ${esc(symbol)}">${symbol}</button>`).join('')}</div></section>`).join('')}</div></div><textarea data-path="${esc(path)}" data-rich-source hidden>${esc(value)}</textarea><script type="application/json" data-rich-snapshot>${JSON.stringify(richText||null).replace(/</g,'\\u003c')}</script><small class="rich-hint">Format langsung terlihat. Tab / Shift+Tab mengatur tingkat daftar.</small></div>`;
+  return `<div class="form-field rich-field"${heading?' data-rich-heading':''} data-rich-path="${esc(path)}"><label id="${id}-label">${esc(label)}</label><div class="rich-surface"><div class="rich-toolbar" role="toolbar" aria-label="Format ${esc(label)}"><select data-rich-style aria-label="Format teks"><option value="heading">Judul</option><option value="paragraph">Teks</option></select><select data-rich-numbering aria-label="Jenis daftar"><option value="none">Tanpa daftar</option><option value="bullet">• Poin</option><option value="1">1, 2, 3</option><option value="a">a, b, c</option><option value="A">A, B, C</option><option value="i">i, ii, iii</option><option value="I">I, II, III</option></select><div class="rich-tool-group">${icon('outdent','Kurangi tingkat subpoin','←')}${icon('indent','Jadikan subpoin','→')}</div><div class="rich-tool-group">${icon('bold','Bold','<b>B</b>')}${icon('italic','Italic','<i>I</i>')}${icon('strike','Coret','<s>S</s>')}</div><div class="rich-tool-group">${icon('subscript','Subscript','x<sub>2</sub>')}${icon('superscript','Superscript','x<sup>2</sup>')}</div>${colorTools()}<div class="rich-tool-group">${icon('symbols','Sisipkan simbol','Ω')}${icon('equation','Sisipkan equation','∑')}${icon('clear','Hapus format','T<span class="rich-clear-mark">×</span>')}</div></div><div data-rich-host aria-labelledby="${id}-label"></div>${colorPanel()}<div class="rich-symbol-panel" role="dialog" aria-label="Sisipkan simbol" hidden><div><strong>Sisipkan simbol</strong>${icon('close-symbols','Tutup simbol','×')}</div>${Object.entries(symbols).map(([group,items])=>`<section><h4>${group}</h4><div>${items.map(symbol=>`<button type="button" data-rich-symbol="${esc(symbol)}" aria-label="Sisipkan ${esc(symbol)}">${symbol}</button>`).join('')}</div></section>`).join('')}</div></div><textarea data-path="${esc(path)}" data-rich-source hidden>${esc(value)}</textarea><script type="application/json" data-rich-snapshot>${JSON.stringify(richText||null).replace(/</g,'\\u003c')}</script><small class="rich-hint">Format langsung terlihat. Tab / Shift+Tab mengatur tingkat daftar.</small></div>`;
 }
 function initialContent(source,saved,{heading=false}={}){
   const math=raw=>`<span data-rich-math="${esc(raw)}"></span>`;
@@ -79,7 +109,7 @@ function cell(value,{path,label,tablePath,row,column,richText}){
   return `<div class="rich-cell" data-rich-cell data-table-path="${tablePath}" data-table-row="${row}" data-table-column="${column}" data-cell-label="${esc(label)}"><div data-rich-host><div class="rich-cell-preview" data-rich-pending contenteditable="true" tabindex="0" role="textbox" aria-multiline="true" aria-label="${esc(label)}">${html||'<br>'}</div></div><textarea data-rich-source data-path="${path}" data-table-path="${tablePath}" data-table-row="${row}" data-table-column="${column}" hidden>${esc(value)}</textarea><script type="application/json" data-rich-snapshot>${JSON.stringify(richText||null).replace(/</g,'\\u003c')}</script></div>`;
 }
 function tableToolbar(){
-  return `<div class="rich-table-tools" data-rich-table-toolbar><span class="rich-cell-selection" data-rich-cell-selection>Pilih sel untuk memformat</span><div class="rich-toolbar" role="toolbar" aria-label="Format sel tabel">${['bold','italic','strike','subscript','superscript','symbols','clear'].map((action,i)=>icon(action,['Bold','Italic','Coret','Subscript','Superscript','Sisipkan simbol','Hapus format'][i],['<b>B</b>','<i>I</i>','<s>S</s>','x<sub>2</sub>','x<sup>2</sup>','Ω','T×'][i]).replace('<button ','<button disabled ')).join('')}${colorTools().replaceAll('<button ','<button disabled ')}</div>${colorPanel()}<div class="rich-symbol-panel" role="dialog" aria-label="Sisipkan simbol" hidden><div><strong>Sisipkan simbol</strong>${icon('close-symbols','Tutup simbol','×')}</div>${Object.entries(symbols).map(([group,items])=>`<section><h4>${group}</h4><div>${items.map(symbol=>`<button type="button" data-rich-symbol="${esc(symbol)}" aria-label="Sisipkan ${esc(symbol)}">${symbol}</button>`).join('')}</div></section>`).join('')}</div></div>`;
+  return `<div class="rich-table-tools" data-rich-table-toolbar><span class="rich-cell-selection" data-rich-cell-selection>Pilih sel untuk memformat</span><div class="rich-toolbar" role="toolbar" aria-label="Format sel tabel">${['bold','italic','strike','subscript','superscript','symbols','equation','clear'].map((action,i)=>icon(action,['Bold','Italic','Coret','Subscript','Superscript','Sisipkan simbol','Sisipkan equation','Hapus format'][i],['<b>B</b>','<i>I</i>','<s>S</s>','x<sub>2</sub>','x<sup>2</sup>','Ω','∑','T×'][i]).replace('<button ','<button disabled ')).join('')}${colorTools().replaceAll('<button ','<button disabled ')}</div>${colorPanel()}<div class="rich-symbol-panel" role="dialog" aria-label="Sisipkan simbol" hidden><div><strong>Sisipkan simbol</strong>${icon('close-symbols','Tutup simbol','×')}</div>${Object.entries(symbols).map(([group,items])=>`<section><h4>${group}</h4><div>${items.map(symbol=>`<button type="button" data-rich-symbol="${esc(symbol)}" aria-label="Sisipkan ${esc(symbol)}">${symbol}</button>`).join('')}</div></section>`).join('')}</div></div>`;
 }
 function mount(wrapper){
   const cell=wrapper.matches('[data-rich-cell]'),input=wrapper.querySelector('[data-rich-source]'),host=wrapper.querySelector('[data-rich-host]');
@@ -174,6 +204,12 @@ visual.addEventListener('click',event=>{
   }
   if(button.dataset.richSymbol){editor.chain().focus().insertContent({type:'text',text:button.dataset.richSymbol}).run();closeSymbols(wrapper);return;}
   const action=button.dataset.richAction,chain=editor.chain().focus();
+  if(action==='equation'){
+    closeSymbols(wrapper);closeColors(wrapper);const selection=editor.state.selection;
+    if(selection.node?.type.name==='math')formula(editor,selection.from,selection.node.attrs.raw);
+    else formula(editor,null,editor.state.doc.textBetween(selection.from,selection.to,'\n'));
+    return;
+  }
   if(action==='symbols'){closeColors(wrapper);const panel=root.querySelector('.rich-symbol-panel');panel.hidden=!panel.hidden;button.setAttribute('aria-expanded',String(!panel.hidden));return;}
   if(action==='text-color'||action==='highlight'){
     closeSymbols(wrapper);const panel=root.querySelector('.rich-color-panel'),open=panel.hidden||panel.dataset.active!==action;
