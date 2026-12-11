@@ -69,7 +69,7 @@
   function changed(){
     if(!data)return;outline();
     if(!jsonDirty&&mode!=='json')editor.value=JSON.stringify(data,null,2);
-    resizeTitles();renderPreview();
+    resizeTitles();renderPreview();globalThis.editorUI?.decorate($('editor-panel'));
   }
   function sync(){
     if(!data)return;outline();
@@ -81,14 +81,24 @@
     $('editor-workspace').classList.toggle('with-preview',previewOpen);$('workspace-preview').hidden=!previewOpen;
     $('workspace-section-preview-toggle').setAttribute('aria-expanded',String(previewOpen));
     if(available&&!markdownDirty){const section=data.sections[active];$('markdown-section-name').textContent=section.heading||'Bagian tanpa judul';$('markdown-editor').value=codec.serialize(section);const preserved=section.content.filter(b=>!codec.editable(b));$('markdown-preserved').hidden=!preserved.length;$('markdown-preserved').textContent=`${preserved.length} blok gambar, tabel, paragraf berformat, daftar bertingkat, atau blok khusus dipertahankan pada urutannya. Gunakan Visual untuk mengubah atau memindahkannya.`}
-    $('workspace-undo').disabled=!history.length;resizeTitles();renderPreview();if(needsReveal){revealActive();needsReveal=false}
+    $('workspace-undo').disabled=!history.length;resizeTitles();renderPreview();if(needsReveal){revealActive();needsReveal=false}globalThis.editorUI?.decorate($('editor-panel'));
+  }
+  function showVisual(){mode='visual';sync();}
+  function revealPath(path,text){
+    const match=path.match(/^(sections|questions)\.(\d+)\./);
+    const next=match?Number(match[2]):active,info=!match;
+    const rerender=mode!=='visual'||active!==next||pageInfo!==info;
+    mode='visual';if(rerender){active=next;pageInfo=info;render();}else sync();
+    const field=[...visual.querySelectorAll('[data-path]')].find(field=>field.dataset.path===path);
+    if(field)globalThis.editorUI?.revealError(field,text);
   }
   function commit(){
+    if(mode==='visual'&&globalThis.editorUI&&!globalThis.editorUI.validate(visual))return false;
     try{
       if(markdownDirty){const section=codec.applyMarkdown(data.sections[active],$('markdown-editor').value);checkpoint();data.sections[active]=section;markdownDirty=false;markDirty();$('markdown-status').textContent='Markdown sudah diterapkan.'}
       if(jsonDirty){const next=codec.prepare(selectedId,JSON.parse(editor.value));checkpoint();data=next;jsonDirty=false;active=Math.min(active,entries().length-1);markDirty()}
       $('markdown-error').textContent='';$('json-error').textContent='';return true;
-    }catch(error){const text=error instanceof SyntaxError?'JSON belum valid. Periksa kutip, koma, dan kurung.':error.message;$(mode==='markdown'?'markdown-error':'json-error').textContent=text;message(text,true);toast(text,true);return false}
+    }catch(error){const text=error instanceof SyntaxError?'JSON belum valid. Periksa kutip, koma, dan kurung.':error.message;$(mode==='markdown'?'markdown-error':'json-error').textContent=text;message(text,true);toast(text,true);globalThis.editorUI?.revealError($(mode==='markdown'?'markdown-editor':'json-editor'),text);return false}
   }
   function loaded(){
     active=0;pageInfo=false;mode='visual';history=[];markdownDirty=false;
@@ -161,6 +171,6 @@
   $('new-page-form').addEventListener('submit',event=>{event.preventDefault();const title=$('new-page-name').value.trim();if(!title){$('new-page-name').focus();return}const resolve=newPageResolve;newPageResolve=null;$('new-page-dialog').close();resolve?.(title)});
   $('new-page-cancel').addEventListener('click',()=>$('new-page-dialog').close());
   $('new-page-dialog').addEventListener('close',()=>{const resolve=newPageResolve;newPageResolve=null;resolve?.(null)});
-  globalThis.editorWorkspace={index:()=>isPageInfo()?-1:active,isPageInfo,checkpoint,restoreFocus,capture,afterAction,changed,sync,commit,loaded,requestNewPage};
+  globalThis.editorWorkspace={showVisual,revealPath,index:()=>isPageInfo()?-1:active,isPageInfo,checkpoint,restoreFocus,capture,afterAction,changed,sync,commit,loaded,requestNewPage};
   if(data)render();
 })();

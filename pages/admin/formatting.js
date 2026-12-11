@@ -64,7 +64,7 @@
     const action=event.target.closest('[data-format-action]');
     if(action){apply(action.closest('.format-field').querySelector('[data-format-editor]'),action.dataset.formatAction);return;}
     const toggle=event.target.closest('[data-format-preview]');
-    if(toggle){const wrapper=toggle.closest('.format-field'),panel=wrapper.querySelector('.format-preview');panel.hidden=!panel.hidden;toggle.setAttribute('aria-expanded',String(!panel.hidden));toggle.textContent=panel.hidden?'Lihat pratinjau':'Tutup pratinjau';if(panel.hidden)opened.delete(wrapper.dataset.formatPath);else{opened.add(wrapper.dataset.formatPath);updatePreview(wrapper)}}
+    if(toggle){const wrapper=toggle.closest('.format-field'),panel=wrapper.querySelector('.format-preview');panel.hidden=!panel.hidden;toggle.setAttribute('aria-expanded',String(!panel.hidden));toggle.textContent=panel.hidden?'Lihat pratinjau':'Tutup pratinjau';if(panel.hidden)opened.delete(wrapper.dataset.formatPath);else{opened.add(wrapper.dataset.formatPath);updatePreview(wrapper)}globalThis.editorUI?.decorate(wrapper)}
   });
   visual.addEventListener('input',event=>{if(event.target.matches('[data-format-editor]')){updatePreview(event.target.closest('.format-field'));syncListStyle(event.target)}});
   visual.addEventListener('keydown',event=>{
