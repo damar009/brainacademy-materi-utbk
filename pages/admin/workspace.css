@@ -357,11 +357,11 @@ html.full-preview-open{overflow:hidden}
 
 /* The writing canvas stays paper-white, including when the surrounding UI is dark. */
 .content-editor-page{--editor-writing-font:Arial,Helvetica,sans-serif}
-html[data-theme] body.content-editor-page #visual-editor :is(.rich-surface .tiptap,.rich-cell-preview,.rich-cell .tiptap){background:#fff!important;color:#000!important;font-family:var(--editor-writing-font);--rich-color-black:#000;--rich-color-red:#b91c1c;--rich-color-blue:#1d4ed8;--rich-color-green:#166534;--rich-color-orange:#9a3412;--rich-color-purple:#7e22ce;caret-color:#000}
+html[data-theme="light"] body.content-editor-page #visual-editor :is(.rich-surface .tiptap,.rich-cell-preview,.rich-cell .tiptap){background:#fff!important;color:#000!important;font-family:var(--editor-writing-font);--rich-color-black:#000;--rich-color-red:#b91c1c;--rich-color-blue:#1d4ed8;--rich-color-green:#166534;--rich-color-orange:#9a3412;--rich-color-purple:#7e22ce;caret-color:#000}
 .content-editor-page #visual-editor :is(.rich-surface .tiptap,.rich-cell-preview,.rich-cell .tiptap) :is(p,li,h3,strong,em,s,del,sub,sup){font-family:inherit;letter-spacing:normal;color:inherit!important}
 .content-editor-page #visual-editor :is(.rich-surface .tiptap,.rich-cell-preview,.rich-cell .tiptap) :is(ul,ol,li)::marker{color:inherit}
 html[data-theme] body.content-editor-page #visual-editor .rich-surface .tiptap h3{color:inherit!important}
-html[data-theme] body.content-editor-page #visual-editor [data-path]:not([hidden]){font-family:var(--editor-writing-font);background:#fff!important;color:#000!important;caret-color:#000}
+html[data-theme="light"] body.content-editor-page #visual-editor [data-path]:not([hidden]){font-family:var(--editor-writing-font);background:#fff!important;color:#000!important;caret-color:#000}
 .content-editor-page .rich-toolbar [data-rich-action="text-color"],.content-editor-page .rich-toolbar [data-rich-action="highlight"]{position:relative;display:inline-flex;align-items:center;justify-content:center;padding-bottom:6px}
 .rich-color-letter{font-family:Arial,Helvetica,sans-serif;font-weight:700;font-size:14px;line-height:1}
 .rich-color-indicator{position:absolute;left:6px;right:6px;bottom:3px;height:3px;border-radius:2px;background:var(--rich-current-color,#000);border:1px solid #94a3b8}
@@ -382,7 +382,7 @@ html[data-theme] body.content-editor-page #visual-editor [data-path]:not([hidden
 
 html[data-theme] body.content-editor-page .rich-color-swatches button,html[data-theme] body.content-editor-page .rich-color-swatches button:hover:enabled{background-color:var(--swatch)!important;color:var(--swatch-check)!important;border-color:transparent!important}
 
-html[data-theme] body.content-editor-page #visual-editor .table-editor-grid td[data-sheet-column],html[data-theme] body.content-editor-page #visual-editor .rich-cell{background:#fff!important;color:#000!important}
+html[data-theme="light"] body.content-editor-page #visual-editor .table-editor-grid td[data-sheet-column],html[data-theme="light"] body.content-editor-page #visual-editor .rich-cell{background:#fff!important;color:#000!important}
 
 /* Content cards: one compact header, a quiet writing surface, and consistent actions. */
 .content-editor-page{--editor-writing-font:'Quicksand',sans-serif}
@@ -521,3 +521,10 @@ html[data-theme="dark"] .equation-block-error{color:#ffb6bf}
 .question-option-editor{min-width:0;padding:10px;border:1px solid var(--theme-border);border-radius:9px;background:var(--theme-soft);display:grid;gap:8px}
 .question-option-editor .rich-field>label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .question-options-editor>.field-hint{margin:0}
+
+/* The writing canvas follows the selected theme, including cells and equation previews. */
+html[data-theme="dark"] body.content-editor-page #visual-editor :is(.rich-surface .tiptap,.rich-cell-preview,.rich-cell .tiptap){background:#192331!important;color:#e2eaf5!important;caret-color:#e2eaf5;font-family:var(--editor-writing-font)}
+html[data-theme="dark"] body.content-editor-page #visual-editor [data-path]:not([hidden]){background:#192331!important;color:#e2eaf5!important;caret-color:#e2eaf5;font-family:var(--editor-writing-font)}
+html[data-theme="dark"] body.content-editor-page #visual-editor textarea.editor-title-textarea[data-path]{background:transparent!important;color:#e2eaf5!important;font-family:Poppins,sans-serif}
+html[data-theme="dark"] body.content-editor-page #visual-editor :is(.table-editor-grid td[data-sheet-column],.rich-cell){background:#192331!important;color:#e2eaf5!important}
+html[data-theme="dark"] body.content-editor-page #visual-editor .equation-block-preview,html[data-theme="dark"] body.content-editor-page .equation-preview{background:#192331!important;color:#e2eaf5!important;border-color:var(--theme-border)}
