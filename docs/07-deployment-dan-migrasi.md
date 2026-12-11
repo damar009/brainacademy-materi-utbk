@@ -118,3 +118,6 @@ Validasi kode dengan `npm run check`; uji SQL secara terisolasi dengan `npm run 
 Jalankan [upgrade-direct-page-delete.sql](../supabase/upgrade-direct-page-delete.sql) setelah migrasi slug/judul dan sebelum frontend hapus langsung. Migrasi mengganti `purge_page` agar menerima laman aktif dan arsip lama dengan perlindungan role/halaman sistem yang sama. Penghapusan konten, alias, referensi urutan kategori, dan snapshot migrasi berjalan dalam satu transaksi. Tidak ada data laman yang dihapus saat migrasi dipasang. UI arsip lama sudah dihilangkan; alur editor hanya hapus langsung dengan konfirmasi.
 
 Verifikasi dengan `npm run check` dan `npm run check:database`. Tes database memakai PostgreSQL lokal terisolasi, mencakup role yang diizinkan/ditolak, laman sistem, laman aktif/arsip, alias, urutan, dan cadangan migrasi. Jangan menguji dengan menghapus konten produksi.
+
+
+Untuk editor soal berformat, jalankan [upgrade-rich-question-review.sql](../supabase/upgrade-rich-question-review.sql) sebelum deploy frontend. Migrasi ini memperluas penyaringan `get_page` agar metadata format pembahasan tidak dikirim kepada role yang tidak diizinkan. Migrasi tidak mengubah isi laman dan aman dijalankan ulang; jalankan uji `npm run check:database` serta verifikasi fungsi produksi sebelum menerbitkan.

@@ -58,7 +58,7 @@
     if(page.category==='latihan-soal'){
       const enabled=reviewRoles(page).includes(role);
       page.settings={...page.settings,showAnswerReview:enabled};
-      if(!enabled)page.questions=(page.questions||[]).map(({answer,explanation,...question})=>question);
+      if(!enabled)page.questions=(page.questions||[]).map(({answer,explanation,explanationRichText,...question})=>question);
     }
     return page;
   };

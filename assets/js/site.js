@@ -153,15 +153,17 @@ function initMaterialTOC(){
   },{rootMargin:'-8% 0px -72% 0px'});
   sections.forEach(section=>observer.observe(section));
 }
-function optionsList(options){return `<div class="question-list">${(options||[]).map((option,i)=>`<div class="option-line"><strong>${String.fromCharCode(65+i)}.</strong><span>${rich(option)}</span></div>`).join('')}</div>`;}
+function questionRich(q,key){const value=q[key]||'',saved=q[key+'RichText'];return saved?.version===1&&saved.source===value&&globalThis.contentFormat.validRich(saved.doc)?globalThis.contentFormat.paragraph({text:value,richText:saved}):globalThis.contentFormat.blocks(value);}
+function optionRich(q,index){const value=q.options?.[index]||'',saved=q.optionsRichText?.[index];return saved?.version===1&&saved.source===value&&globalThis.contentFormat.validRich(saved.doc)?globalThis.contentFormat.paragraph({text:value,richText:saved}):rich(value);}
+function optionsList(options,q={options}){return `<div class="question-list">${(options||[]).map((option,i)=>`<div class="option-line"><strong>${String.fromCharCode(65+i)}.</strong><div>${optionRich(q,i)}</div></div>`).join('')}</div>`;}
 function renderExample(data) {
   const questions=data.questions||[];
   const examples=questions.map((q,i)=>{
     const answerLetter=typeof q.answer==='number'?String.fromCharCode(65+q.answer):q.answer;
     const id=`example-solution-${i+1}`;
-    const solution=`<div class="example-solution" id="${id}" hidden><div class="solution-content" role="region" aria-label="Jawaban dan pembahasan soal ${i+1}"><strong>Jawaban: ${esc(answerLetter)}</strong><p>${rich(q.explanation)}</p></div></div>`;
+    const solution=`<div class="example-solution" id="${id}" hidden><div class="solution-content" role="region" aria-label="Jawaban dan pembahasan soal ${i+1}"><strong>Jawaban: ${esc(answerLetter)}</strong>${questionRich(q,'explanation')}</div></div>`;
     const reveal=`<button class="solution-toggle" type="button" aria-controls="${id}" aria-expanded="false"><span class="solution-toggle__label">View Solution</span><span class="solution-toggle__chevron" aria-hidden="true"></span></button>`;
-    return `<div class="contoh-box"><span class="contoh-box__title">✦ &nbsp; Contoh Soal ${i+1}</span><p class="soal-title">${rich(q.prompt)}</p>${renderImages(q.images)}${q.options?.length?optionsList(q.options):'<p class="sub-info">Isian singkat</p>'}${q.answer||q.explanation?reveal+solution:''}</div>`;
+    return `<div class="contoh-box"><span class="contoh-box__title">✦ &nbsp; Contoh Soal ${i+1}</span><div class="soal-title">${questionRich(q,'prompt')}</div>${renderImages(q.images)}${q.options?.length?optionsList(q.options,q):'<p class="sub-info">Isian singkat</p>'}${q.answer||q.explanation?reveal+solution:''}</div>`;
   }).join('');
   return `${hero(data,sectionName(current).toUpperCase())}${navigation()}<main id="main-content">${breadcrumb(data.title)}${pageIntro(data,sectionName(current))}${card('Contoh Soal','◈',`<p class="content-block">${rich(data.description)}</p>${examples}`)}${pageNavigation()}</main>${footer()}`;
 }
@@ -193,6 +195,12 @@ function initQuiz(data) {
     if(q.options?.length&&/^[A-Z]$/.test(letter)){const option=q.options[letter.charCodeAt(0)-65];if(option!==undefined)return `${letter}. ${option}`}
     return String(value);
   };
+  const renderAnswer=(q,value)=>{
+    if(value===null)return 'Belum dijawab';
+    const letter=String(value).trim().toUpperCase(),index=letter.charCodeAt(0)-65;
+    if(q.options?.length&&/^[A-Z]$/.test(letter)&&q.options[index]!==undefined)return `<span>${esc(letter)}.</span> ${optionRich(q,index)}`;
+    return esc(displayAnswer(q,value));
+  };
   function updateNav(){
     const answered=answers.filter(value=>value!==null).length;
     document.getElementById('progress-fill').style.width=`${questions.length?answered/questions.length*100:0}%`;
@@ -208,7 +216,7 @@ function initQuiz(data) {
     document.getElementById('quiz-position').textContent='Selesai';
     document.getElementById('progress-fill').style.width='100%';
     document.getElementById('score-tracking').textContent=reviewEnabled?`${score} dari ${questions.length} benar`:`${answered} dari ${questions.length} soal dijawab`;
-    card.innerHTML=`<div class="quiz-result"><h2>Latihan selesai!</h2><p>${reviewEnabled?`Kamu menjawab benar ${score} dari ${questions.length} soal.`:`Kamu menjawab ${answered} dari ${questions.length} soal. Kunci dan pembahasan belum tersedia.`}</p><button class="nav-btn" id="restart-quiz" type="button">Ulangi latihan</button></div><section class="quiz-history" aria-label="Riwayat jawaban"><h2>Riwayat jawaban</h2>${questions.map((q,i)=>`<article class="quiz-history-card"><div class="quiz-history-card__head"><strong>Soal ${i+1}</strong><span>${esc(q.topic||'Latihan Soal')}</span></div><p class="quiz-history-card__prompt">${rich(q.prompt)}</p>${renderImages(q.images)}<p><strong>Jawabanmu:</strong> ${answers[i]===null?'Belum dijawab':q.options?.length?rich(displayAnswer(q,answers[i])):esc(displayAnswer(q,answers[i]))}</p>${reviewEnabled?`<p><strong>Kunci:</strong> ${q.options?.length?rich(displayAnswer(q,q.answer)):esc(displayAnswer(q,q.answer))}</p><div class="quiz-explanation"><strong>Pembahasan</strong><p>${rich(q.explanation)}</p></div>`:''}</article>`).join('')}</section>`;
+    card.innerHTML=`<div class="quiz-result"><h2>Latihan selesai!</h2><p>${reviewEnabled?`Kamu menjawab benar ${score} dari ${questions.length} soal.`:`Kamu menjawab ${answered} dari ${questions.length} soal. Kunci dan pembahasan belum tersedia.`}</p><button class="nav-btn" id="restart-quiz" type="button">Ulangi latihan</button></div><section class="quiz-history" aria-label="Riwayat jawaban"><h2>Riwayat jawaban</h2>${questions.map((q,i)=>`<article class="quiz-history-card"><div class="quiz-history-card__head"><strong>Soal ${i+1}</strong><span>${esc(q.topic||'Latihan Soal')}</span></div><div class="quiz-history-card__prompt">${questionRich(q,'prompt')}</div>${renderImages(q.images)}<div class="quiz-answer-copy"><strong>Jawabanmu:</strong> ${renderAnswer(q,answers[i])}</div>${reviewEnabled?`<div class="quiz-answer-copy"><strong>Kunci:</strong> ${renderAnswer(q,q.answer)}</div><div class="quiz-explanation"><strong>Pembahasan</strong>${questionRich(q,'explanation')}</div>`:''}</article>`).join('')}</section>`;
     card.querySelector('#restart-quiz').addEventListener('click',()=>{answers.fill(null);finished=false;index=0;nav.hidden=false;show()});
     renderMath(card);
   }
@@ -217,8 +225,8 @@ function initQuiz(data) {
     const q=questions[index],selected=answers[index];
     document.getElementById('quiz-position').textContent=`Soal ${index+1} dari ${questions.length}`;
     updateNav();
-    const options=q.options?.length?q.options.map((option,n)=>{const letter=String.fromCharCode(65+n);return `<button type="button" class="option-btn ${selected===letter?'selected-choice':''}" data-answer="${letter}" aria-pressed="${selected===letter}"><span class="option-letter">${letter}.</span> <span class="option-copy">${rich(option)}</span></button>`}).join(''):`<label class="short-answer-label" for="short-answer">Jawaban singkat</label><input id="short-answer" class="short-answer" type="text" value="${esc(selected??'')}" autocomplete="off" placeholder="Tulis jawabanmu di sini">`;
-    card.innerHTML=`<article class="contoh-box practice-question"><span class="contoh-box__title">✦ &nbsp; Latihan Soal ${index+1}</span>${q.topic?`<p class="sub-info">${esc(q.topic)}</p>`:''}<div class="quiz-body"><div class="question-container"><p class="question-text">${rich(q.prompt)}</p>${renderImages(q.images)}</div><div class="options-container" role="group" aria-label="Jawaban soal ${index+1}">${options}</div></div></article><div class="quiz-controls"><button class="quiz-control-prev" type="button" ${index===0?'disabled':''}>← Sebelumnya</button><button class="quiz-control-next" type="button" ${index===questions.length-1?'disabled':''}>Berikutnya →</button><button class="nav-btn quiz-finish" type="button">Selesaikan latihan</button></div>`;
+    const options=q.options?.length?q.options.map((option,n)=>{const letter=String.fromCharCode(65+n);return `<button type="button" class="option-btn ${selected===letter?'selected-choice':''}" data-answer="${letter}" aria-pressed="${selected===letter}"><span class="option-letter">${letter}.</span> <div class="option-copy">${optionRich(q,n)}</div></button>`}).join(''):`<label class="short-answer-label" for="short-answer">Jawaban singkat</label><input id="short-answer" class="short-answer" type="text" value="${esc(selected??'')}" autocomplete="off" placeholder="Tulis jawabanmu di sini">`;
+    card.innerHTML=`<article class="contoh-box practice-question"><span class="contoh-box__title">✦ &nbsp; Latihan Soal ${index+1}</span>${q.topic?`<p class="sub-info">${esc(q.topic)}</p>`:''}<div class="quiz-body"><div class="question-container"><div class="question-text">${questionRich(q,'prompt')}</div>${renderImages(q.images)}</div><div class="options-container" role="group" aria-label="Jawaban soal ${index+1}">${options}</div></div></article><div class="quiz-controls"><button class="quiz-control-prev" type="button" ${index===0?'disabled':''}>← Sebelumnya</button><button class="quiz-control-next" type="button" ${index===questions.length-1?'disabled':''}>Berikutnya →</button><button class="nav-btn quiz-finish" type="button">Selesaikan latihan</button></div>`;
     renderMath(card);
     card.querySelectorAll('[data-answer]').forEach(button=>button.addEventListener('click',()=>{answers[index]=button.dataset.answer;show();card.querySelector(`[data-answer="${answers[index]}"]`)?.focus()}));
     card.querySelector('#short-answer')?.addEventListener('input',event=>{answers[index]=event.target.value.trim()||null;updateNav()});

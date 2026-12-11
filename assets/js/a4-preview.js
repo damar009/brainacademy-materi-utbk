@@ -61,11 +61,11 @@ export function documentUnits(data,route,{answers=false,explanations=false}={}){
       const article=element('article','a4-question');article.dataset.question=String(index+1);article.dataset.continuation=`Soal ${index+1}`;
       article.append(element('h2','a4-question-label',`Soal ${index+1}`));
       if(question.topic)article.append(element('p','a4-meta',esc(question.topic)));
-      article.append(element('div','a4-rich',format.blocks(question.prompt||'')));
+      article.append(element('div','a4-rich',format.paragraph({text:question.prompt||'',richText:question.promptRichText})));
       const images=element('div','a4-images',renderer.renderImages(question.images));if(images.childNodes.length)article.append(images);
       if(question.options?.length){
         const options=element('div','a4-options');
-        question.options.forEach((option,n)=>options.append(element('div','a4-option',`<strong>${String.fromCharCode(65+n)}.</strong><div class="a4-rich">${format.blocks(option)}</div>`)));
+        question.options.forEach((option,n)=>options.append(element('div','a4-option',`<strong>${String.fromCharCode(65+n)}.</strong><div class="a4-rich">${format.paragraph({text:option,richText:question.optionsRichText?.[n]})}</div>`)));
         article.append(options);
       }else article.append(element('p','a4-short-answer','Jawaban: ................................................................................'));
       units.push(article);
@@ -79,7 +79,7 @@ export function documentUnits(data,route,{answers=false,explanations=false}={}){
       const review=element('article','a4-review');review.dataset.review=String(index+1);review.dataset.continuation=`Pembahasan soal ${index+1}`;
       review.append(element('h3','a4-question-label',`Soal ${index+1}`));
       if(hasAnswer)review.append(element('p','a4-answer',`<strong>Kunci jawaban:</strong> ${esc(answer)}`));
-      if(hasExplanation)review.append(element('div','a4-rich',format.blocks(question.explanation)));
+      if(hasExplanation)review.append(element('div','a4-rich',format.paragraph({text:question.explanation,richText:question.explanationRichText})));
       reviews.push(review);
     });
     if(reviews.length){

@@ -61,3 +61,13 @@ test('color metadata accepts palette tokens only and cannot inject styles or mar
  const doc={type:'doc',content:[paragraph({type:'text',text:'<script>bad</script>',marks:[{type:'textColor',attrs:{color:'blue'}},{type:'highlight',attrs:{color:'yellow'}}]})]};
  assert.match(f.rich(doc),/&lt;script&gt;bad&lt;\/script&gt;/);assert.doesNotMatch(f.rich(doc),/<script>/);
 });
+
+test('question rich text renders only while the saved source matches and retains legacy fallback',async()=>{
+ const site=await readFile(new URL('../assets/js/site.js',import.meta.url),'utf8');
+ const catalog=await readFile(new URL('../assets/js/catalog.js',import.meta.url),'utf8');
+ const c={URLSearchParams,location:{search:'?subtes=pu&kategori=contoh-soal&halaman=konsep'},document:{body:{dataset:{learning:'true',editorPreview:'true'}},getElementById:()=>({})},window:{contentStore:{imageUrl:x=>x}}};
+ vm.createContext(c);vm.runInContext(source+'\n'+catalog+'\n'+site,c);
+ const doc={type:'doc',content:[paragraph(text('Tebal',['bold']),{type:'math',attrs:{raw:'$x^2$'}})]},value=c.contentFormat.richSource(doc);
+ assert.match(c.questionRich({prompt:value,promptRichText:{version:1,source:value,doc}},'prompt'),/<strong>Tebal<\/strong>\$x\^2\$/);
+ assert.equal(c.questionRich({prompt:'**Baru**',promptRichText:{version:1,source:value,doc}},'prompt'),'<p><strong>Baru</strong></p>');
+});

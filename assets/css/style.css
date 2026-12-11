@@ -745,3 +745,10 @@ html[data-theme="dark"] body .site-footer--learning{--footer-bg:#17283c;--footer
 .material-rich-callout>:last-child{margin-bottom:0}
 .material-rich-callout>.material-subheading:first-child{margin-top:0}
 .material-definition.material-rich-callout{margin:0 0 14px}
+
+/* Keep rich question fields and option blocks aligned inside cards and buttons. */
+:is(.question-text,.soal-title,.quiz-history-card__prompt,.option-copy,.option-line>div,.quiz-explanation,.solution-content)>p{margin:0 0 8px}
+:is(.question-text,.soal-title,.quiz-history-card__prompt,.option-copy,.option-line>div,.quiz-explanation,.solution-content)>:last-child{margin-bottom:0}
+.option-copy{min-width:0;flex:1}
+
+.quiz-answer-copy{margin:0 0 12px}.quiz-answer-copy>p{display:inline;margin:0}.quiz-answer-copy>p+p{display:block}

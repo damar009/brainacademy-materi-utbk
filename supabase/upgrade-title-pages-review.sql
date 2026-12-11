@@ -120,7 +120,7 @@ begin
     allowed := coalesce(public.page_review_roles(p.content) ? actor_role,false);
     p.content := jsonb_set(p.content,'{settings}',coalesce(p.content->'settings','{}'::jsonb)||jsonb_build_object('showAnswerReview',allowed));
     if not allowed then
-      p.content := jsonb_set(p.content,'{questions}',coalesce((select jsonb_agg(q.value - 'answer' - 'explanation' order by q.ordinality) from jsonb_array_elements(p.content->'questions') with ordinality q(value,ordinality)),'[]'::jsonb));
+      p.content := jsonb_set(p.content,'{questions}',coalesce((select jsonb_agg(q.value - 'answer' - 'explanation' - 'explanationRichText' order by q.ordinality) from jsonb_array_elements(p.content->'questions') with ordinality q(value,ordinality)),'[]'::jsonb));
     end if;
   end if;
   return query select p.id,p.content,p.deleted_at;
