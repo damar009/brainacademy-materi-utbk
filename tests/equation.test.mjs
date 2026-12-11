@@ -24,6 +24,18 @@ test('equation presets and display math render immediately, while invalid or emp
  assert.throws(()=>prepareEquation('x'.repeat(19001)),/terlalu panjang/);
  const html=prepareEquation(String.raw`\href{javascript:alert(1)}{x}`).html;assert.doesNotMatch(html,/<a\b|href="javascript|onclick=|<script\b/);
 });
+test('multiline structure presets preserve their line breaks through editing and reader rendering',async()=>{
+ const ctx={};vm.runInNewContext(await readFile(new URL('../assets/js/formatting.js',import.meta.url),'utf8'),ctx);
+ for(const label of ['Matriks','Penarikan simpulan','Persamaan sejajar','Array rcl']){
+  const tex=equationTemplates.flatMap(group=>group.items).find(item=>item[0]===label)[2];
+  assert.match(tex,/\n/,label);assert.doesNotMatch(tex,/&#x20;/,label);
+  const {raw}=prepareEquation(tex),doc={type:'doc',content:[{type:'paragraph',content:[{type:'math',attrs:{raw}}]}]};
+  assert.equal(ctx.contentFormat.validRich(doc),true,label);
+  assert.equal(ctx.contentFormat.richSource(doc),raw,label);
+  assert.equal(ctx.contentFormat.mathAt(raw,0),raw,label);
+  assert.equal(ctx.contentFormat.paragraph({text:raw,richText:{version:1,source:raw,doc}}),'<p>'+ctx.contentFormat.escape(raw)+'</p>',label);
+ }
+});
 test('inserted equations retain delimiters, text placement and rich cell metadata on saved pages',async()=>{
  const ctx={};vm.runInNewContext(await readFile(new URL('../assets/js/formatting.js',import.meta.url),'utf8'),ctx);const f=ctx.contentFormat;
  for(const display of [false,true]){

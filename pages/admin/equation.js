@@ -21,10 +21,26 @@ export const equationTemplates=[
     ['Theta','θ',String.raw`\theta`],['Pi','π',String.raw`\pi`],
   ]},
   {group:'Susunan',items:[
-    ['Matriks','[ ]',String.raw`\begin{pmatrix}a & b \\ c & d\end{pmatrix}`],
-    ['Penarikan simpulan','P ∴',String.raw`\begin{array}{rl} P_1:\, & P \to Q \\ P_2:\, & \neg Q \\ \hline \text{Simpulan}:\, & \neg P \end{array}`],
-    ['Persamaan sejajar','x =',String.raw`\begin{aligned} x &= y \\ &= y \\ &= y \end{aligned}`],
-    ['Array rcl','rcl',String.raw`\begin{array}{rcl} A &=& B \\ &=& C \\ &=& D \end{array}`],
+    ['Matriks','[ ]',String.raw`\begin{pmatrix}
+a & b \\
+c & d
+\end{pmatrix}`],
+    ['Penarikan simpulan','P ∴',String.raw`\begin{array}{rl}
+P_1:\, & P \to Q \\
+P_2:\, & \neg Q \\
+\hline
+\text{Simpulan}:\, & \neg P
+\end{array}`],
+    ['Persamaan sejajar','x =',String.raw`\begin{aligned}
+x &= y \\
+  &= y \\
+  &= y
+\end{aligned}`],
+    ['Array rcl','rcl',String.raw`\begin{array}{rcl}
+A &=& B \\
+  &=& C \\
+  &=& D
+\end{array}`],
   ]},
 ];
 
