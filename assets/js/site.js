@@ -102,6 +102,15 @@ function renderMaterialBlock(block) {
   if(block.type==='image')return renderImage(block);
   if(block.type==='formula')return `<div class="material-formula" role="group" aria-label="Rumus matematika">$$${esc(block.text)}$$</div>`;
   if(block.type==='subheading')return `<h3 class="material-subheading">${esc(block.text)}</h3>`;
+  if(['note','definition'].includes(block.type)){
+    const saved=block.richText;
+    if(saved?.version===1&&saved.source===block.text&&globalThis.contentFormat.validRich(saved.doc)){
+      const html=globalThis.contentFormat.paragraph(block),label=block.label?`<strong>${esc(block.label)}</strong> `:'';
+      const body=label?(html.startsWith('<p>')?'<p>'+label+html.slice(3):`<p>${label}</p>`+html):html;
+      const tag=block.type==='note'?'aside':'div',className=block.type==='note'?'material-callout':'material-definition';
+      return `<${tag} class="${className} material-rich-callout">${body}</${tag}>`;
+    }
+  }
   if(block.type==='note')return `<aside class="material-callout">${materialText(block)}</aside>`;
   if(block.type==='definition')return `<p class="material-definition">${materialText(block)}</p>`;
   if(block.type==='list'){

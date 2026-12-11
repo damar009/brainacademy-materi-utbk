@@ -739,3 +739,9 @@ html[data-theme="dark"] body .site-footer--learning{--footer-bg:#17283c;--footer
 @media(max-width:700px){.site-footer.site-footer--learning{padding:26px 22px 18px;margin-top:32px;border-radius:16px}.learning-footer__main{grid-template-columns:1fr;gap:25px;padding-bottom:24px}.site-footer--learning .learning-footer__identity p{max-width:none}.learning-footer__bottom{align-items:flex-start;flex-direction:column;gap:14px}.learning-footer__utilities{justify-content:flex-start;gap:18px}.learning-footer__brand strong{font-size:1.1rem}}
 @media(max-width:560px){.hero--compact+.site-nav{margin-top:14px}.site-footer.site-footer--learning{width:calc(100% - 22px)}}
 @media(prefers-reduced-motion:reduce){.learning-footer__links a,.learning-footer__top span{transition:none}}
+
+/* Rich definitions and notes can contain complete paragraphs, headings and lists. */
+.material-rich-callout>p{margin:0 0 10px}
+.material-rich-callout>:last-child{margin-bottom:0}
+.material-rich-callout>.material-subheading:first-child{margin-top:0}
+.material-definition.material-rich-callout{margin:0 0 14px}
