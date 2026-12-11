@@ -46,3 +46,19 @@ test('moving rows changes only their order and boundary moves are harmless',()=>
  const block=fixture(),before=structuredClone(block);assert.equal(table.moveRow(block,0,1),1);assert.deepEqual(block.rows,[['B','Kedua','Tetap utuh'],['A','Pertama','Simpan ini']]);assert.deepEqual(block.headers,before.headers);assert.deepEqual(block.layout,before.layout);table.moveRow(block,1,-1);assert.deepEqual(block,before);table.moveRow(block,0,-1);table.moveRow(block,1,1);assert.deepEqual(block,before);
 });
 test('spreadsheet column letters keep working after Z',()=>{assert.deepEqual([0,25,26,27,51,52].map(table.columnLabel),['A','Z','AA','AB','AZ','BA']);});
+
+test('rich cells travel with columns and rows, including insertion, deletion, and headers',()=>{
+ const block=fixture(),payload=source=>({version:1,source,doc:{type:'doc',content:[{type:'paragraph',content:[{type:'text',text:source,marks:[{type:'subscript'}]}]}]}});
+ table.setCellRich(block,-1,1,payload('Judul'));table.setCellRich(block,0,1,payload('Pertama'));table.setCellRich(block,1,2,payload('Tetap utuh'));
+ table.moveColumn(block,1,-1);assert.equal(block.richCells['-1:0'].source,'Judul');assert.equal(block.richCells['0:0'].source,'Pertama');
+ table.moveRow(block,0,1);assert.equal(block.richCells['1:0'].source,'Pertama');assert.equal(block.richCells['0:2'].source,'Tetap utuh');
+ table.insertRow(block,0);table.insertColumn(block,1);assert.equal(block.richCells['2:0'].source,'Pertama');assert.equal(block.richCells['1:3'].source,'Tetap utuh');assert.equal(block.richCells['-1:0'].source,'Judul');
+ table.removeRow(block,0);table.removeColumn(block,1);assert.equal(block.richCells['1:0'].source,'Pertama');assert.equal(block.richCells['0:2'].source,'Tetap utuh');
+ table.removeColumn(block,0);assert.equal(block.richCells['-1:0'],undefined);assert.equal(block.richCells['1:0'],undefined);assert.equal(block.richCells['0:1'].source,'Tetap utuh');
+ table.removeRow(block,0);assert.equal(block.richCells,undefined);
+});
+test('range paste clears rich metadata only inside the replaced rectangle, even for blank cells',()=>{
+ const block=fixture();block.richCells={'-1:0':{source:'Kode'},'0:0':{source:'A'},'0:1':{source:'Pertama'},'1:2':{source:'Tetap utuh'}};
+ table.pasteRange(block,[['X','']],{row:0,column:1});assert.equal(block.richCells['0:1'],undefined);assert.equal(block.richCells['0:0'].source,'A');assert.equal(block.richCells['1:2'].source,'Tetap utuh');
+ table.pasteRange(block,[['Judul baru']],{row:-1,column:0});assert.equal(block.richCells['-1:0'],undefined);assert.equal(block.richCells['0:0'].source,'A');
+});

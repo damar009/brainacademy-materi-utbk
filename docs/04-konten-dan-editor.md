@@ -154,3 +154,11 @@ Konten lama dibaca tanpa harus dikonversi massal. Setelah disunting, paragraf me
 Subjudul H3 memiliki jarak atas 24 px saat berada setelah konten lain. H3 pertama dalam bagian tidak mendapat jarak atas tambahan.
 
 Komponen rich-text dibundel lokal dari Tiptap (MIT) dan KaTeX melalui `npm run build:editor`. Setelah mengubah `pages/admin/rich-text.js`, jalankan perintah tersebut dan sertakan bundle beserta berkas lisensinya pada deployment. Tidak diperlukan migrasi SQL.
+
+### Format langsung di sel tabel
+
+Header dan isi tabel memakai editor visual. Pilih sel lalu seleksi teksnya untuk memakai toolbar **Format sel tabel** di atas grid: bold, italic, coret, subscript, superscript, simbol, dan rumus. Klik dua kali rumus untuk mengubah LaTeX-nya. Satu toolbar dipakai bersama agar tidak ada deretan tombol di setiap sel.
+
+**Enter** membuat baris baru di dalam sel; **Tab/Shift+Tab** berpindah ke sel berikutnya/sebelumnya. Tinggi baris menyesuaikan isi dan seluruh tinggi area nomor baris tetap bisa diklik. Grid hanya mengaktifkan editor lengkap saat sel digunakan, sehingga tabel besar tidak perlu memuat editor untuk seluruh sel sekaligus.
+
+Format disimpan bersama sel dan ikut berpindah saat baris/kolom digeser, disisipkan, atau dihapus. Paste rentang Sheets tetap tersedia: sel dalam rentang diganti, sementara isi dan format di luarnya dipertahankan. Paste rentang dapat dibatalkan sekali melalui **Urungkan**. Pembaca dan pratinjau memakai renderer format yang sama. Lebar kolom pengunjung tetap melalui input px; drag lebar grid hanya mengubah tampilan editor.

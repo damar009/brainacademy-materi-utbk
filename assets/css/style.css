@@ -677,3 +677,4 @@ select:not([multiple]):not([size]){
 
 .material-section__body>.material-subheading:first-child{margin-top:0}
 .material-list>li>p{margin:0}
+.material-table td>p,.material-table th>p{margin:0}.material-table td>p+p,.material-table th>p+p{margin-top:6px}

@@ -310,3 +310,21 @@ html.full-preview-open{overflow:hidden}
 @media(max-width:700px){.rich-toolbar{gap:3px;padding:6px}.content-editor-page .rich-toolbar button{min-height:34px;height:34px;min-width:32px}.rich-tool-group{padding-left:4px;margin-left:0}.rich-surface .tiptap{font-size:16px;padding:10px 12px}.rich-hint{font-size:10px}}
 
 .workspace-content-block[data-block-type="subheading"]:not(:first-child){margin-top:8px}
+
+/* Rich table cells share one toolbar; the grid stays compact. */
+.rich-table-tools{position:relative;display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:5px 10px;background:#fff;border-bottom:1px solid #e0e7ee}
+.rich-cell-selection{font:11px/1.4 ui-sans-serif,system-ui,sans-serif;color:#74869a;min-width:130px}
+.rich-table-tools .rich-toolbar{padding:0;border:0;background:transparent}
+.content-editor-page .rich-table-tools .rich-toolbar button{min-height:28px;height:28px}
+.rich-cell{box-sizing:border-box;min-height:38px;width:100%;position:relative}
+.rich-cell-preview,.rich-cell .tiptap{box-sizing:border-box;width:100%;min-height:38px;padding:9px 10px;outline:none;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.55 ui-sans-serif,system-ui,sans-serif;color:#334155}
+.rich-cell p{margin:0}.rich-cell strong{font-weight:750}.rich-cell em{font-style:italic}
+.rich-cell .tiptap:focus{outline:2px solid #558bd2;outline-offset:-2px;background:#fff}
+.rich-cell .rich-cell-preview:hover{background:#ffffff88}
+.content-editor-page .table-editor-grid textarea[hidden]{display:none!important}
+.table-editor-grid .sheet-heading-row .rich-cell-preview,.table-editor-grid .sheet-heading-row .tiptap{font-weight:700;color:#2d4b71}
+.content-editor-page .rich-cell .rich-math{display:inline-block;margin:0;font-size:1em;font-weight:inherit;vertical-align:baseline;cursor:pointer;border-radius:3px;padding:0 2px;max-width:100%;white-space:normal}
+.rich-cell sub,.rich-cell sup{font-size:.75em;line-height:0;position:relative;vertical-align:baseline}.rich-cell sub{bottom:-.25em}.rich-cell sup{top:-.5em}
+@media(max-width:700px){.rich-cell-preview,.rich-cell .tiptap{font-size:16px;min-height:42px}.rich-table-tools{padding:6px 8px}.rich-cell-selection{width:100%;min-width:0}}
+.table-editor{overflow:visible}.table-editor>.table-editor-toolbar{border-radius:9px 9px 0 0}
+.rich-table-tools .rich-symbol-panel{top:100%;right:8px;max-height:min(360px,55vh);overflow:auto}

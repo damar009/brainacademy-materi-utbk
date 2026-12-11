@@ -5,7 +5,7 @@ import Subscript from '@tiptap/extension-subscript';
 import Superscript from '@tiptap/extension-superscript';
 import katex from 'katex';
 
-const format=globalThis.contentFormat,instances=new Map();
+const format=globalThis.contentFormat,instances=new Map(),activeCells=new Map();
 const esc=format.escape;
 let formulaDialog,formulaTarget=null;
 function formula(editor,position=null,raw='$x$'){
@@ -25,19 +25,20 @@ function formula(editor,position=null,raw='$x$'){
   }
   formulaTarget={editor,position};formulaDialog.querySelector('textarea').value=raw;formulaDialog.returnValue='cancel';formulaDialog.showModal();formulaDialog.querySelector('textarea').focus();
 }
+function mathDOM(raw,onEdit){
+  const dom=document.createElement('span');dom.className='rich-math';dom.contentEditable='false';dom.setAttribute('aria-label','Rumus: '+raw);dom.title='Klik dua kali untuk mengedit rumus';
+  const display=raw.startsWith('$$')||raw.startsWith('\\['),size=display?2:raw.startsWith('\\(')?2:1;
+  const shadow=dom.attachShadow({mode:'open'}),css=document.createElement('link'),math=document.createElement('span');css.rel='stylesheet';css.href=new URL('assets/vendor/katex/katex.min.css',document.baseURI).href;shadow.append(css,math);
+  css.addEventListener('load',()=>globalThis.editorTable?.resizeCells(dom.closest('[data-sheet-row]')));
+  try{katex.render(raw.slice(size,-size),math,{displayMode:display,throwOnError:false,trust:false});}catch{math.textContent=raw;}
+  dom.addEventListener('dblclick',event=>{event.preventDefault();event.stopPropagation();onEdit?.();});return dom;
+}
 const MathNode=Node.create({
   name:'math',group:'inline',inline:true,atom:true,selectable:true,
   addAttributes(){return {raw:{default:'$x$'}};},
   parseHTML(){return [{tag:'span[data-rich-math]',getAttrs:element=>({raw:element.getAttribute('data-rich-math')})}];},
   renderHTML({node}){return ['span',{'data-rich-math':node.attrs.raw},node.attrs.raw];},
-  addNodeView(){return ({node,editor,getPos})=>{
-    const dom=document.createElement('span');dom.className='rich-math';dom.contentEditable='false';dom.setAttribute('aria-label','Rumus: '+node.attrs.raw);dom.title='Klik dua kali untuk mengedit rumus';
-    const raw=node.attrs.raw,display=raw.startsWith('$$')||raw.startsWith('\\['),size=display?2:raw.startsWith('\\(')?2:1;
-    const shadow=dom.attachShadow({mode:'open'}),css=document.createElement('link'),math=document.createElement('span');css.rel='stylesheet';css.href=new URL('assets/vendor/katex/katex.min.css',document.baseURI).href;shadow.append(css,math);
-    try{katex.render(raw.slice(size,-size),math,{displayMode:display,throwOnError:false,trust:false});}catch{math.textContent=raw;}
-    dom.addEventListener('dblclick',event=>{event.preventDefault();event.stopPropagation();formula(editor,getPos(),node.attrs.raw);});
-    return {dom};
-  };},
+  addNodeView(){return ({node,editor,getPos})=>({dom:mathDOM(node.attrs.raw,()=>formula(editor,getPos(),node.attrs.raw))});},
 });
 const symbols={
   Logika:['¬','∧','∨','⇒','⇔','∀','∃','∴','∵','⊤','⊥'],
@@ -54,24 +55,61 @@ function initialContent(source,saved){
   const math=raw=>`<span data-rich-math="${esc(raw)}"></span>`;
   return saved?.version===1&&saved.source===source&&format.validRich(saved.doc)?saved.doc:format.blocks(source,{math})||'<p></p>';
 }
-function refresh(root){
-  for(const wrapper of root.querySelectorAll('.rich-field')){
-    if(instances.has(wrapper))continue;
-    const input=wrapper.querySelector('[data-rich-source]'),host=wrapper.querySelector('[data-rich-host]');
-    let saved;try{saved=JSON.parse(wrapper.querySelector('[data-rich-snapshot]').textContent);}catch{}
-    const sync=({editor})=>{
-      const select=wrapper.querySelector('[data-rich-style]');select.value=editor.isActive('bulletList')?'bullet':editor.isActive('orderedList')?(['a','A'].includes(editor.getAttributes('orderedList').type)?'letter':'number'):'paragraph';
-      for(const button of wrapper.querySelectorAll('[aria-pressed]'))button.setAttribute('aria-pressed',String(editor.isActive(button.dataset.richAction)));
-      wrapper.querySelector('[data-rich-action="indent"]').disabled=!editor.can().sinkListItem('listItem');wrapper.querySelector('[data-rich-action="outdent"]').disabled=!editor.can().liftListItem('listItem');
-    };
-    const editor=new Editor({element:host,extensions:[StarterKit.configure({trailingNode:false,heading:false,blockquote:false,code:false,codeBlock:false,link:false,underline:false,horizontalRule:false}),Subscript,Superscript,MathNode],content:initialContent(input.value,saved),editorProps:{attributes:{role:'textbox','aria-multiline':'true','aria-labelledby':host.getAttribute('aria-labelledby'),'data-rich-editor':''}},onSelectionUpdate:sync,onTransaction:sync,onUpdate:({editor})=>{
-      const doc=editor.getJSON();input.value=format.richSource(doc);input.richText={version:1,source:input.value,doc};input.dispatchEvent(new Event('input',{bubbles:true}));
-    }});
-    instances.set(wrapper,editor);sync({editor});
-  }
+function rootFor(wrapper){return wrapper.matches('[data-rich-cell]')?wrapper.closest('.table-editor').querySelector('[data-rich-table-toolbar]'):wrapper;}
+function contextFor(element){
+  const toolbar=element.closest('[data-rich-table-toolbar]'),wrapper=toolbar?activeCells.get(toolbar.closest('.table-editor')):element.closest('.rich-field,[data-rich-cell]');
+  return {wrapper,root:wrapper?rootFor(wrapper):null,editor:instances.get(wrapper)};
 }
-function destroyAll(){for(const editor of instances.values())editor.destroy();instances.clear();}
-function closeSymbols(wrapper,focus=false){wrapper.querySelector('.rich-symbol-panel').hidden=true;wrapper.querySelector('[data-rich-action="symbols"]').setAttribute('aria-expanded','false');if(focus)instances.get(wrapper)?.commands.focus();}
+function cell(value,{path,label,tablePath,row,column,richText}){
+  const math=raw=>`<span data-rich-math="${esc(raw)}"></span>`,valid=richText?.version===1&&richText.source===value&&format.validRich(richText.doc);
+  const html=valid?format.rich(richText.doc,{math}):format.inline(value,{math});
+  return `<div class="rich-cell" data-rich-cell data-table-path="${tablePath}" data-table-row="${row}" data-table-column="${column}" data-cell-label="${esc(label)}"><div data-rich-host><div class="rich-cell-preview" data-rich-pending contenteditable="true" tabindex="0" role="textbox" aria-multiline="true" aria-label="${esc(label)}">${html||'<br>'}</div></div><textarea data-rich-source data-path="${path}" data-table-path="${tablePath}" data-table-row="${row}" data-table-column="${column}" hidden>${esc(value)}</textarea><script type="application/json" data-rich-snapshot>${JSON.stringify(richText||null).replace(/</g,'\\u003c')}</script></div>`;
+}
+function tableToolbar(){
+  return `<div class="rich-table-tools" data-rich-table-toolbar><span class="rich-cell-selection" data-rich-cell-selection>Pilih sel untuk memformat</span><div class="rich-toolbar" role="toolbar" aria-label="Format sel tabel">${['bold','italic','strike','subscript','superscript','symbols','formula','clear'].map((action,i)=>icon(action,['Bold','Italic','Coret','Subscript','Superscript','Sisipkan simbol','Sisipkan rumus','Hapus format'][i],['<b>B</b>','<i>I</i>','<s>S</s>','x<sub>2</sub>','x<sup>2</sup>','Ω','ƒ','T×'][i]).replace('<button ','<button disabled ')).join('')}</div><div class="rich-symbol-panel" role="dialog" aria-label="Sisipkan simbol" hidden><div><strong>Sisipkan simbol</strong>${icon('close-symbols','Tutup simbol','×')}</div>${Object.entries(symbols).map(([group,items])=>`<section><h4>${group}</h4><div>${items.map(symbol=>`<button type="button" data-rich-symbol="${esc(symbol)}" aria-label="Sisipkan ${esc(symbol)}">${symbol}</button>`).join('')}</div></section>`).join('')}</div></div>`;
+}
+function mount(wrapper){
+  const cell=wrapper.matches('[data-rich-cell]'),input=wrapper.querySelector('[data-rich-source]'),host=wrapper.querySelector('[data-rich-host]');
+  let saved;try{saved=JSON.parse(wrapper.querySelector('[data-rich-snapshot]').textContent);}catch{}
+  const sync=({editor})=>{
+    if(cell&&activeCells.get(wrapper.closest('.table-editor'))!==wrapper)return;
+    const root=rootFor(wrapper),select=root.querySelector('[data-rich-style]');
+    if(select)select.value=editor.isActive('bulletList')?'bullet':editor.isActive('orderedList')?(['a','A'].includes(editor.getAttributes('orderedList').type)?'letter':'number'):'paragraph';
+    for(const button of root.querySelectorAll('[aria-pressed]'))button.setAttribute('aria-pressed',String(editor.isActive(button.dataset.richAction)));
+    if(cell){root.querySelector('[data-rich-cell-selection]').textContent=wrapper.dataset.cellLabel;for(const button of root.querySelectorAll('[data-rich-action]'))button.disabled=false;}
+    else {root.querySelector('[data-rich-action="indent"]').disabled=!editor.can().sinkListItem('listItem');root.querySelector('[data-rich-action="outdent"]').disabled=!editor.can().liftListItem('listItem');}
+  };
+  host.replaceChildren();
+  const content=cell?(saved?.version===1&&saved.source===input.value&&format.validRich(saved.doc)?saved.doc:`<p>${format.inline(input.value,{math:raw=>`<span data-rich-math="${esc(raw)}"></span>`})}</p>`):initialContent(input.value,saved);
+  const editor=new Editor({element:host,extensions:[StarterKit.configure({trailingNode:false,heading:false,blockquote:false,code:false,codeBlock:false,link:false,underline:false,horizontalRule:false,...(cell?{bulletList:false,orderedList:false,listItem:false,listKeymap:false}:{})}),Subscript,Superscript,MathNode],content,editorProps:{attributes:{role:'textbox','aria-multiline':'true',...(cell?{'aria-label':wrapper.dataset.cellLabel}:{'aria-labelledby':host.getAttribute('aria-labelledby')}),'data-rich-editor':''},handleKeyDown:(_view,event)=>{
+    if(!cell)return false;
+    if(event.key==='Tab'){
+      const cells=[...wrapper.closest('.table-editor').querySelectorAll('[data-rich-cell]')],next=cells[cells.indexOf(wrapper)+(event.shiftKey?-1:1)];
+      if(next){event.preventDefault();activateCell(next).view.focus();return true;}
+    }
+    if(event.key==='Enter'&&!event.ctrlKey&&!event.metaKey&&!event.altKey)return editor.commands.setHardBreak();
+    return false;
+  }},onSelectionUpdate:sync,onTransaction:sync,onFocus:()=>{if(cell){activeCells.set(wrapper.closest('.table-editor'),wrapper);sync({editor});}},onUpdate:({editor})=>{
+    const doc=editor.getJSON();input.value=format.richSource(doc);input.richText={version:1,source:input.value,doc};input.dispatchEvent(new Event('input',{bubbles:true}));
+  }});
+  instances.set(wrapper,editor);sync({editor});return editor;
+}
+function activateCell(wrapper){
+  const table=wrapper.closest('.table-editor');activeCells.set(table,wrapper);
+  let editor=instances.get(wrapper);if(!editor){editor=mount(wrapper);editor.commands.setTextSelection(editor.state.doc.content.size-1);}
+  return editor;
+}
+function refresh(root){
+  for(const wrapper of root.querySelectorAll('.rich-field'))if(!instances.has(wrapper))mount(wrapper);
+  for(const wrapper of root.querySelectorAll('[data-rich-cell]')){
+    wrapper.querySelectorAll('[data-rich-math]').forEach((node,index)=>node.replaceWith(mathDOM(node.getAttribute('data-rich-math'),()=>{
+      const editor=activateCell(wrapper),positions=[];editor.state.doc.descendants((node,pos)=>{if(node.type.name==='math')positions.push(pos);});formula(editor,positions[index],node.getAttribute('data-rich-math'));
+    })));
+  }
+  globalThis.editorTable?.resizeCells(root);
+}
+function destroyAll(){for(const editor of instances.values())editor.destroy();instances.clear();activeCells.clear();}
+function closeSymbols(wrapper,focus=false){const root=rootFor(wrapper);root.querySelector('.rich-symbol-panel').hidden=true;root.querySelector('[data-rich-action="symbols"]').setAttribute('aria-expanded','false');if(focus)instances.get(wrapper)?.view.focus();}
 const visual=document.getElementById('visual-editor');
 visual.addEventListener('pointerdown',event=>{if(event.target.closest('[data-rich-action],[data-rich-symbol]'))event.preventDefault();});
 visual.addEventListener('change',event=>{
@@ -85,10 +123,10 @@ visual.addEventListener('change',event=>{
 });
 visual.addEventListener('click',event=>{
   const button=event.target.closest('[data-rich-action],[data-rich-symbol]');if(!button)return;
-  const wrapper=button.closest('.rich-field'),editor=instances.get(wrapper);if(!editor)return;
+  const {wrapper,root,editor}=contextFor(button);if(!editor)return;
   if(button.dataset.richSymbol){editor.chain().focus().insertContent({type:'text',text:button.dataset.richSymbol}).run();closeSymbols(wrapper);return;}
   const action=button.dataset.richAction,chain=editor.chain().focus();
-  if(action==='symbols'){const panel=wrapper.querySelector('.rich-symbol-panel');panel.hidden=!panel.hidden;button.setAttribute('aria-expanded',String(!panel.hidden));return;}
+  if(action==='symbols'){const panel=root.querySelector('.rich-symbol-panel');panel.hidden=!panel.hidden;button.setAttribute('aria-expanded',String(!panel.hidden));return;}
   if(action==='close-symbols'){closeSymbols(wrapper,true);return;}
   if(action==='formula'){formula(editor);return;}
   if(action==='indent')chain.sinkListItem('listItem');
@@ -99,6 +137,11 @@ visual.addEventListener('click',event=>{
   else {const command={bold:'toggleBold',italic:'toggleItalic',strike:'toggleStrike'}[action];if(command)chain[command]();}
   chain.run();
 });
-visual.addEventListener('keydown',event=>{if(event.key==='Escape'){const wrapper=event.target.closest('.rich-field');if(wrapper&&!wrapper.querySelector('.rich-symbol-panel').hidden){event.preventDefault();closeSymbols(wrapper,true);}}});
+visual.addEventListener('keydown',event=>{if(event.key==='Escape'){const {wrapper,root}=contextFor(event.target);if(wrapper&&!root.querySelector('.rich-symbol-panel').hidden){event.preventDefault();closeSymbols(wrapper,true);}}});
 document.addEventListener('pointerdown',event=>{for(const wrapper of instances.keys())if(!event.target.closest('.rich-symbol-panel,[data-rich-action="symbols"]'))closeSymbols(wrapper);});
-globalThis.editorRichText={field,refresh,destroyAll};
+visual.addEventListener('pointerdown',event=>{
+  const wrapper=event.target.closest('[data-rich-cell]');if(!wrapper||instances.has(wrapper)||event.button!==0)return;
+  event.preventDefault();const editor=activateCell(wrapper),position=editor.view.posAtCoords({left:event.clientX,top:event.clientY});if(position)editor.commands.setTextSelection(position.pos);editor.view.focus();
+},true);
+visual.addEventListener('focusin',event=>{const wrapper=event.target.closest('[data-rich-cell]');if(wrapper&&!instances.has(wrapper))activateCell(wrapper).view.focus();});
+globalThis.editorRichText={field,cell,tableToolbar,refresh,destroyAll};

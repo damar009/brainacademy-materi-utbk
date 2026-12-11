@@ -255,6 +255,11 @@
     return saved?.version===1&&saved.source===block.text&&validRich(saved.doc)?rich(saved.doc):blocks(block.text);
   }
 
+  function tableCell(block,row,column,options){
+    const source=(row===-1?block.headers:block.rows[row])[column],saved=block.richCells?.[row+':'+column];
+    return saved?.version===1&&saved.source===source&&validRich(saved.doc)?rich(saved.doc,options):inline(source,options);
+  }
+
   let mathReady;
   function loadMath(){
     if(globalThis.renderMathInElement)return Promise.resolve();
@@ -272,5 +277,5 @@
     if(!root.isConnected)return;
     globalThis.renderMathInElement(root,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false},{left:'$',right:'$',display:false}],throwOnError:false,trust:false,ignoredClasses:['format-literal']});
   }
-  globalThis.contentFormat={escape,inline,clear,plain,edit,blocks,listLine,editLines,listText,continueList,mathAt,validRich,rich,richSource,paragraph,renderMath};
+  globalThis.contentFormat={escape,inline,clear,plain,edit,blocks,listLine,editLines,listText,continueList,mathAt,validRich,rich,richSource,paragraph,tableCell,renderMath};
 })();

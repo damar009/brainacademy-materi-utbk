@@ -38,3 +38,9 @@ test('category navigation provides page dropdowns for the selected subtest and k
  vm.runInContext("navigationVisibility.materi=false",c);nav=vm.runInContext('navigation()',c);assert.doesNotMatch(nav,/data-category="materi"/);
  assert.doesNotMatch(html,/preview-reader-role|Pratinjau sebagai/);
 });
+test('table reader uses rich cell content in headers and body and ignores stale metadata',()=>{
+ const c=readerContext();c.table=structuredClone(table);
+ const rich=(source,mark)=>({version:1,source,doc:{type:'doc',content:[{type:'paragraph',content:[{type:'text',text:source,marks:[{type:mark}]}]}]}});
+ c.table.richCells={'-1:0':rich('Label','italic'),'0:1':rich('Deduktif','superscript'),'0:2':rich('Stale','subscript')};
+ const result=vm.runInContext('renderMaterialTable(table)',c);assert.match(result,/<em>Label<\/em>/);assert.match(result,/<sup>Deduktif<\/sup>/);assert.doesNotMatch(result,/<sub>|Stale/);assert.match(result,/Semua syarat terpenuhi\./);
+});
