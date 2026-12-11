@@ -264,7 +264,7 @@ function initPageInteractions(data){
     if(current==='contoh-soal'&&isDetail)initExampleToggle();
     if(current==='latihan-soal'&&isDetail)initQuiz(data);
 }
-globalThis.learningPageRenderer={render:renderLearningPage,initialize:initPageInteractions,renderMaterialSection};
+globalThis.learningPageRenderer={render:renderLearningPage,initialize:initPageInteractions,renderMaterialSection,renderImages,optionsList};
 async function start(){
   if(document.body.dataset.editorPreview==='true')return;
   try{
@@ -305,6 +305,9 @@ async function start(){
         else await fetch('/api/logout',{method:'POST',credentials:'same-origin'});
         location.href='index.html';
       });
+      if(isDetail&&['admin','superadmin'].includes(account.editorRole)){
+        import('./a4-preview.js?v=1').then(module=>module.mountReaderAction({id:resolved})).catch(error=>console.warn('Preview A4 belum dapat dimuat:',error));
+      }
     }
   }catch(error){
     app.innerHTML=`<main class="error-state"><h1>Konten belum dapat dimuat</h1><p>Periksa koneksi dan konfigurasi Supabase, lalu coba lagi.</p><a href="index.html">Coba lagi</a></main>`;

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="../../">
+  <title>A4 Preview · Brain Academy</title>
+  <link rel="stylesheet" href="assets/css/style.css?v=19">
+  <link rel="stylesheet" href="assets/css/a4-preview.css?v=1">
+</head>
+<body data-learning="true" data-editor-preview="true" data-a4-preview="true">
+  <div id="app" hidden></div>
+  <header class="a4-toolbar" aria-label="Pengaturan dokumen A4">
+    <button type="button" id="a4-back">← Kembali ke halaman</button>
+    <fieldset id="a4-options" hidden disabled>
+      <legend class="a4-sr-only">Isi bagian akhir dokumen</legend>
+      <label><input type="checkbox" id="a4-answers"> Sertakan kunci jawaban</label>
+      <label><input type="checkbox" id="a4-explanations"> Sertakan pembahasan</label>
+    </fieldset>
+    <label class="a4-zoom-label">Zoom <select id="a4-zoom" disabled><option value="fit">Sesuaikan layar</option><option value="0.5">50%</option><option value="0.75">75%</option><option value="1">100%</option><option value="1.25">125%</option><option value="1.5">150%</option></select></label>
+    <span id="a4-count"></span>
+    <button type="button" id="a4-print" class="a4-primary" disabled>Cetak / Simpan PDF</button>
+    <p class="a4-print-help">Save as PDF · A4 portrait · skala 100% · margin Tidak ada (margin isi sudah 15 mm) · header/footer browser nonaktif · background graphics aktif.</p>
+  </header>
+  <p id="a4-status" role="status" aria-live="polite">Menyiapkan dokumen A4…</p>
+  <main id="a4-pages" aria-label="Pratinjau halaman A4" aria-busy="true"></main>
+  <script defer src="assets/js/formatting.js?v=8"></script>
+  <script defer src="assets/js/catalog.js?v=10"></script>
+  <script defer src="assets/js/online.js?v=16"></script>
+  <script defer src="assets/js/site.js?v=27"></script>
+  <script type="module" src="assets/js/a4-preview.js?v=1"></script>
+</body>
+</html>
