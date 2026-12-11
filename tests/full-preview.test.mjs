@@ -86,3 +86,20 @@ test('preview runtime accepts only matching messages from its parent and renders
   await listeners.message(payload);assert.equal(app.innerHTML,'<main>Full page</main>');assert.equal(fixture.title,'Pratinjau lengkap');assert.notEqual(rendered,fixture);
   assert.equal(reports.at(-1).type,'brainacademy-preview-rendered');
 });
+
+test('legacy homepage information becomes editable material sections without losing existing blocks',()=>{
+  const ctx={structuredClone};vm.createContext(ctx);vm.runInContext(catalog+'\n'+codec,ctx);
+  const legacy={title:'Beranda',description:'Ringkasan',framework:{description:'Teks kerangka',durationMinutes:195,groups:['TPS']},homeCopy:{overviewTitle:'Gambaran tes'},testGroups:[{title:'TPS',description:'Kemampuan berpikir',subtests:[{title:'Penalaran Umum',questions:30,minutes:30}]}],sections:[{heading:'Bagian tambahan',content:[{type:'paragraph',text:'Dipertahankan'}]}]};
+  const before=JSON.stringify(legacy),sections=ctx.learningCatalog.homeSections(legacy);
+  assert.equal(JSON.stringify(legacy),before);assert.equal(sections.length,3);
+  assert.equal(sections[0].content[0].text,'Teks kerangka');
+  assert.deepEqual(plain(sections[1].content[1].rows),[['Penalaran Umum','30 soal','30 menit']]);
+  assert.equal(sections[2].content[0].text,'Dipertahankan');
+  sections[0].content[0].text='Informasi baru';
+  const draft={...legacy,homeContentVersion:1,sections};
+  assert.equal(ctx.editorDocument.prepare('beranda',draft).sections[0].content[0].text,'Informasi baru');
+  assert.equal(ctx.learningCatalog.homeSections(draft).length,3);
+  const html=readerContext('?kategori=beranda').learningPageRenderer.render(draft);
+  assert.match(html,/Informasi baru/);assert.match(html,/Dipertahankan/);assert.doesNotMatch(html,/Teks kerangka/);
+  assert.doesNotMatch(html,/class="home-map"/);assert.match(html,/id="peta-tes"/);
+});

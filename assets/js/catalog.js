@@ -83,5 +83,18 @@
   const navigationDefaults = () => Object.fromEntries(categories.map(category=>[category,true]));
   const navigationVisibility = value => Object.fromEntries(categories.map(category=>[category,value?.[category]!==false]));
   const validNavigation = value => !!value && typeof value==='object' && !Array.isArray(value) && Object.keys(value).length===categories.length && categories.every(category=>typeof value[category]==='boolean');
-  globalThis.learningCatalog={orderPages,categories,subtests,get,pageId,parse,url,starter,cleanContent,canRemovePage,canonicalId,legacyId,staticPath,navigationDefaults,navigationVisibility,validNavigation,slug,titleId,roles,reviewRoles,validReviewRoles,readerContent,tableLayout,validTableLayout,tableColumnLimits};
+  // Convert legacy information in memory. Saving remains an explicit action.
+  function homeSections(home={}) {
+    const existing=Array.isArray(home.sections)?structuredClone(home.sections):[];
+    if(home.homeContentVersion===1)return existing;
+    const framework=home.framework||{},copy=home.homeCopy||{},intro=String(framework.description||home.description||'');
+    const sections=[{heading:copy.overviewTitle||'Gambaran UTBK–SNBT',content:[{type:'paragraph',text:intro}]}];
+    for(const group of Array.isArray(home.testGroups)?home.testGroups:[]){
+      const content=[{type:'paragraph',text:String(group.description||'')}];
+      if(Array.isArray(group.subtests)&&group.subtests.length)content.push({type:'table',headers:['Subtes','Jumlah soal','Waktu'],rows:group.subtests.map(item=>[String(item.title||''),`${item.questions} soal`,`${String(item.minutes).replace('.',',')} menit`])});
+      sections.push({heading:String(group.title||'Kelompok tes'),content});
+    }
+    return [...sections,...existing];
+  }
+  globalThis.learningCatalog={homeSections,orderPages,categories,subtests,get,pageId,parse,url,starter,cleanContent,canRemovePage,canonicalId,legacyId,staticPath,navigationDefaults,navigationVisibility,validNavigation,slug,titleId,roles,reviewRoles,validReviewRoles,readerContent,tableLayout,validTableLayout,tableColumnLimits};
 })();
