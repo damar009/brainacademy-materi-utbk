@@ -9,6 +9,13 @@ export function readEquation(input){
   return {tex:source,display:false};
 }
 
+// A formula block already supplies display delimiters on the reader. Strip a
+// completed pasted wrapper, while preserving unfinished input and caret spaces.
+export function formulaSource(input){
+  const source=String(input??''),{tex}=readEquation(source);
+  return tex&&tex!==source.trim()?tex:source;
+}
+
 export function prepareEquation(input,display=false){
   const {tex}=readEquation(input);
   if(!tex)throw Error('Tulis rumus LaTeX terlebih dahulu.');

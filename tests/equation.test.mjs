@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFile} from 'node:fs/promises';
-import {readEquation,prepareEquation} from '../pages/admin/equation.js';
+import {readEquation,prepareEquation,formulaSource} from '../pages/admin/equation.js';
 
 test('equation input accepts bare LaTeX and all supported surrounding delimiters',()=>{
  for(const [input,tex,display] of [
@@ -30,4 +30,25 @@ test('inserted equations retain delimiters, text placement and rich cell metadat
   assert.equal(f.paragraph({text:source,richText:saved}),'<p>Nilai '+raw+' selesai.</p>');
   assert.match(f.tableCell({headers:['Judul'],rows:[[source]],richCells:{'0:0':saved}},0,0,{math:tex=>'<math>'+f.escape(tex)+'</math>'}),/<math>/);
  }
+});
+
+test('formula blocks use the shared equation control and keep their existing bare-LaTeX schema',async()=>{
+ const read=name=>readFile(new URL('../'+name,import.meta.url),'utf8');
+ const [script,catalog,codec,format,reader]=await Promise.all(['pages/admin/script.js','assets/js/catalog.js','pages/admin/document.js','assets/js/formatting.js','assets/js/site.js'].map(read));
+ const calls=[],fieldContext={editorRichText:{formulaField(...args){calls.push(args);return 'equation-control';}}};
+ vm.createContext(fieldContext);vm.runInContext(script.slice(script.indexOf('function field('),script.indexOf('function imageEditor(')),fieldContext);
+ assert.equal(fieldContext.field('Rumus LaTeX','ax^2+bx+c=0','sections.0.content.0.text',true),'equation-control');
+ assert.deepEqual(calls[0],['Rumus LaTeX','ax^2+bx+c=0','sections.0.content.0.text']);
+ const c={structuredClone,URLSearchParams,location:{search:'?subtes=pu&kategori=materi&halaman=konsep'},document:{body:{dataset:{learning:'true',editorPreview:'true'}},getElementById:()=>({})},window:{contentStore:{imageUrl:x=>x}}};
+ vm.createContext(c);vm.runInContext(format+'\n'+catalog+'\n'+codec+'\n'+reader,c);
+ const {tex}=prepareEquation(String.raw`$$\frac{-b\pm\sqrt{b^2-4ac}}{2a}$$`,true);
+ const page=c.editorDocument.prepare('pu/materi/konsep',{title:'Persamaan',category:'materi',sections:[{heading:'Rumus',content:[{type:'formula',text:tex}]}]});
+ assert.equal(page.sections[0].content[0].type,'formula');assert.equal(page.sections[0].content[0].text,tex);
+ assert.equal(tex.includes('$'),false);
+ const html=c.learningPageRenderer.render(page);assert.ok(html.includes('$$'+tex+'$$'));assert.equal(html.includes('$$$$'),false);
+});
+
+test('pasted formula delimiters are stripped without changing incomplete input or trailing editing spaces',()=>{
+ for(const input of ['$x^2$','$$x^2$$',String.raw`\(x^2\)`,String.raw`\[x^2\]`])assert.equal(formulaSource(input),'x^2');
+ for(const input of ['', '$', '$$', '$$x', 'x + ', String.raw`\frac{a}{`])assert.equal(formulaSource(input),input);
 });

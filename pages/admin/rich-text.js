@@ -5,7 +5,7 @@ import Subscript from '@tiptap/extension-subscript';
 import Superscript from '@tiptap/extension-superscript';
 import katex from 'katex';
 import {atDocumentTextEdge} from './rich-navigation.js';
-import {readEquation,prepareEquation} from './equation.js';
+import {readEquation,prepareEquation,formulaSource} from './equation.js';
 
 const format=globalThis.contentFormat,instances=new Map(),activeCells=new Map();
 const esc=format.escape;
@@ -25,7 +25,7 @@ function updateFormula(){
     formulaPreview.textContent='Perbaiki LaTeX untuk menampilkan rumus.';error.textContent='LaTeX belum valid: '+problem.message.replace(/^KaTeX parse error:\s*/, '');input.setAttribute('aria-invalid','true');apply.disabled=true;return false;
   }
 }
-function formula(editor,position=null,raw=''){
+function formula(editor,position=null,raw='',blockInput=null){
   if(!formulaDialog){
     formulaDialog=document.createElement('dialog');formulaDialog.className='rich-formula-dialog';formulaDialog.setAttribute('aria-labelledby','rich-equation-title');
     formulaDialog.innerHTML=`<form method="dialog" novalidate><header class="equation-heading"><h2 id="rich-equation-title">Sisipkan equation</h2><button type="submit" value="cancel" aria-label="Tutup equation" title="Tutup equation" class="equation-close">×</button></header><div class="equation-templates" role="toolbar" aria-label="Template equation">${equationTemplates.map(([label,symbol],i)=>`<button type="button" data-equation-template="${i}" title="${label}" aria-label="${label}">${symbol}</button>`).join('')}</div><label for="rich-equation-input">LaTeX</label><textarea id="rich-equation-input" name="formula" rows="3" spellcheck="false" aria-describedby="rich-equation-help rich-equation-error" placeholder="\\frac{a}{b}"></textarea><div class="equation-settings"><label for="rich-equation-display">Tampilan</label><select id="rich-equation-display" name="display"><option value="inline">Sebaris dengan teks</option><option value="block">Terpisah</option></select></div><p id="rich-equation-help">Hasil diperbarui saat mengetik. Klik dua kali rumus di editor untuk mengeditnya.</p><section class="equation-preview" aria-label="Hasil render equation"><span class="equation-preview-label">Pratinjau</span><div data-equation-preview></div></section><p id="rich-equation-error" data-equation-error role="alert"></p><footer class="equation-actions"><button type="submit" value="cancel">Batal</button><button type="submit" value="insert" disabled>Sisipkan</button></footer></form>`;
@@ -41,7 +41,13 @@ function formula(editor,position=null,raw=''){
     formulaDialog.querySelector('form').addEventListener('submit',event=>{if(event.submitter?.value!=='cancel'&&!updateFormula()){event.preventDefault();formulaDialog.querySelector('textarea').focus();}});
     formulaDialog.addEventListener('keydown',event=>{if(event.key==='Enter'&&(event.metaKey||event.ctrlKey)){event.preventDefault();if(updateFormula())formulaDialog.querySelector('form').requestSubmit(formulaDialog.querySelector('[value="insert"]'));}});
     formulaDialog.addEventListener('close',()=>{
-      const target=formulaTarget,draft=formulaDraft;formulaTarget=null;formulaDraft=null;if(!target||target.editor.isDestroyed)return;
+      const target=formulaTarget,draft=formulaDraft;formulaTarget=null;formulaDraft=null;if(!target)return;
+      if(target.input){
+        if(!target.input.isConnected)return;
+        if(formulaDialog.returnValue==='insert'&&draft){target.input.value=draft.tex;target.input.dispatchEvent(new Event('input',{bubbles:true}));}
+        target.input.closest('[data-equation-field]').querySelector('[data-rich-action="block-equation"]').focus();return;
+      }
+      if(target.editor.isDestroyed)return;
       if(formulaDialog.returnValue==='insert'&&draft){
         if(target.position!==null)target.editor.chain().focus().setNodeSelection(target.position).updateAttributes('math',{raw:draft.raw}).run();
         else target.editor.chain().focus().setTextSelection(target.selection).insertContent({type:'math',attrs:{raw:draft.raw}}).run();
@@ -49,10 +55,13 @@ function formula(editor,position=null,raw=''){
     });
   }
   const {tex,display}=readEquation(raw);
-  formulaTarget={editor,position,selection:{from:editor.state.selection.from,to:editor.state.selection.to}};
-  formulaDialog.querySelector('#rich-equation-title').textContent=position===null?'Sisipkan equation':'Edit equation';
-  formulaDialog.querySelector('[value="insert"]').textContent=position===null?'Sisipkan':'Terapkan';
-  formulaDialog.querySelector('[name="formula"]').value=tex;formulaDialog.querySelector('[name="display"]').value=display?'block':'inline';
+  formulaTarget=blockInput?{input:blockInput}:{editor,position,selection:{from:editor.state.selection.from,to:editor.state.selection.to}};
+  const editing=blockInput?!!tex:position!==null;
+  formulaDialog.querySelector('#rich-equation-title').textContent=editing?'Edit equation':'Sisipkan equation';
+  formulaDialog.querySelector('[value="insert"]').textContent=editing?'Terapkan':'Sisipkan';
+  formulaDialog.querySelector('[name="formula"]').value=tex;formulaDialog.querySelector('[name="display"]').value=blockInput||display?'block':'inline';
+  formulaDialog.querySelector('.equation-settings').hidden=!!blockInput;
+  formulaDialog.querySelector('#rich-equation-help').textContent=blockInput?'Hasil diperbarui saat mengetik. Terapkan untuk memperbarui blok rumus.':'Hasil diperbarui saat mengetik. Klik dua kali rumus di editor untuk mengeditnya.';
   formulaDialog.returnValue='cancel';updateFormula();formulaDialog.showModal();formulaDialog.querySelector('textarea').focus();
 }
 
@@ -94,6 +103,24 @@ function field(label,value,path,richText,{heading=false}={}){
   // Hidden source keeps the existing save, JSON and full-page undo flows intact.
   return `<div class="form-field rich-field"${heading?' data-rich-heading':''} data-rich-path="${esc(path)}"><label id="${id}-label">${esc(label)}</label><div class="rich-surface"><div class="rich-toolbar" role="toolbar" aria-label="Format ${esc(label)}"><select data-rich-style aria-label="Format teks"><option value="heading">Judul</option><option value="paragraph">Teks</option></select><select data-rich-numbering aria-label="Jenis daftar"><option value="none">Tanpa daftar</option><option value="bullet">• Poin</option><option value="1">1, 2, 3</option><option value="a">a, b, c</option><option value="A">A, B, C</option><option value="i">i, ii, iii</option><option value="I">I, II, III</option></select><div class="rich-tool-group">${icon('outdent','Kurangi tingkat subpoin','←')}${icon('indent','Jadikan subpoin','→')}</div><div class="rich-tool-group">${icon('bold','Bold','<b>B</b>')}${icon('italic','Italic','<i>I</i>')}${icon('strike','Coret','<s>S</s>')}</div><div class="rich-tool-group">${icon('subscript','Subscript','x<sub>2</sub>')}${icon('superscript','Superscript','x<sup>2</sup>')}</div>${colorTools()}<div class="rich-tool-group">${icon('symbols','Sisipkan simbol','Ω')}${icon('equation','Sisipkan equation','∑')}${icon('clear','Hapus format','T<span class="rich-clear-mark">×</span>')}</div></div><div data-rich-host aria-labelledby="${id}-label"></div>${colorPanel()}<div class="rich-symbol-panel" role="dialog" aria-label="Sisipkan simbol" hidden><div><strong>Sisipkan simbol</strong>${icon('close-symbols','Tutup simbol','×')}</div>${Object.entries(symbols).map(([group,items])=>`<section><h4>${group}</h4><div>${items.map(symbol=>`<button type="button" data-rich-symbol="${esc(symbol)}" aria-label="Sisipkan ${esc(symbol)}">${symbol}</button>`).join('')}</div></section>`).join('')}</div></div><textarea data-path="${esc(path)}" data-rich-source hidden>${esc(value)}</textarea><script type="application/json" data-rich-snapshot>${JSON.stringify(richText||null).replace(/</g,'\\u003c')}</script><small class="rich-hint">Format langsung terlihat. Tab / Shift+Tab mengatur tingkat daftar.</small></div>`;
 }
+function formulaField(label,value,path){
+  const id='formula-'+path.replace(/[^a-zA-Z0-9_-]/g,'-');
+  return `<div class="form-field equation-field" data-equation-field><div class="equation-block-surface"><div class="rich-toolbar" role="toolbar" aria-label="Format ${esc(label)}">${icon('block-equation','Sisipkan equation','∑')}</div><button type="button" class="equation-block-preview" data-rich-action="block-equation" aria-label="Edit equation" title="Edit equation"><span data-equation-block-preview>Belum ada rumus</span></button></div><details class="equation-block-code" data-fold="${id}"><summary>Kode LaTeX</summary><label class="editor-sr-only" for="${id}">${esc(label)}</label><textarea id="${id}" data-path="${esc(path)}" data-equation-source rows="2" spellcheck="false">${esc(value)}</textarea><small>Tulis LaTeX tanpa pembatas $.</small></details><small class="equation-block-error" data-equation-block-error role="alert"></small></div>`;
+}
+const formulaViews=new WeakMap();
+function updateFormulaField(wrapper){
+  let preview=formulaViews.get(wrapper);
+  if(!preview){
+    const shadow=wrapper.querySelector('[data-equation-block-preview]').attachShadow({mode:'open'}),css=document.createElement('link');css.rel='stylesheet';css.href=new URL('assets/vendor/katex/katex.min.css',document.baseURI).href;
+    preview=document.createElement('span');shadow.append(css,preview);formulaViews.set(wrapper,preview);
+  }
+  const input=wrapper.querySelector('[data-equation-source]'),error=wrapper.querySelector('[data-equation-block-error]');
+  error.textContent='';input.removeAttribute('aria-invalid');
+  if(!input.value.trim()){preview.textContent='Klik ∑ untuk menambahkan equation.';return;}
+  try{preview.innerHTML=prepareEquation(input.value,true).html;}
+  catch(problem){preview.textContent='Rumus belum dapat dirender.';error.textContent='LaTeX belum valid: '+problem.message.replace(/^KaTeX parse error:\s*/,'');input.setAttribute('aria-invalid','true');}
+}
+
 function initialContent(source,saved,{heading=false}={}){
   const math=raw=>`<span data-rich-math="${esc(raw)}"></span>`;
   return saved?.version===1&&saved.source===source&&format.validRich(saved.doc)?saved.doc:heading?'<h3>'+format.inline(source,{math})+'</h3>':format.blocks(source,{math})||'<p></p>';
@@ -164,6 +191,7 @@ function activateCell(wrapper){
   return editor;
 }
 function refresh(root){
+  for(const wrapper of root.querySelectorAll('[data-equation-field]'))updateFormulaField(wrapper);
   for(const wrapper of root.querySelectorAll('.rich-field'))if(!instances.has(wrapper))mount(wrapper);
   for(const wrapper of root.querySelectorAll('[data-rich-cell]')){
     wrapper.querySelectorAll('[data-rich-math]').forEach((node,index)=>node.replaceWith(mathDOM(node.getAttribute('data-rich-math'),()=>{
@@ -195,6 +223,10 @@ visual.addEventListener('change',event=>{
 });
 visual.addEventListener('click',event=>{
   const button=event.target.closest('[data-rich-action],[data-rich-symbol],[data-rich-color-kind]');if(!button)return;
+  if(button.dataset.richAction==='block-equation'){
+    const input=button.closest('[data-equation-field]').querySelector('[data-equation-source]');
+    globalThis.editorWorkspace?.checkpoint();formula(null,null,input.value,input);return;
+  }
   const {wrapper,root,editor}=contextFor(button);if(!editor)return;
   if(button.dataset.richColorKind){
     const kind=button.dataset.richColorKind,color=button.dataset.richColorValue,palette=kind==='textColor'?format.textColors:format.highlightColors;
@@ -247,4 +279,13 @@ visual.addEventListener('pointerdown',event=>{
   event.preventDefault();const editor=activateCell(wrapper),position=editor.view.posAtCoords({left:event.clientX,top:event.clientY});if(position)editor.commands.setTextSelection(position.pos);editor.view.focus();
 },true);
 visual.addEventListener('focusin',event=>{const wrapper=event.target.closest('[data-rich-cell]');if(wrapper&&!instances.has(wrapper))activateCell(wrapper).view.focus();});
-globalThis.editorRichText={field,cell,tableToolbar,refresh,destroyAll};
+visual.addEventListener('input',event=>{
+  if(!event.target.matches('[data-equation-source]'))return;
+  const source=formulaSource(event.target.value);if(source!==event.target.value)event.target.value=source;
+  updateFormulaField(event.target.closest('[data-equation-field]'));
+});
+visual.addEventListener('change',event=>{
+  if(!event.target.matches('[data-equation-source]'))return;
+  const tex=readEquation(event.target.value).tex;if(tex!==event.target.value){event.target.value=tex;event.target.dispatchEvent(new Event('input',{bubbles:true}));}
+});
+globalThis.editorRichText={field,formulaField,cell,tableToolbar,refresh,destroyAll};
