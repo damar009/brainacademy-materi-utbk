@@ -38,7 +38,7 @@
       const profile=document.getElementById('site-profile-link');if(profile)profile.hidden=false;
       await globalThis.contentFormat.renderMath(app);
       report('brainacademy-preview-rendered');
-    }catch(error){app.innerHTML='<main class="error-state"><h1>Pratinjau belum dapat ditampilkan</h1><p>Periksa struktur JSON atau isi Markdown di editor.</p></main>';report('brainacademy-preview-error',{message:error.message})}
+    }catch(error){app.innerHTML='<main class="error-state"><h1>Pratinjau belum dapat ditampilkan</h1><p>Periksa struktur JSON atau isi di editor.</p></main>';report('brainacademy-preview-error',{message:error.message})}
   });
   document.addEventListener('click',event=>{const link=event.target.closest('a');if(!link)return;event.preventDefault();if(link.hash){const target=document.getElementById(decodeURIComponent(link.hash.slice(1)));target?.scrollIntoView({behavior:'smooth',block:'start'})}});
   document.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();report('brainacademy-preview-close')}});

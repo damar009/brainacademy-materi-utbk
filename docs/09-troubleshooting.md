@@ -39,9 +39,9 @@ Catat commit, waktu, route, status HTTP, dan pesan konsol yang sudah disamarkan.
 | Daftar ada tetapi judul berubah setelah reload | Konten terbaru/backend dan perubahan editor lain. | Muat ulang dari sumber yang benar, koordinasikan pengeditan; tidak ada merge otomatis antar-editor. |
 | JSON valid tetapi Simpan ditolak | Kategori, prompt kosong, satu opsi, kunci/pembahasan, tipe field. | Parser JSON hanya memeriksa sintaks; perbaiki kontrak konten sesuai dokumen 04. |
 | Tombol Simpan nonaktif saat pindah halaman | Apakah pemuatan masih berjalan/error. | Tunggu hasil permintaan terakhir. Jangan membuka kembali kontrol secara manual di DevTools. |
-| Impor/Markdown belum mengubah website | Draf telah diterapkan/disimpan atau hanya dipreview. | Periksa ringkasan, preview, lalu Simpan pada halaman tujuan yang benar. |
+| Impor belum mengubah website | Draf telah diterapkan/disimpan atau hanya dipreview. | Periksa ringkasan, preview, lalu Simpan pada halaman tujuan yang benar. |
 | Konten belum disimpan hilang setelah reload | Tidak ada autosave backend. | Cari salinan yang dibuat pengguna; undo hanya selama state tab masih ada. Jangan menjanjikan pemulihan otomatis. |
-| Preview salah/tidak menerima isi | Urutan skrip, ID/request, same-origin, error JSON/Markdown. | Buka ulang preview dan periksa error; jangan melemahkan pemeriksaan origin pesan. |
+| Preview salah/tidak menerima isi | Urutan skrip, ID/request, same-origin, error JSON. | Buka ulang preview dan periksa error; jangan melemahkan pemeriksaan origin pesan. |
 | Gambar hilang | Nilai `src`, origin yang diizinkan, objek Storage/path statis, 404/izin. | Cocokkan backend dan URL; memulihkan JSON saja tidak memulihkan gambar. |
 | Rumus tampil mentah | Pembatas/escaping, aset KaTeX/font, error konsol. | Bandingkan penulisan Visual dan JSON; verifikasi aset vendor. |
 | Tab kategori hilang | Preferensi `subtest_navigation` untuk subtes tersebut. | Admin periksa pengaturan navigasi. Tab disembunyikan tidak berarti konten dihapus. |

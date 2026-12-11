@@ -60,7 +60,7 @@ Gambar yang memakai path `pages/.../images/...` dimuat dari website statis, buka
 
 ```mermaid
 flowchart LR
-    A[Form Visual / Markdown / JSON] --> B[Draf dalam memori browser]
+    A[Form Visual / JSON] --> B[Draf dalam memori browser]
     B --> P[Preview tanpa menyimpan]
     B --> C[Validasi saat Simpan]
     C --> M{Backend yang aktif}

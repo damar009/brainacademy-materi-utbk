@@ -72,7 +72,7 @@ Sebagian tes memakai VM dan layanan/DOM tiruan. Tes tersebut bermanfaat untuk lo
 | Jenis perubahan | Pemeriksaan yang bernilai |
 | --- | --- |
 | CSS/layout | Desktop/mobile, judul panjang, tabel dan rumus lebar, keyboard/fokus, tombol sentuh. |
-| Editor/model | Pindah bagian/halaman, undo, validasi, JSON/Markdown belum diterapkan, impor, preview tanpa Simpan. |
+| Editor/model | Pindah bagian/halaman, undo, validasi, JSON belum diterapkan, impor, preview tanpa Simpan. |
 | Data/route | Ketujuh subtes, tiga kategori, pengenalan, tautan lama dan ID salah. |
 | Akun/izin | Berbagai role dan pending; request ditolak, scope pembuat, diri sendiri, role setara/lebih tinggi. |
 | Upload | Tipe/ukuran berkas, path hasil, Simpan setelah unggah, gambar yang dipakai bersama. |

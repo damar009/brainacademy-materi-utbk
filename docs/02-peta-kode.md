@@ -60,7 +60,7 @@ Editor memakai skrip klasik yang berbagi variabel pada halaman, bukan modul ES t
 | Berkas | Tanggung jawab |
 | --- | --- |
 | [script.js](../pages/admin/script.js) | Boot akun, pemilih halaman, formulir visual, validasi soal, gambar, Simpan, tambah halaman, Sampah. `api()` memilih Supabase atau API Node. |
-| [document.js](../pages/admin/document.js) | `editorDocument.prepare()` untuk struktur; parsing/serialisasi Markdown; pemindahan blok; snapshot preview. |
+| [document.js](../pages/admin/document.js) | `editorDocument.prepare()` untuk struktur, pemindahan blok, dan snapshot preview; fungsi konversi Markdown lama masih ada untuk ditinjau. |
 | [workspace.js](../pages/admin/workspace.js) | Satu bagian/soal aktif, Informasi halaman, perpindahan mode, undo, impor JSON, pratinjau bagian. |
 | [formatting.js editor](../pages/admin/formatting.js) | Toolbar bold/italic/coret/rumus dan bantuan input. |
 | [navigation-settings.js](../pages/admin/navigation-settings.js) | Dialog visibilitas kategori per subtes. Terpisah dari draf materi. |
@@ -73,7 +73,7 @@ Workspace menyimpan undo dalam memori dengan batas 25 checkpoint. Reload atau me
 
 ## Preview
 
-`previewSnapshot()` menyiapkan salinan mandiri, termasuk JSON/Markdown yang belum diterapkan. `full-preview.js` mengirim snapshot ke [preview.html](../pages/admin/preview.html). Penerima memeriksa `origin`, sumber iframe, ID, dan nomor permintaan. `data-editor-preview="true"` mencegah `site.js` menjalankan boot pembaca biasa.
+`previewSnapshot()` menyiapkan salinan mandiri, termasuk JSON yang belum diterapkan. `full-preview.js` mengirim snapshot ke [preview.html](../pages/admin/preview.html). Penerima memeriksa `origin`, sumber iframe, ID, dan nomor permintaan. `data-editor-preview="true"` mencegah `site.js` menjalankan boot pembaca biasa.
 
 Preview tidak menyimpan materi, mengubah akun, atau mengunggah gambar. Gambar yang sudah dirujuk tetap perlu dimuat melalui URL-nya. Mengubah viewport mengubah lebar iframe, bukan hanya label ukuran. **Lihat Situs/Buka versi tersimpan** membuka konten backend, sedangkan preview menampilkan draf.
 
@@ -89,7 +89,7 @@ Preview tidak menyimpan materi, mengubah akun, atau mengunggah gambar. Gambar ya
 | --- | --- | --- |
 | Warna, jarak, mobile halaman siswa | `assets/css/style.css` | Semua HTML yang memuat versi stylesheet. |
 | Navigasi dan subtes | `catalog.js`, `site.js` | SQL constraint/RPC, editor, server, pengujian route. |
-| Jenis blok materi baru | `site.js`, `document.js` | Form visual, Markdown, validasi lokal, contoh dan tes. |
+| Jenis blok materi baru | `site.js`, `document.js` | Form visual, validasi lokal, contoh dan tes. |
 | Cara menyimpan konten | `script.js`, `online.js` | API Node, RLS, risiko penimpaan, backup. |
 | Role/akun | `profile.js`, `roles.js`, Edge Function | SQL RLS, aktivasi, scope `created_by`, tes akses. |
 | Preview | `document.js`, `full-preview.js`, `preview-runtime.js` | Renderer bersama dan tes state draf. |

@@ -64,16 +64,8 @@
                     <button id="workspace-add-section" type="button">+ Tambah bagian</button></div>
                 </aside>
                 <div class="workspace-main">
-                    <div class="workspace-modebar"><div class="workspace-tabs" role="tablist" aria-label="Mode editor"><button id="mode-visual" role="tab" aria-selected="true" aria-controls="visual-editor" type="button" data-editor-mode="visual">Visual</button><button id="mode-markdown" role="tab" aria-selected="false" aria-controls="markdown-panel" type="button" data-editor-mode="markdown">Markdown</button><button id="mode-json" role="tab" aria-selected="false" aria-controls="json-advanced" type="button" data-editor-mode="json">JSON lanjutan</button></div><div class="workspace-view-actions"><button id="workspace-section-preview-toggle" type="button" aria-expanded="false" aria-controls="workspace-preview">Pratinjau bagian</button><button id="workspace-undo" type="button" disabled>Urungkan</button></div></div>
+                    <div class="workspace-modebar"><div class="workspace-tabs" role="tablist" aria-label="Mode editor"><button id="mode-visual" role="tab" aria-selected="true" aria-controls="visual-editor" type="button" data-editor-mode="visual">Visual</button><button id="mode-json" role="tab" aria-selected="false" aria-controls="json-advanced" type="button" data-editor-mode="json">JSON lanjutan</button></div><div class="workspace-view-actions"><button id="workspace-section-preview-toggle" type="button" aria-expanded="false" aria-controls="workspace-preview">Pratinjau bagian</button><button id="workspace-undo" type="button" disabled>Urungkan</button></div></div>
                     <div id="visual-editor" role="tabpanel" aria-labelledby="mode-visual" inert aria-busy="true"></div>
-                    <section id="markdown-panel" role="tabpanel" aria-labelledby="mode-markdown" hidden>
-                        <h2 id="markdown-section-name">Markdown bagian aktif</h2>
-                        <p>Perubahan berlaku pada bagian ini. Gunakan <code>### Subjudul</code>, daftar <code>-</code>, dan <code>$$</code> untuk rumus terpisah.</p>
-                        <label for="markdown-editor">Isi Markdown bagian aktif</label><textarea id="markdown-editor" spellcheck="false"></textarea>
-                        <p id="markdown-preserved" hidden></p><p id="markdown-error" class="workspace-error" role="alert"></p>
-                        <div class="workspace-mode-actions"><span id="markdown-status" role="status"></span><button id="markdown-apply" type="button">Terapkan ke bagian</button></div>
-                        <p>Catatan: <code>&gt; [!NOTE] Label</code>. Definisi: <code>&gt; [!DEFINITION] Label</code>. Isi setiap baris berikutnya dengan awalan <code>&gt;</code>.</p>
-                    </section>
                     <details class="json-advanced" id="json-advanced" role="tabpanel" aria-labelledby="mode-json" hidden><summary hidden>JSON seluruh halaman</summary><p>Struktur lengkap halaman. Terapkan ke editor untuk memeriksa hasil sebelum menyimpan ke website.</p><p class="json-writing-hint">Di JSON, tulis kutip dua dalam kalimat sebagai <code>\&quot;</code>, backslash sebagai <code>\\</code>, dan baris baru sebagai <code>\n</code>. Editor visual menangani penulisan ini secara otomatis. <button type="button" data-writing-guide="json">Lihat contoh JSON</button></p><textarea id="json-editor" spellcheck="false" aria-label="Data JSON halaman"></textarea><div class="workspace-mode-actions"><span id="json-error" class="workspace-error" role="alert"></span><button id="json-apply" type="button">Terapkan JSON ke editor</button></div></details>
                 </div>
                 <aside id="workspace-preview" class="workspace-preview" aria-label="Pratinjau bagian aktif" hidden><div class="workspace-preview-heading"><strong>Pratinjau bagian</strong><button id="workspace-preview-close" type="button" aria-label="Tutup pratinjau bagian">Tutup</button></div><p class="workspace-preview-hint">Bagian aktif · belum disimpan</p><div id="workspace-preview-body"></div><p id="workspace-preview-error" class="workspace-error" role="alert"></p></aside>
@@ -120,7 +112,7 @@
     <script defer src="pages/admin/editor-ui.js?v=2"></script>
     <script defer src="pages/admin/script.js?v=37"></script>
     <script defer src="pages/admin/navigation-settings.js?v=1"></script>
-    <script defer src="pages/admin/workspace.js?v=10"></script>
+    <script defer src="pages/admin/workspace.js?v=11"></script>
     <script defer src="pages/admin/full-preview.js?v=4"></script>
 </body>
 

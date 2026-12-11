@@ -70,11 +70,9 @@ Dalam formulir visual, LaTeX dapat diketik langsung seperti `$\frac{1}{2}$`. Dal
 
 KaTeX dimuat saat diperlukan dari aset vendor lokal. Renderer memakai `trust:false`. Menambahkan paket npm tidak otomatis memperbarui salinan KaTeX yang dibaca browser; keduanya perlu ditinjau bersama bila upgrade.
 
-## Mode editor dan batas Markdown
+## Mode editor
 
-Visual bekerja pada bagian/soal aktif. Informasi halaman mengatur judul/deskripsi dan pengaturan latihan. JSON lanjutan mengedit model seluruh halaman. Markdown hanya tersedia untuk bagian materi, termasuk pengenalan.
-
-Markdown mendukung paragraf, subjudul, daftar datar poin/angka, rumus blok dengan `$$` pada baris terpisah, serta `> [!NOTE]` dan `> [!DEFINITION]`. Gambar, tabel, daftar bertingkat/huruf, dan blok bermetadata khusus dipertahankan sebagai blok Visual. Parser tidak mengubah semua JSON menjadi Markdown; blok yang tidak didukung tidak boleh hilang saat berpindah mode.
+Visual bekerja pada bagian atau soal aktif. Informasi halaman mengatur judul, deskripsi, dan pengaturan latihan. JSON lanjutan mengedit model seluruh halaman.
 
 Impor menerima teks/file maksimum 500.000 byte. Pilih halaman tujuan, periksa ringkasan, konfirmasi penggantian draf, lihat preview, lalu Simpan. Impor ke kategori yang salah ditolak. Tidak ada penggabungan otomatis isi baru dengan materi online yang lebih mutakhir.
 
@@ -149,7 +147,7 @@ Paragraf memakai editor visual: bold, italic, coret, bullet, penomoran dan rumus
 
 Gunakan **x₂** untuk subscript dan **x²** untuk superscript pada teks yang dipilih. Tombol **Ω** membuka simbol logika, matematika, dan huruf Yunani; simbol disisipkan di posisi kursor. Tombol **ƒ** menyisipkan rumus LaTeX. Rumus lama dibuka sebagai rumus yang terlihat langsung; klik dua kali untuk mengedit.
 
-Konten lama dibaca tanpa harus dikonversi massal. Setelah disunting, paragraf menyimpan dokumen format terstruktur bersama teks cadangan; renderer pengunjung dan pratinjau memakai daftar elemen yang diizinkan. Mode Markdown mempertahankan paragraf berformat agar format tidak hilang; sunting paragraf tersebut melalui Visual. Mengubah `text` langsung dalam JSON membuat pembaca menggunakan teks baru jika tidak lagi cocok dengan dokumen format.
+Konten lama dibaca tanpa harus dikonversi massal. Setelah disunting, paragraf menyimpan dokumen format terstruktur bersama teks cadangan; renderer pengunjung dan pratinjau memakai daftar elemen yang diizinkan. Mengubah `text` langsung dalam JSON membuat pembaca menggunakan teks baru jika tidak lagi cocok dengan dokumen format.
 
 Subjudul H3 memiliki jarak atas 24 px saat berada setelah konten lain. H3 pertama dalam bagian tidak mendapat jarak atas tambahan.
 

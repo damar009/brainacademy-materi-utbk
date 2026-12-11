@@ -1,14 +1,13 @@
 /* Workspace UI over the existing page store, role checks, image tools and save flow. */
 (function () {
   const codec=globalThis.editorDocument,$=id=>document.getElementById(id);
-  let active=0,pageInfo=false,mode='visual',markdownDirty=false,previewOpen=false,history=[],needsReveal=false,previewTimer,previewFrame=null,previewReady=false,previewPacket=null,previewRequest=0;
+  let active=0,pageInfo=false,mode='visual',previewOpen=false,history=[],needsReveal=false,previewTimer,previewFrame=null,previewReady=false,previewPacket=null,previewRequest=0;
   let restoringFocus=false;
   let importTarget=null,importCandidate=null,importSource='',fileVersion=0,newPageResolve=null;
   const homeGroups=['Judul kartu dan label','Sumber informasi','Kerangka tes','Peta tes','Gambar Beranda'];
   function kind(){const route=catalog.parse(selectedId);return selectedId==='beranda'?'section':route?.slot&&data?.category==='materi'?'section':route?.slot&&Array.isArray(data?.questions)?'question':'overview'}
   function entries(){if(!data)return [];return kind()==='section'?(data.sections||[]):kind()==='question'?data.questions:kind()==='home'?homeGroups:[data]}
   function isPageInfo(){return pageInfo||kind()==='overview'}
-  function markdownAvailable(){return kind()==='section'&&!isPageInfo()}
   function resizeTitles(){for(const field of visual.querySelectorAll('[data-autosize]')){field.style.height='auto';field.style.height=Math.max(field.scrollHeight+2,40)+'px'}}
   function revealActive(){const list=$('section-outline'),button=list.querySelector('[aria-current="true"]');if(!button)return;const row=button.getBoundingClientRect(),box=list.getBoundingClientRect();if(row.top<box.top)list.scrollTop-=box.top-row.top+4;else if(row.bottom>box.bottom)list.scrollTop+=row.bottom-box.bottom+4}
   function checkpoint(){if(!data)return;const value=JSON.stringify({data,active,pageInfo});if(history.at(-1)!==value){history.push(value);if(history.length>25)history.shift()}$('workspace-undo').disabled=!history.length}
@@ -54,7 +53,7 @@
   function renderPreview(){
     clearTimeout(previewTimer);if(!previewOpen||!data)return;
     try{
-      const snapshot=codec.previewSnapshot(selectedId,data,{sectionIndex:active,...(markdownDirty?{markdown:$('markdown-editor').value}:{}),...(jsonDirty?{json:editor.value}:{})});
+      const snapshot=codec.previewSnapshot(selectedId,data,{sectionIndex:active,...(jsonDirty?{json:editor.value}:{})});
       const images=Object.create(null);
       const visit=value=>{if(!value||typeof value!=='object')return;if(typeof value.src==='string')images[value.src]=window.contentStore.imageUrl(value.src);Object.values(value).forEach(visit)};visit(snapshot);
       if(!previewFrame||previewFrame.dataset.page!==selectedId){
@@ -74,14 +73,11 @@
   }
   function sync(){
     if(!data)return;outline();
-    const available=markdownAvailable();if(mode==='markdown'&&!available)mode='visual';
-    $('mode-markdown').disabled=!available;$('mode-markdown').title=available?'Edit teks bagian materi':'Markdown tersedia pada bagian Materi. Gunakan Visual atau JSON untuk halaman ini.';
     document.querySelectorAll('[data-editor-mode]').forEach(button=>button.setAttribute('aria-selected',String(button.dataset.editorMode===mode)));
-    visual.hidden=mode!=='visual';$('markdown-panel').hidden=mode!=='markdown';advanced.hidden=mode!=='json';advanced.open=mode==='json';
+    visual.hidden=mode!=='visual';advanced.hidden=mode!=='json';advanced.open=mode==='json';
     $('legacy-fold-tools').hidden=kind()!=='home'||isPageInfo()||mode!=='visual';
     $('editor-workspace').classList.toggle('with-preview',previewOpen);$('workspace-preview').hidden=!previewOpen;
     $('workspace-section-preview-toggle').setAttribute('aria-expanded',String(previewOpen));
-    if(available&&!markdownDirty){const section=data.sections[active];$('markdown-section-name').textContent=section.heading||'Bagian tanpa judul';$('markdown-editor').value=codec.serialize(section);const preserved=section.content.filter(b=>!codec.editable(b));$('markdown-preserved').hidden=!preserved.length;$('markdown-preserved').textContent=`${preserved.length} blok gambar, tabel, paragraf berformat, daftar bertingkat, atau blok khusus dipertahankan pada urutannya. Gunakan Visual untuk mengubah atau memindahkannya.`}
     $('workspace-undo').disabled=!history.length;resizeTitles();renderPreview();if(needsReveal){revealActive();needsReveal=false}globalThis.editorUI?.decorate($('editor-panel'));
   }
   function showVisual(){mode='visual';sync();}
@@ -96,15 +92,14 @@
   function commit(){
     if(mode==='visual'&&globalThis.editorUI&&!globalThis.editorUI.validate(visual))return false;
     try{
-      if(markdownDirty){const section=codec.applyMarkdown(data.sections[active],$('markdown-editor').value);checkpoint();data.sections[active]=section;markdownDirty=false;markDirty();$('markdown-status').textContent='Markdown sudah diterapkan.'}
       if(jsonDirty){const next=codec.prepare(selectedId,JSON.parse(editor.value));checkpoint();data=next;jsonDirty=false;active=Math.min(active,entries().length-1);markDirty()}
-      $('markdown-error').textContent='';$('json-error').textContent='';return true;
-    }catch(error){const text=error instanceof SyntaxError?'JSON belum valid. Periksa kutip, koma, dan kurung.':error.message;$(mode==='markdown'?'markdown-error':'json-error').textContent=text;message(text,true);toast(text,true);globalThis.editorUI?.revealError($(mode==='markdown'?'markdown-editor':'json-editor'),text);return false}
+      $('json-error').textContent='';return true;
+    }catch(error){const text=error instanceof SyntaxError?'JSON belum valid. Periksa kutip, koma, dan kurung.':error.message;$('json-error').textContent=text;message(text,true);toast(text,true);globalThis.editorUI?.revealError($('json-editor'),text);return false}
   }
   function loaded(){
-    active=0;pageInfo=selectedId==='beranda'&&!data.sections?.length;mode='visual';history=[];markdownDirty=false;
+    active=0;pageInfo=selectedId==='beranda'&&!data.sections?.length;mode='visual';history=[];
     const url=new URL(location.href);url.searchParams.set('page',selectedId);window.history.replaceState(null,'',url);
-    $('markdown-error').textContent='';$('json-error').textContent='';$('markdown-status').textContent='Perubahan belum disimpan ke website.';
+    $('json-error').textContent='';
     globalThis.editorFullPreview?.close();
     if($('import-json-dialog').open)$('import-json-dialog').close();
   }
@@ -128,19 +123,17 @@
     titleObserver.observe(visual);
   }
   visual.addEventListener('focusin',event=>{if(!restoringFocus&&event.target.matches('[data-path],[data-table-setting],[data-rich-editor]'))checkpoint()});
-  editor.addEventListener('focusin',checkpoint);$('markdown-editor').addEventListener('focusin',checkpoint);
-  $('markdown-editor').addEventListener('input',()=>{markdownDirty=true;markDirty();$('markdown-status').textContent='Perubahan Markdown belum diterapkan.'});
-  $('markdown-apply').addEventListener('click',()=>{if(commit()){render();message('Markdown diterapkan. Simpan perubahan untuk memperbarui website.')}});
+  editor.addEventListener('focusin',checkpoint);
   $('json-apply').addEventListener('click',()=>{if(commit()){render();syncPicker();message('JSON diterapkan ke editor. Simpan perubahan untuk memperbarui website.')}});
   $('workspace-preview-toggle').addEventListener('click',()=>{
     if(pageLoading||!data)return;
     try{
-      const snapshot=codec.previewSnapshot(selectedId,data,{sectionIndex:active,...(markdownDirty?{markdown:$('markdown-editor').value}:{}),...(jsonDirty?{json:editor.value}:{})});
-      $('markdown-error').textContent='';$('json-error').textContent='';
+      const snapshot=codec.previewSnapshot(selectedId,data,{sectionIndex:active,...(jsonDirty?{json:editor.value}:{})});
+      $('json-error').textContent='';
       globalThis.editorFullPreview.open(selectedId,snapshot);
-    }catch(error){const text=error instanceof SyntaxError?'JSON belum valid. Periksa kutip, koma, dan kurung.':error.message;$(mode==='markdown'?'markdown-error':'json-error').textContent=text;toast(text,true)}
+    }catch(error){const text=error instanceof SyntaxError?'JSON belum valid. Periksa kutip, koma, dan kurung.':error.message;$('json-error').textContent=text;toast(text,true)}
   });
-  $('workspace-undo').addEventListener('click',()=>{if(pageLoading||!history.length)return;const saved=JSON.parse(history.pop());data=saved.data;active=saved.active;pageInfo=saved.pageInfo??false;markdownDirty=false;jsonDirty=false;markDirty();render();syncPicker();message('Perubahan terakhir diurungkan. Simpan untuk menerapkannya ke website.')});
+  $('workspace-undo').addEventListener('click',()=>{if(pageLoading||!history.length)return;const saved=JSON.parse(history.pop());data=saved.data;active=saved.active;pageInfo=saved.pageInfo??false;jsonDirty=false;markDirty();render();syncPicker();message('Perubahan terakhir diurungkan. Simpan untuk menerapkannya ke website.')});
   function invalidateImport(){fileVersion++;importCandidate=null;importSource='';$('import-json-apply').disabled=true;$('import-json-confirm-label').hidden=true;$('import-json-confirm-checkbox').checked=false;$('import-json-error').textContent='';$('import-review-title').textContent='Periksa sebelum mengimpor';$('import-review-count').textContent='Judul dan bagian akan muncul setelah JSON diperiksa.';$('import-review-sections').innerHTML=''}
   $('import-json-open').addEventListener('click',()=>{if(pageLoading||!data||!commit())return;importTarget=selectedId;invalidateImport();$('import-json-text').value='';$('import-json-file').value='';$('import-json-target').textContent='Halaman aktif: '+pageName(importTarget)+' · '+data.title;$('import-json-dialog').showModal();$('import-json-text').focus()});
   $('import-json-close').addEventListener('click',()=>$('import-json-dialog').close());
@@ -166,7 +159,7 @@
   $('import-json-confirm-checkbox').addEventListener('change',()=>{$('import-json-apply').disabled=!importCandidate||!$('import-json-confirm-checkbox').checked});
   $('import-json-apply').addEventListener('click',()=>{
     if(pageLoading||!importCandidate||!$('import-json-confirm-checkbox').checked||importTarget!==selectedId||select.value!==selectedId||importSource!==$('import-json-text').value)return;
-    checkpoint();data=structuredClone(importCandidate);active=0;pageInfo=false;mode='visual';markdownDirty=false;jsonDirty=false;markDirty();render();syncPicker();$('import-json-dialog').close();message('JSON sudah diimpor ke editor. Simpan perubahan untuk memperbarui website.');toast('Impor berhasil. Periksa isi lalu simpan perubahan.')
+    checkpoint();data=structuredClone(importCandidate);active=0;pageInfo=false;mode='visual';jsonDirty=false;markDirty();render();syncPicker();$('import-json-dialog').close();message('JSON sudah diimpor ke editor. Simpan perubahan untuk memperbarui website.');toast('Impor berhasil. Periksa isi lalu simpan perubahan.')
   });
   function requestNewPage(){return new Promise(resolve=>{newPageResolve=resolve;$('new-page-name').value='';$('new-page-dialog').showModal();$('new-page-name').focus()})}
   $('new-page-form').addEventListener('submit',event=>{event.preventDefault();const title=$('new-page-name').value.trim();if(!title){$('new-page-name').focus();return}const resolve=newPageResolve;newPageResolve=null;$('new-page-dialog').close();resolve?.(title)});
