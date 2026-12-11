@@ -487,3 +487,10 @@ html[data-theme] body.content-editor-page #visual-editor .rich-math:hover,html[d
 @media(prefers-reduced-motion:reduce){.content-editor-page .rich-formula-dialog{animation:none}}
 
 .content-editor-page #visual-editor .rich-math[data-math-display="true"]{display:block;margin:8px 0;max-width:100%;overflow-x:auto;text-align:center}
+
+/* Keep site access beside the theme control, and give add actions room to breathe. */
+.content-editor-page .editor-header-actions{display:flex;align-items:center;justify-content:flex-end;gap:18px;margin-left:auto;flex:0 0 auto}
+.content-editor-page .editor-header-actions .admin-back{padding:6px 2px;color:var(--theme-accent);white-space:nowrap}
+html[data-theme] body.content-editor-page #visual-editor .admin-add.editor-icon-button{width:38px;max-width:38px;height:38px;min-width:38px;min-height:38px;padding:8px;margin:14px 0 6px 4px}
+html[data-theme] body.content-editor-page .workspace-outline-inner>#workspace-add-section.editor-icon-button{width:38px;max-width:38px;height:38px;min-width:38px;min-height:38px;padding:8px;margin:16px 4px 8px}
+@media(max-width:520px){.content-editor-page .site-header{height:auto;min-height:76px;flex-wrap:wrap;gap:12px;padding:14px 4%}.content-editor-page .editor-header-actions{gap:12px}}

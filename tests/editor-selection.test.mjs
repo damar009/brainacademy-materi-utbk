@@ -25,6 +25,17 @@ test('an explicit edit link still opens its requested page',async()=>{
   const {c,requests}=setup('?page=pu%2Fcontoh-soal%2Fpage-1');await c.boot();
   assert.deepEqual(requests,['pu/contoh-soal/page-1']);assert.equal(c.data.title,'Konten tersimpan');assert.equal(c.picker.hidden,true);
 });
+test('page picker labels update without overwriting the SVG icon when switching picker state',()=>{
+ const {c,el}=setup(),toggle=el('toggle-page-picker');
+ Object.defineProperty(toggle,'firstChild',{get(){throw Error('The icon must not be used as a text node');}});
+ c.editorUI={decorate(button){button.innerHTML='<svg aria-hidden="true"><path d="M4 4h7v16H4z"/></svg>';}};
+ c.syncPicker();assert.equal(toggle['aria-label'],'Pilih halaman');assert.match(toggle.innerHTML,/<path /);
+ c.data={title:'Halaman aktif'};
+ for(const open of [true,false,true,false]){
+  c.picker.hidden=!open;c.syncPicker();assert.equal(toggle['aria-expanded'],String(open));
+  assert.equal(toggle['aria-label'],'Ganti halaman');assert.equal(toggle.title,'Ganti halaman');assert.match(toggle.innerHTML,/<path /);
+ }
+});
 test('browsing hides the active editor and selecting the same page restores the unchanged draft',async()=>{
   const {c,el,requests}=setup('?page=pu%2Fcontoh-soal%2Fpage-1');await c.boot();c.data.title='Draf belum disimpan';c.dirty=true;
   c.picker.hidden=false;c.syncPicker();assert.equal(el('editor-workspace').hidden,true);assert.equal(c.preview.hidden,true);

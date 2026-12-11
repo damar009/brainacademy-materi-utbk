@@ -20,7 +20,7 @@
     if(!document.body||document.body.dataset.editorPreview==='true')return;
     let group=document.querySelector('[data-theme-controls]');
     if(!group){group=document.createElement('div');group.className='theme-switch';group.dataset.themeControls='';group.setAttribute('role','group');group.setAttribute('aria-label','Tema tampilan');group.innerHTML=['light','dark'].map(theme=>`<button type="button" data-theme-choice="${theme}" aria-label="Tema ${theme==='light'?'terang':'gelap'}" title="Tema ${theme==='light'?'terang':'gelap'}" aria-pressed="${current===theme}">${icons[theme]}</button>`).join('');}
-    const host=document.querySelector('.site-header')||document.querySelector('.site-nav');
+    const host=document.querySelector('[data-theme-host]')||document.querySelector('.site-header')||document.querySelector('.site-nav');
     group.classList.toggle('theme-switch--floating',!host);
     if(group.parentElement!==(host||document.body))(host||document.body).appendChild(group);
     apply(current);

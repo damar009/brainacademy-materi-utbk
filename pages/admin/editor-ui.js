@@ -20,7 +20,7 @@
     'writing-guide-close':['close','Tutup panduan'],'import-json-open':['upload','Impor JSON'],
     'import-json-close':['close','Tutup impor JSON'],'save-button':['save','Simpan perubahan'],
     'outline-move-up':['up'],'outline-move-down':['down'],'workspace-add-section':['plus'],
-    'toggle-page-picker':['pages','Ganti halaman'],'navigation-settings-open':['settings','Pengaturan navigasi'],
+    'toggle-page-picker':['pages'],'navigation-settings-open':['settings','Pengaturan navigasi'],
     'delete-content-page':['trash','Hapus halaman'],'logout-button':['right','Keluar']
   };
   function decorate(root=document){

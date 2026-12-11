@@ -19,7 +19,8 @@ function syncPicker(){
  const open=!picker.hidden,editing=!!data&&!open;
  document.getElementById('delete-content-page').hidden=!editing||!catalog.canRemovePage(selectedId);
  const toggle=document.getElementById('toggle-page-picker');toggle.setAttribute('aria-expanded',String(open));
- toggle.firstChild.textContent=data?'Ganti halaman ':'Pilih halaman ';
+ const pickerLabel=data?'Ganti halaman':'Pilih halaman';toggle.setAttribute('aria-label',pickerLabel);toggle.title=pickerLabel;
+ if(globalThis.editorUI)globalThis.editorUI.decorate(toggle);else toggle.textContent=pickerLabel;
  document.getElementById('selected-page-name').textContent=data?pageName(selectedId):'Belum ada halaman dipilih';
  document.getElementById('editor-workspace').hidden=!editing;
  document.querySelector('.workspace-tools').hidden=!editing;
