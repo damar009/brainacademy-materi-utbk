@@ -89,7 +89,15 @@ function validate(id,data){
     const validGroups=Array.isArray(data.testGroups)&&data.testGroups.every(group=>group&&typeof group.title==='string'&&typeof group.description==='string'&&Array.isArray(group.subtests)&&group.subtests.every(validEntry));
     const validCategories=Array.isArray(data.categories)&&data.categories.every(item=>item&&categories.includes(item.id)&&typeof item.title==='string'&&typeof item.description==='string');
     const validCopy=!data.homeCopy||Object.values(data.homeCopy).every(value=>typeof value==='string');
-    return validSource&&validFramework&&validReasoning&&validGroups&&validCategories&&validCopy&&validImages(data.images)?null:'Struktur informasi Beranda tidak valid.';
+    const validSections=data.sections===undefined||Array.isArray(data.sections)&&data.sections.every(section=>section&&typeof section.heading==='string'&&Array.isArray(section.content)&&section.content.length>0&&section.content.every(block=>{
+      if(!block||typeof block.type!=='string')return false;
+      if(['paragraph','subheading','definition','note','formula'].includes(block.type))return typeof block.text==='string';
+      if(block.type==='image')return validImage(block);
+      if(block.type==='table')return Array.isArray(block.headers)&&block.headers.length>0&&block.headers.every(x=>typeof x==='string')&&Array.isArray(block.rows)&&block.rows.every(row=>Array.isArray(row)&&row.length===block.headers.length&&row.every(x=>typeof x==='string'))&&catalog.validTableLayout(block.layout,block.headers.length);
+      if(block.type==='list')return ['bullet','number','letter'].includes(block.style)&&Array.isArray(block.items)&&block.items.length>0&&block.items.every(item=>item&&typeof item.text==='string');
+      return false;
+    }));
+    return validSource&&validFramework&&validReasoning&&validGroups&&validCategories&&validCopy&&validImages(data.images)&&validSections?null:'Struktur informasi Beranda tidak valid.';
   }
   const route=catalog.parse(id);
   if(!route)return 'Halaman tidak valid.';

@@ -54,4 +54,5 @@ test('footer shortcuts preserve the selected subtest, hidden categories and same
  assert.match(html,/href="pages\/belajar\/index\.html\?subtes=pk&kategori=latihan-soal"/);
  assert.doesNotMatch(html,/kategori=contoh-soal/);
  assert.match(html,/id="site-editor-link"[^>]* hidden/);assert.match(html,/id="site-logout"[^>]* hidden/);
+ const edit=html.match(/id="site-editor-link" href="([^"]+)"/)[1];assert.equal(new URL(edit,"https://example.test/site/").searchParams.get("page"),"pk/materi/konsep");
 });

@@ -5,8 +5,8 @@
   let restoringFocus=false;
   let importTarget=null,importCandidate=null,importSource='',fileVersion=0,newPageResolve=null;
   const homeGroups=['Judul kartu dan label','Sumber informasi','Kerangka tes','Peta tes','Gambar Beranda'];
-  function kind(){const route=catalog.parse(selectedId);return selectedId==='beranda'?'home':route?.slot&&data?.category==='materi'?'section':route?.slot&&Array.isArray(data?.questions)?'question':'overview'}
-  function entries(){if(!data)return [];return kind()==='section'?data.sections:kind()==='question'?data.questions:kind()==='home'?homeGroups:[data]}
+  function kind(){const route=catalog.parse(selectedId);return selectedId==='beranda'?'section':route?.slot&&data?.category==='materi'?'section':route?.slot&&Array.isArray(data?.questions)?'question':'overview'}
+  function entries(){if(!data)return [];return kind()==='section'?(data.sections||[]):kind()==='question'?data.questions:kind()==='home'?homeGroups:[data]}
   function isPageInfo(){return pageInfo||kind()==='overview'}
   function markdownAvailable(){return kind()==='section'&&!isPageInfo()}
   function resizeTitles(){for(const field of visual.querySelectorAll('[data-autosize]')){field.style.height='auto';field.style.height=Math.max(field.scrollHeight+2,40)+'px'}}
@@ -17,13 +17,14 @@
   function afterAction(previous,{action,kind:actionKind,i}){
     needsReveal=true;if(action==='add-section'||action==='add-question')pageInfo=false;
     const list=entries();
+    if(selectedId==='beranda'&&!list.length)pageInfo=true;
     if(action==='add-section'||action==='add-question')active=list.length-1;
     else if(action==='duplicate'&&actionKind===kind())active=i+1;
     else {const found=list.indexOf(previous);active=found>=0?found:Math.min(active,list.length-1)}
   }
   function outline(){
     const type=kind(),list=entries();active=Math.max(0,Math.min(active,list.length-1));
-    $('outline-title').textContent=type==='question'?'Daftar soal':type==='home'?'Bagian Beranda':type==='overview'?'Pengaturan halaman':'Bagian materi';
+    $('outline-title').textContent=type==='question'?'Daftar soal':selectedId==='beranda'?'Bagian Beranda':type==='overview'?'Pengaturan halaman':'Bagian materi';
     $('outline-count').textContent=String(list.length);
     const scrollTop=$('section-outline').scrollTop;
     $('workspace-page-info').setAttribute('aria-current',String(isPageInfo()));
@@ -101,7 +102,7 @@
     }catch(error){const text=error instanceof SyntaxError?'JSON belum valid. Periksa kutip, koma, dan kurung.':error.message;$(mode==='markdown'?'markdown-error':'json-error').textContent=text;message(text,true);toast(text,true);globalThis.editorUI?.revealError($(mode==='markdown'?'markdown-editor':'json-editor'),text);return false}
   }
   function loaded(){
-    active=0;pageInfo=false;mode='visual';history=[];markdownDirty=false;
+    active=0;pageInfo=selectedId==='beranda'&&!data.sections?.length;mode='visual';history=[];markdownDirty=false;
     const url=new URL(location.href);url.searchParams.set('page',selectedId);window.history.replaceState(null,'',url);
     $('markdown-error').textContent='';$('json-error').textContent='';$('markdown-status').textContent='Perubahan belum disimpan ke website.';
     globalThis.editorFullPreview?.close();

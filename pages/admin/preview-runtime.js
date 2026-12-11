@@ -18,7 +18,7 @@
         const index=Number(event.data.sectionIndex)||0;
         if(event.data.pageInfo){
           const main=document.createElement('main'),title=document.createElement('h1'),description=document.createElement('p');main.id='main-content';title.textContent=snapshot.title;description.innerHTML=globalThis.contentFormat.inline(snapshot.description);main.append(title,description);app.replaceChildren(main);
-        }else if(current==='materi'&&slot){
+        }else if((current==='materi'&&slot)||current==='beranda'){
           const part=snapshot.sections?.[index];if(!part)throw Error('Bagian tidak ditemukan.');
           app.innerHTML=`<main id="main-content" class="material-page"><div class="material-article">${globalThis.learningPageRenderer.renderMaterialSection(part,index)}</div></main>`;
         }else if(current==='contoh-soal'&&slot){

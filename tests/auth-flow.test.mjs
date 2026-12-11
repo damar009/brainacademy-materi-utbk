@@ -91,7 +91,7 @@ function profileFor(role, accounts=[]) {
   const elements = new Map(), requests=[];
   const element = id => {
     if (!elements.has(id)) elements.set(id, {
-      hidden:true, textContent:'', innerHTML:'', value:'', required:false,
+      hidden:true, textContent:'', innerHTML:'', value:'', required:false, options:[],
       addEventListener(_type,handler){this.handler=handler}, setAttribute(){},
       classList:{add(){},remove(){},toggle(){}},
       querySelector(){return element('child:' + id)},
@@ -106,7 +106,7 @@ function profileFor(role, accounts=[]) {
       accessToken:async()=>'token',
       request:async(_path,options)=>{const input=JSON.parse(options.body);requests.push(input);return input.action==='reset'?{temporaryPassword:accountDefaults.user}:{admins:accounts}},
     }},
-    document:{getElementById:element,querySelector:()=>element('confirm'),baseURI:root},
+    document:{getElementById:element,querySelector:()=>element('confirm'),addEventListener(){},baseURI:root},
     location, URL, FormData, setTimeout, clearTimeout, confirm:()=>true,
   };
   vm.runInNewContext(profileSource, context);

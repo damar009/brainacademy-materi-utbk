@@ -10,10 +10,11 @@
     if(typeof page.title!=='string'||!page.title.trim())fail('Judul halaman wajib diisi.');
     if(page.description===undefined)page.description='';
     if(typeof page.description!=='string')fail('Deskripsi wajib berupa teks.');
-    if(route?.slot){
-      if(page.category&&page.category!==route.category)fail('Kategori JSON berbeda dari halaman aktif. Pilih halaman dengan kategori yang sesuai.');
-      page.category=route.category;
-      if(route.category==='materi'){
+    if(id==='beranda'&&page.sections!==undefined&&!Array.isArray(page.sections))fail('Bagian beranda harus berupa daftar.');
+    if(route?.slot||(id==='beranda'&&page.sections?.length)){
+      if(route?.slot&&page.category&&page.category!==route.category)fail('Kategori JSON berbeda dari halaman aktif. Pilih halaman dengan kategori yang sesuai.');
+      if(route?.slot)page.category=route.category;
+      if(id==='beranda'||route.category==='materi'){
         if(!Array.isArray(page.sections)||!page.sections.length)fail('Materi memerlukan minimal satu bagian dalam sections.');
         page.sections.forEach((section,i)=>{
           if(!object(section)||typeof section.heading!=='string'||['navTitle','navGroup'].some(key=>section[key]!==undefined&&typeof section[key]!=='string')||!Array.isArray(section.content)||!section.content.length)fail(`Bagian ${i+1}: judul dan daftar konten wajib diisi.`);

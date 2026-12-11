@@ -8,14 +8,14 @@
     <title>Profil akun · Brain Academy</title>
     <script src="assets/js/theme.js?v=2"></script>
     <link rel="stylesheet" href="assets/css/site.css">
-    <link rel="stylesheet" href="pages/admin/style.css?v=7">
+    <link rel="stylesheet" href="pages/admin/style.css?v=8">
     <link rel="stylesheet" href="assets/css/theme.css?v=7">
 </head>
 
 <body>
     <header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">✦</span><span
                 class="brand-name">BRAIN <span>ACADEMY</span><small>By Ruangguru</small></span></a><a id="profile-back-link"
-            class="admin-back" href="index.html">← Kembali ke beranda</a></header>
+            class="admin-back" href="index.html">← Kembali ke beranda</a><div data-theme-host></div></header>
     <main class="admin-wrap">
         <div class="admin-heading">
             <p class="section-kicker">AKUN PEMBELAJARAN</p>
@@ -51,7 +51,7 @@
                 <div id="admin-list"></div>
                 <details class="add-admin">
                     <summary>+ Tambah akun</summary>
-                    <form id="add-admin-form" class="account-form"><label>Peran akun<select id="new-account-role" name="role" hidden></select></label><label id="new-account-name-label" hidden>Nama lengkap<input name="fullName" type="text" minlength="2" maxlength="120" autocomplete="name"></label><label>Email akun<input name="email" type="email"
+                    <form id="add-admin-form" class="account-form"><div class="role-picker-field"><label for="new-account-role">Peran akun</label><select id="new-account-role" name="role" hidden></select><details class="role-picker" id="role-picker" hidden><summary><span id="role-picker-current">Pilih peran</span></summary><div class="role-picker__menu" id="role-picker-menu" aria-label="Pilihan peran akun"></div></details></div><label id="new-account-name-label" hidden>Nama lengkap<input name="fullName" type="text" minlength="2" maxlength="120" autocomplete="name"></label><label>Email akun<input name="email" type="email"
                                 required></label><p class="account-default-hint">Sandi awal otomatis: <code id="new-account-password"></code>. Pemilik akun wajib menggantinya saat pertama masuk.</p><button class="button button-dark" type="submit" id="add-admin-button">Tambah admin</button>
                     </form>
                 </details>
@@ -67,7 +67,7 @@
     <script defer src="assets/js/catalog.js?v=11"></script>
     <script defer src="assets/js/online.js?v=16"></script>
     <script defer src="assets/js/account-defaults.js?v=1"></script>
-    <script defer src="pages/admin/profile.js?v=13"></script>
+    <script defer src="pages/admin/profile.js?v=14"></script>
 </body>
 
 </html>

@@ -10,6 +10,16 @@ async function manageEditors(input){const token=await window.contentStore.access
 function hideResetResult(){document.getElementById('manual-reset-result').hidden=true;document.getElementById('manual-reset-password').textContent='';document.getElementById('manual-reset-email').textContent=''}
 function showAccounts(accounts){managedAccounts=accounts;document.getElementById('admin-list').innerHTML=accounts.filter(item=>roleRank[item.role]<roleRank[currentRole]).map(item=>'<div class="admin-account"><div><strong>'+esc(item.full_name||item.email)+'</strong>'+(item.full_name?'<span class="account-email">'+esc(item.email)+'</span>':'')+'<small>'+esc(roleLabel[item.role]||item.role)+(item.status==='pending'?' · Menunggu ganti sandi':'')+'</small></div><div class="account-actions">'+(['teacher_admin','admin','superadmin'].includes(currentRole)?'<button type="button" data-action="reset" data-id="'+esc(item.id)+'" data-email="'+esc(item.email)+'">Reset sandi ke default</button>':'')+'<button type="button" class="danger" data-action="remove" data-id="'+esc(item.id)+'" data-email="'+esc(item.email)+'">Hapus akun</button></div></div>').join('')}
 function syncNameRequirement(){const isUser=document.getElementById('new-account-role').value==='user';const label=document.getElementById('new-account-name-label');const input=label.querySelector('input');label.hidden=!isUser;input.required=isUser;if(!isUser)input.value='';document.getElementById('new-account-password').textContent=window.accountDefaults[document.getElementById('new-account-role').value]||''}
+function renderRolePicker(){
+ const select=document.getElementById('new-account-role'),picker=document.getElementById('role-picker'),menu=document.getElementById('role-picker-menu');
+ picker.hidden=!select.options.length;
+ document.getElementById('role-picker-current').textContent=roleLabel[select.value]||'Pilih peran';
+ const descriptions={admin:'Mengelola konten dan akun',teacher_admin:'Mengelola konten dan guru',teacher:'Mendampingi pengguna',user:'Mengakses bahan belajar'};
+ menu.innerHTML=[...select.options].map(option=>`<button type="button" data-role-choice="${esc(option.value)}" aria-pressed="${option.value===select.value}"><span><strong>${esc(option.textContent)}</strong><small>${esc(descriptions[option.value]||'')}</small></span><span aria-hidden="true">${option.value===select.value?'✓':''}</span></button>`).join('');
+}
+document.getElementById('role-picker-menu').addEventListener('click',event=>{const button=event.target.closest('[data-role-choice]');if(!button)return;const select=document.getElementById('new-account-role');select.value=button.dataset.roleChoice;select.dispatchEvent(new Event('change'));const picker=document.getElementById('role-picker');picker.open=false;picker.querySelector('summary').focus()});
+document.getElementById('role-picker').addEventListener('keydown',event=>{if(event.key==='Escape'){event.currentTarget.open=false;event.currentTarget.querySelector('summary').focus()}});
+document.addEventListener('click',event=>{const picker=document.getElementById('role-picker');if(!picker.contains(event.target))picker.open=false});
 async function boot(){
   try{
     onlineMode=!!await window.contentStore.config();
@@ -39,9 +49,9 @@ async function boot(){
       document.getElementById('account-management-description').textContent=({teacher:'Daftar ini hanya memuat user yang Anda tambahkan.',teacher_admin:'Daftar ini memuat teacher dan user yang Anda tambahkan, termasuk user dari teacher di bawah Anda.',admin:'Daftar ini memuat seluruh teacher admin, teacher, dan user.'})[currentRole]+' Sandi awal akun baru dibuat otomatis.';
       document.getElementById('add-admin-button').textContent='Buat akun';
       const select=document.getElementById('new-account-role');
-      select.hidden=false;select.required=true;
+      select.hidden=true;select.required=false;
       select.innerHTML=Object.entries(roleLabel).filter(([role])=>roleRank[role]<roleRank[currentRole]).map(([role,label])=>'<option value="'+role+'">'+label+'</option>').join('');
-      select.addEventListener('change',syncNameRequirement);syncNameRequirement();
+      select.addEventListener('change',()=>{syncNameRequirement();renderRolePicker()});renderRolePicker();syncNameRequirement();
       showAccounts((await manageEditors({action:'list'})).admins);
     }
   }catch(error){notice.hidden=false;toast(error.message,true)}
@@ -94,7 +104,7 @@ document.getElementById('add-admin-form').addEventListener('submit',async event=
   event.preventDefault();const form=event.currentTarget,button=document.getElementById('add-admin-button');button.disabled=true;
   try{const input=Object.fromEntries(new FormData(form));
     const result=await manageEditors({action:'create',role:input.role,fullName:input.fullName,email:input.email});
-    showAccounts(result.admins);form.reset();syncNameRequirement();toast('Akun dibuat. Sandi awal: '+window.accountDefaults[input.role]+'. Wajib diganti saat pertama masuk.');
+    showAccounts(result.admins);form.reset();syncNameRequirement();renderRolePicker();toast('Akun dibuat. Sandi awal: '+window.accountDefaults[input.role]+'. Wajib diganti saat pertama masuk.');
   }catch(error){toast(error.message,true)}finally{button.disabled=false}
 });
 document.getElementById('dismiss-manual-reset').addEventListener('click',hideResetResult);
