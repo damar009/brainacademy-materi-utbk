@@ -48,19 +48,19 @@
     }
     return root;
   }
-  function output(node, plain=false) {
+  function output(node, plain=false, options={}) {
     if(node.raw!==undefined){
       if(plain)return node.raw;
-      if(node.math)return escape(node.raw);
+      if(node.math)return options.math?options.math(node.raw):escape(node.raw);
       if(node.literal==='$')return '<span class="format-literal">$</span>';
       return escape(node.literal??node.raw).replace(/\r\n|\r|\n/g,'<br>');
     }
-    const body=node.children.map(child=>output(child,plain)).join('');
+    const body=node.children.map(child=>output(child,plain,options)).join('');
     if(!node.marker)return body;
     if(!node.closed)return (plain?node.marker:escape(node.marker))+body;
     return plain?body:`<${node.tag}>${body}</${node.tag}>`;
   }
-  const inline=value=>output(parse(value));
+  const inline=(value,options)=>output(parse(value),false,options);
   const clear=value=>output(parse(value),true);
   const plain=value=>clear(value).replace(/\\([*~_$\\])/g,'$1');
   // Paragraph lists use text markers, keeping the existing paragraph JSON schema.
@@ -70,7 +70,7 @@
     const marker=match[2],style=/^\d/.test(marker)?'number':/^[a-zA-Z]/.test(marker)?'letter':'bullet';
     return {indent:Math.min(32,match[1].replace(/\t/g,'  ').length),space:match[1],marker,style,text:match[3]||''};
   }
-  function blocks(value){
+  function blocks(value,options){
     const text=String(value??'').replace(/\r\n?/g,'\n'),lines=text.split('\n'),mathLines=new Set();
     // A displayed formula is a single token: its internal lines are never lists.
     for(let i=0,line=0;i<text.length;){
@@ -90,11 +90,11 @@
       let html=`<${tag} class="material-list"${type?` type="${type}"`:''}${initial!==1?` start="${initial}"`:''}>`,i=start;
       while(i<tokens.length){
         const token=tokens[i];if(!token.list||token.list.indent!==indent||token.list.style!==style)break;
-        html+='<li>'+inline(token.list.text);i++;
+        html+='<li>'+inline(token.list.text,options);i++;
         while(i<tokens.length){
           const next=tokens[i],spaces=next.raw.match(/^[ \t]*/)[0].replace(/\t/g,'  ').length;
           if(next.list&&next.list.indent>indent){const child=group(i);html+=child.html;i=child.next;}
-          else if(!next.list&&next.raw.trim()&&spaces>indent){html+='<br>'+inline(next.raw.trimStart());i++;}
+          else if(!next.list&&next.raw.trim()&&spaces>indent){html+='<br>'+inline(next.raw.trimStart(),options);i++;}
           else break;
         }
         html+='</li>';
@@ -102,7 +102,7 @@
       return {html:html+`</${tag}>`,next:i};
     }
     let html='',paragraph=[];
-    const flush=()=>{if(paragraph.length){html+='<p>'+inline(paragraph.join('\n'))+'</p>';paragraph=[];}};
+    const flush=()=>{if(paragraph.length){html+='<p>'+inline(paragraph.join('\n'),options)+'</p>';paragraph=[];}};
     for(let i=0;i<tokens.length;){
       if(tokens[i].list){flush();const list=group(i);html+=list.html;i=list.next;}
       else {if(!tokens[i].raw.trim())flush();else paragraph.push(tokens[i].raw);i++;}
@@ -199,6 +199,62 @@
     }
     return {value:text.slice(0,start)+marker+marker+text.slice(end),start:start+size,end:start+size};
   }
+  const richMarks={bold:'strong',italic:'em',strike:'del',subscript:'sub',superscript:'sup'};
+  function validRich(doc){
+    if(!doc||doc.type!=='doc')return false;
+    let count=0;const children={doc:['paragraph','bulletList','orderedList'],paragraph:['text','hardBreak','math'],listItem:['paragraph','bulletList','orderedList'],bulletList:['listItem'],orderedList:['listItem']};
+    const visit=(node,depth=0)=>{
+      if(!node||typeof node!=='object'||depth>32||++count>20000)return false;
+      if(node.marks&&(!Array.isArray(node.marks)||node.marks.length>5||!node.marks.every(mark=>mark&&Object.hasOwn(richMarks,mark.type))))return false;
+      if(node.type==='text')return typeof node.text==='string';
+      if(node.type==='hardBreak')return !node.content?.length;
+      if(node.type==='math')return typeof node.attrs?.raw==='string'&&node.attrs.raw.length<20000&&!node.content?.length;
+      if(!Object.hasOwn(children,node.type)||!Array.isArray(node.content)&&node.content!==undefined)return false;
+      return (node.content||[]).every(child=>child&&children[node.type].includes(child.type)&&visit(child,depth+1));
+    };
+    return visit(doc);
+  }
+  function rich(doc,{math}={}){
+    if(!validRich(doc))return '';
+    const marked=(html,node)=>(node.marks||[]).reduce((html,mark)=>`<${richMarks[mark.type]}>${html}</${richMarks[mark.type]}>`,html);
+    const render=node=>{
+      if(node.type==='text')return marked(escape(node.text),node);
+      if(node.type==='hardBreak')return '<br>';
+      if(node.type==='math')return marked(math?math(node.attrs.raw):escape(node.attrs.raw),node);
+      const body=(node.content||[]).map(render).join('');
+      if(node.type==='doc')return body;
+      if(node.type==='paragraph')return '<p>'+body+'</p>';
+      if(node.type==='listItem')return '<li>'+body+'</li>';
+      const tag=node.type==='bulletList'?'ul':'ol',type=node.attrs?.type==='a'?'a':node.attrs?.type==='A'?'A':null;
+      const start=Number.isInteger(node.attrs?.start)&&node.attrs.start>0&&node.attrs.start<=1000000?node.attrs.start:1;
+      return `<${tag} class="material-list"${type?` type="${type}"`:''}${tag==='ol'&&start!==1?` start="${start}"`:''}>${body}</${tag}>`;
+    };
+    return render(doc);
+  }
+  function richSource(doc){
+    const literal=text=>text.replace(/[\\*~$]/g,'\\$&');
+    const marked=(text,node)=>(node.marks||[]).reduce((text,mark)=>{const pair=({bold:['**','**'],italic:['*','*'],strike:['~~','~~'],subscript:['<sub>','</sub>'],superscript:['<sup>','</sup>']})[mark.type];return pair?pair[0]+text+pair[1]:text;},text);
+    const line=node=>{
+      if(node.type==='text')return marked(literal(node.text),node);
+      if(node.type==='math')return marked(node.attrs.raw,node);
+      if(node.type==='hardBreak')return '\n';
+      return (node.content||[]).map(line).join('');
+    };
+    const block=(node,depth=0)=>{
+      if(node.type==='paragraph')return line(node);
+      if(node.type==='bulletList'||node.type==='orderedList')return (node.content||[]).map((item,i)=>{
+        const marker=node.type==='bulletList'?'-':node.attrs?.type==='a'||node.attrs?.type==='A'?String.fromCharCode((node.attrs.type==='A'?65:97)+(i+(node.attrs.start||1)-1)%26)+'.':(i+(node.attrs?.start||1))+'.';
+        return (item.content||[]).map((child,j)=>child.type==='paragraph'?(j===0?'  '.repeat(depth)+marker+' ':'  '.repeat(depth+1))+line(child).replace(/\n/g,'\n'+'  '.repeat(depth+1)):block(child,depth+1)).join('\n');
+      }).join('\n');
+      return (node.content||[]).map(child=>block(child,depth)).join('\n\n');
+    };
+    return block(doc);
+  }
+  function paragraph(block){
+    const saved=block.richText;
+    return saved?.version===1&&saved.source===block.text&&validRich(saved.doc)?rich(saved.doc):blocks(block.text);
+  }
+
   let mathReady;
   function loadMath(){
     if(globalThis.renderMathInElement)return Promise.resolve();
@@ -216,5 +272,5 @@
     if(!root.isConnected)return;
     globalThis.renderMathInElement(root,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false},{left:'$',right:'$',display:false}],throwOnError:false,trust:false,ignoredClasses:['format-literal']});
   }
-  globalThis.contentFormat={escape,inline,clear,plain,edit,blocks,listLine,editLines,listText,continueList,renderMath};
+  globalThis.contentFormat={escape,inline,clear,plain,edit,blocks,listLine,editLines,listText,continueList,mathAt,validRich,rich,richSource,paragraph,renderMath};
 })();

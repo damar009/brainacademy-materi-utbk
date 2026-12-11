@@ -1,0 +1,24 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import {readFile} from 'node:fs/promises';
+const source=await readFile(new URL('../assets/js/formatting.js',import.meta.url),'utf8'),ctx={};vm.runInNewContext(source,ctx);const f=ctx.contentFormat;
+const text=(text,marks=[])=>({type:'text',text,marks:marks.map(type=>({type}))});
+const paragraph=(...content)=>({type:'paragraph',content});
+const fixture={type:'doc',content:[paragraph(text('Induk ',['bold']),text('miring',['italic']),text('2',['subscript']),text('3',['superscript']),{type:'math',attrs:{raw:'$P\\to Q$'},marks:[{type:'bold'}]}),{type:'orderedList',attrs:{type:'a',start:3},content:[{type:'listItem',content:[paragraph(text('Anak')), {type:'bulletList',content:[{type:'listItem',content:[paragraph(text('Rincian'))]}]}]}]}]};
+test('rich paragraphs render allowed marks, letter lists, nested points, and formulas consistently',()=>{
+ assert.equal(f.validRich(fixture),true);const html=f.rich(fixture);assert.match(html,/<strong>Induk <\/strong><em>miring<\/em><sub>2<\/sub><sup>3<\/sup><strong>\$P\\to Q\$<\/strong>/);assert.match(html,/<ol class="material-list" type="a" start="3">/);assert.match(html,/<ul class="material-list"><li><p>Rincian<\/p>/);
+ const source=f.richSource(fixture);assert.match(source,/Induk/);assert.match(source,/\$P\\to Q\$/);assert.equal(f.paragraph({text:source,richText:{version:1,source,doc:fixture}}),html);
+});
+test('old content and edited source remain readable; stale rich data never overrides text edits',()=>{
+ assert.equal(f.paragraph({text:'**Tebal**'}),'<p><strong>Tebal</strong></p>');assert.equal(f.paragraph({text:'Baru',richText:{version:1,source:'Lama',doc:fixture}}),'<p>Baru</p>');
+});
+test('rich rendering rejects executable or excessive structures and escapes text and attributes',()=>{
+ for(const node of [{type:'script',text:'alert(1)'},null,{type:'constructor'},text('x',['constructor']),text('x',['bad']),{type:'image',attrs:{src:'x',onerror:'bad'}}])assert.equal(f.validRich({type:'doc',content:[paragraph(node)]}),false);
+ const doc={type:'doc',content:[paragraph(text('<script>evil</script>')), {type:'orderedList',attrs:{type:'a" onclick="bad',start:'1;bad'},content:[]}]};const html=f.rich(doc);assert.doesNotMatch(html,/<script>|onclick|1;bad/);assert.match(html,/&lt;script&gt;/);
+ let nested=paragraph(text('Deep'));for(let i=0;i<40;i++)nested={type:'bulletList',content:[{type:'listItem',content:[paragraph(),nested]}]};assert.equal(f.validRich({type:'doc',content:[nested]}),false);
+});
+test('math loading can supply safe atomic nodes without changing existing reader output',()=>{
+ const math=raw=>'<span data-math="'+f.escape(raw)+'"></span>';
+ assert.equal(f.blocks('**$P$:**\n\n- $Q$',{math}),'<p><strong><span data-math="$P$"></span>:</strong></p><ul class="material-list"><li><span data-math="$Q$"></span></li></ul>');assert.equal(f.inline('$P$'),'$P$');
+});

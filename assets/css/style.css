@@ -506,7 +506,7 @@ body[data-section="materi"][data-number] .hero__subtitle{margin-top:15px;padding
 .material-block p{margin:0 0 10px}
 .material-block p:last-child{margin-bottom:0}
 .material-block strong{color:#21436e;font-weight:800}
-.material-subheading{font-size:1.06rem;line-height:1.45;margin:0 0 9px;color:#21436e}
+.material-subheading{font-size:1.06rem;line-height:1.45;margin:24px 0 9px;color:#21436e}
 .material-list{margin:8px 0 4px;padding-left:24px}
 .material-list li{padding-left:5px;margin:5px 0}
 .material-list li::marker{color:#2c73b4;font-weight:800}
@@ -674,3 +674,6 @@ select:not([multiple]):not([size]){
 .nav-category>summary:focus-visible,.nav-category-retry:focus-visible{outline:3px solid #68a9d9;outline-offset:3px}
 @media(max-width:850px){.nav-category>summary{padding:12px}.nav-category-panel{left:auto;right:0}}
 @media(max-width:768px){.nav-category{width:100%}.nav-category>summary{justify-content:space-between}.nav-category-panel{position:static;width:100%;max-width:none;box-shadow:none;margin:6px 0 10px}.nav-category-pages{max-height:45dvh}}
+
+.material-section__body>.material-subheading:first-child{margin-top:0}
+.material-list>li>p{margin:0}

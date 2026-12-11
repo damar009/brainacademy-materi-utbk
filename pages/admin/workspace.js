@@ -80,7 +80,7 @@
     $('legacy-fold-tools').hidden=kind()!=='home'||isPageInfo()||mode!=='visual';
     $('editor-workspace').classList.toggle('with-preview',previewOpen);$('workspace-preview').hidden=!previewOpen;
     $('workspace-section-preview-toggle').setAttribute('aria-expanded',String(previewOpen));
-    if(available&&!markdownDirty){const section=data.sections[active];$('markdown-section-name').textContent=section.heading||'Bagian tanpa judul';$('markdown-editor').value=codec.serialize(section);const preserved=section.content.filter(b=>!codec.editable(b));$('markdown-preserved').hidden=!preserved.length;$('markdown-preserved').textContent=`${preserved.length} blok gambar, tabel, daftar bertingkat, atau blok khusus dipertahankan pada urutannya. Gunakan Visual untuk mengubah atau memindahkannya.`}
+    if(available&&!markdownDirty){const section=data.sections[active];$('markdown-section-name').textContent=section.heading||'Bagian tanpa judul';$('markdown-editor').value=codec.serialize(section);const preserved=section.content.filter(b=>!codec.editable(b));$('markdown-preserved').hidden=!preserved.length;$('markdown-preserved').textContent=`${preserved.length} blok gambar, tabel, paragraf berformat, daftar bertingkat, atau blok khusus dipertahankan pada urutannya. Gunakan Visual untuk mengubah atau memindahkannya.`}
     $('workspace-undo').disabled=!history.length;resizeTitles();renderPreview();if(needsReveal){revealActive();needsReveal=false}
   }
   function commit(){
@@ -116,7 +116,7 @@
     const titleObserver=new ResizeObserver(entries=>{const width=entries[0]?.contentRect.width;if(width!==lastWidth){lastWidth=width;resizeTitles();globalThis.editorTable?.resizeCells(visual)}});
     titleObserver.observe(visual);
   }
-  visual.addEventListener('focusin',event=>{if(!restoringFocus&&event.target.matches('[data-path],[data-table-setting]'))checkpoint()});
+  visual.addEventListener('focusin',event=>{if(!restoringFocus&&event.target.matches('[data-path],[data-table-setting],[data-rich-editor]'))checkpoint()});
   editor.addEventListener('focusin',checkpoint);$('markdown-editor').addEventListener('focusin',checkpoint);
   $('markdown-editor').addEventListener('input',()=>{markdownDirty=true;markDirty();$('markdown-status').textContent='Perubahan Markdown belum diterapkan.'});
   $('markdown-apply').addEventListener('click',()=>{if(commit()){render();message('Markdown diterapkan. Simpan perubahan untuk memperbarui website.')}});

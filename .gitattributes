@@ -1,0 +1,2 @@
+# Generated bundle contains significant Markdown hard-break spaces in string literals.
+assets/vendor/editor-rich.js whitespace=-blank-at-eol

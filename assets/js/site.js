@@ -102,7 +102,7 @@ function renderMaterialBlock(block) {
     const tag=block.style==='bullet'?'ul':'ol';
     return `<${tag} class="material-list${block.style==='letter'?' material-list--letters':''}">${block.items.map(item=>`<li><span class="material-list__title">${materialText(item)}</span>${item.details?.length?`<div class="material-list__details">${item.details.map(detail=>`<p>${materialText(detail)}</p>`).join('')}</div>`:''}</li>`).join('')}</${tag}>`;
   }
-  return block.type==='paragraph'?globalThis.contentFormat.blocks(block.text):`<p>${rich(block.text)}</p>`;
+  return block.type==='paragraph'?globalThis.contentFormat.paragraph(block):`<p>${rich(block.text)}</p>`;
 }
 function renderMaterialSection(part,i){return `<section class="material-section" id="bagian-${i+1}"><div class="material-section__heading"><span class="material-section__index">${String(i+1).padStart(2,'0')}</span><h2>${esc(part.heading)}</h2></div><div class="material-section__body">${(part.content||[]).map(renderMaterialBlock).join('')}</div></section>`;}
 function renderMaterial(data){

@@ -6,15 +6,21 @@
   "scripts": {
     "start": "node server.mjs",
     "migrate:pu": "node scripts/finalize-pu-folders.mjs",
-    "check": "node --check assets/js/account-defaults.js && node --check assets/js/formatting.js && node --check pages/admin/formatting.js && node --check assets/js/catalog.js && node --check server.mjs && node --check assets/js/online.js && node --check assets/js/site.js && node --check pages/login/login.js && node --check pages/admin/document.js && node --check pages/admin/table.js && node --check pages/admin/full-preview.js && node --check pages/admin/preview-runtime.js && node --check pages/admin/workspace.js && node --check pages/admin/navigation-settings.js && node --check pages/admin/script.js && node --check pages/admin/profile.js && node --check pages/admin/roles.js && node --check pages/admin/accept.js && node --check pages/admin/forgot.js && node --check pages/admin/activate.js && node --test tests/*.test.mjs",
+    "check": "node --check assets/js/account-defaults.js && node --check assets/js/formatting.js && node --check pages/admin/formatting.js && node --check pages/admin/rich-text.js && node --check assets/js/catalog.js && node --check server.mjs && node --check assets/js/online.js && node --check assets/js/site.js && node --check pages/login/login.js && node --check pages/admin/document.js && node --check pages/admin/table.js && node --check pages/admin/full-preview.js && node --check pages/admin/preview-runtime.js && node --check pages/admin/workspace.js && node --check pages/admin/navigation-settings.js && node --check pages/admin/script.js && node --check pages/admin/profile.js && node --check pages/admin/roles.js && node --check pages/admin/accept.js && node --check pages/admin/forgot.js && node --check pages/admin/activate.js && node --test tests/*.test.mjs",
     "start:local": "node scripts/start-local.mjs",
     "check:database": "node tests/page-migration.integration.mjs",
-    "migrate:titles": "node scripts/migrate-title-pages.mjs"
+    "migrate:titles": "node scripts/migrate-title-pages.mjs",
+    "build:editor": "node scripts/build-editor.mjs"
   },
   "dependencies": {
+    "@tiptap/core": "3.35.2",
+    "@tiptap/extension-subscript": "3.35.2",
+    "@tiptap/extension-superscript": "3.35.2",
+    "@tiptap/starter-kit": "3.35.2",
     "katex": "^0.19.1"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.6.3"
+    "@electric-sql/pglite": "^0.6.3",
+    "esbuild": "0.28.2"
   }
 }

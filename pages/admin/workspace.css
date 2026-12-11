@@ -269,3 +269,44 @@ html.full-preview-open{overflow:hidden}
 .format-preview-body p{margin:8px 0}
 .content-editor-page #visual-editor button[data-action^="remove-"]:not([data-action^="remove-table-"]){font-family:inherit;font-size:11px;font-weight:700;line-height:1.5;padding:6px 8px;min-height:32px;border:1px solid #f0d8d3;border-radius:8px;background:#fff7f6;color:#a23535;cursor:pointer}
 @media(max-width:700px){.content-editor-page #visual-editor button[data-action^="remove-"]:not([data-action^="remove-table-"]){min-height:40px}.content-editor-page .paragraph-style-label{width:100%}.content-editor-page .paragraph-style-label select{flex:1}.format-tool-divider{display:none}}
+
+/* Direct formatting surface: one compact toolbar, no source markers or preview step. */
+.rich-field{grid-column:1/-1;min-width:0}
+.content-editor-page .rich-field>label{display:block;margin-bottom:7px;font-size:12px;font-weight:600;color:#344f70}
+.rich-surface{position:relative;border:1px solid #c9d9e6;border-radius:9px;background:#fff;overflow:visible}
+.rich-surface:focus-within{border-color:#679bce;box-shadow:0 0 0 2px #679bce16}
+.rich-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:4px;padding:6px 8px;border-bottom:1px solid #dce6ee;border-radius:8px 8px 0 0;background:#f5f8fb}
+.rich-tool-group{display:flex;align-items:center;gap:2px;padding-left:5px;margin-left:2px;border-left:1px solid #d7e2ec}
+.content-editor-page .rich-toolbar button,.content-editor-page .rich-toolbar select{box-sizing:border-box;width:auto;min-height:30px;height:30px;min-width:30px;padding:3px 7px;margin:0;border:1px solid transparent;border-radius:5px;background:transparent;color:#38546f;font:13px/1.3 ui-sans-serif,system-ui,sans-serif;cursor:pointer;box-shadow:none}
+.content-editor-page .rich-toolbar select{max-width:130px;padding-right:24px;border-color:#d6e1ea;background-color:#fff;font-size:12px}
+.content-editor-page .rich-toolbar button:hover:enabled{background:#e6eef8;color:#24588e}
+.content-editor-page .rich-toolbar button[aria-pressed="true"]{background:#dceafd;color:#1d548e;border-color:#c0d5ef}
+.content-editor-page .rich-toolbar button:disabled{opacity:.3;cursor:default}
+.rich-clear-mark{display:inline!important;margin-left:1px;font-size:10px!important;color:#9c4c55}
+.rich-surface .tiptap{min-height:118px;padding:12px 14px;outline:none;color:#2e4358;font:14px/1.7 ui-sans-serif,system-ui,sans-serif;overflow-wrap:anywhere;white-space:pre-wrap}
+.rich-surface .tiptap p{margin:0 0 8px}
+.rich-surface .tiptap>*:last-child{margin-bottom:0}
+.rich-surface .tiptap ul,.rich-surface .tiptap ol{margin:6px 0;padding-left:25px}
+.rich-surface .tiptap li{margin:3px 0;padding-left:2px}
+.rich-surface .tiptap li>p{margin:0}
+.rich-surface .tiptap strong{font-weight:750}
+.rich-surface .tiptap em{font-style:italic}
+.rich-surface .tiptap del,.rich-surface .tiptap s{text-decoration:line-through}
+.rich-surface .tiptap sub,.rich-surface .tiptap sup{font-size:.75em;line-height:0;position:relative;vertical-align:baseline}
+.rich-surface .tiptap sub{bottom:-.25em}.rich-surface .tiptap sup{top:-.5em}
+.content-editor-page .rich-surface .rich-math{display:inline-block;margin:0;font-size:1em;font-weight:inherit;max-width:100%;vertical-align:baseline;cursor:pointer;border-radius:3px;padding:0 2px;white-space:normal}
+.rich-math:hover{background:#eef4fc}.rich-math.ProseMirror-selectednode{outline:2px solid #6b9cd0;background:#eef4fc}
+.rich-math .katex-display{margin:6px 0;overflow-x:auto}
+.rich-hint{display:block;margin-top:6px;color:#75879a;font-size:10px;line-height:1.5}
+.rich-symbol-panel{position:absolute;right:6px;top:42px;width:min(340px,calc(100% - 12px));padding:12px;background:#fff;border:1px solid #cbdbe8;border-radius:10px;box-shadow:0 8px 25px #23456722;z-index:8}
+.rich-symbol-panel[hidden]{display:none}
+.rich-symbol-panel>div{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#345570}
+.rich-symbol-panel h4{font-size:10px;color:#73879c;font-weight:600;margin:10px 0 5px}
+.rich-symbol-panel section>div{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}
+.content-editor-page .rich-symbol-panel button{height:31px;min-width:0;padding:3px;background:#f7fafe;border:1px solid #e0e8f1;border-radius:4px;color:#304f70;cursor:pointer;font:16px/1 ui-sans-serif,system-ui,sans-serif}
+.content-editor-page .rich-symbol-panel button:hover{background:#e2eefb;border-color:#82afd5}
+.rich-formula-dialog{width:min(480px,calc(100% - 24px));border:1px solid #c9d9e6;border-radius:12px;padding:22px;color:#294565;box-shadow:0 14px 50px #102b4930}
+.rich-formula-dialog::backdrop{background:#152e4666}.rich-formula-dialog h2{font-size:18px;margin:0 0 16px}.rich-formula-dialog label{display:grid;gap:8px;font-size:12px;font-weight:600}.rich-formula-dialog textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid #c8d9e5;border-radius:6px;font:14px/1.6 monospace}.rich-formula-dialog p{font-size:12px;line-height:1.6;color:#6e8297}.rich-formula-dialog form>div{display:flex;justify-content:flex-end;gap:8px}.rich-formula-dialog button{padding:8px 12px;border:1px solid #c9d9e6;border-radius:6px;background:#f4f8fc;color:#2c5379;cursor:pointer}
+@media(max-width:700px){.rich-toolbar{gap:3px;padding:6px}.content-editor-page .rich-toolbar button{min-height:34px;height:34px;min-width:32px}.rich-tool-group{padding-left:4px;margin-left:0}.rich-surface .tiptap{font-size:16px;padding:10px 12px}.rich-hint{font-size:10px}}
+
+.workspace-content-block[data-block-type="subheading"]:not(:first-child){margin-top:8px}
