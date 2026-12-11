@@ -38,3 +38,26 @@ test('all numbering styles retain their markers through rich render and saved so
   assert.match(f.paragraph(saved),/<strong>Isi<\/strong>/);
  }
 });
+
+test('text colors and highlights persist in paragraph and table metadata without changing their text',()=>{
+ for(const color of Object.keys(f.textColors))for(const highlight of Object.keys(f.highlightColors)){
+  const doc={type:'doc',content:[paragraph({type:'text',text:'Warna',marks:[{type:'bold'},{type:'textColor',attrs:{color}},{type:'highlight',attrs:{color:highlight}}]})]};
+  assert.equal(f.validRich(doc),true);const source=f.richSource(doc);
+  assert.equal(source,'**Warna**');
+  const saved=JSON.parse(JSON.stringify({version:1,source,doc}));
+  const html=f.paragraph({text:source,richText:saved});
+  assert.match(html,new RegExp(`data-rich-color="${color}"`));
+  assert.match(html,new RegExp(`data-rich-highlight="${highlight}"`));
+  assert.equal(f.tableCell({headers:[source],rows:[[source]],richCells:{'0:0':saved}},0,0),html);
+  assert.equal(f.paragraph({text:'Baru',richText:saved}),'<p>Baru</p>');
+ }
+});
+
+test('color metadata accepts palette tokens only and cannot inject styles or markup',()=>{
+ for(const type of ['textColor','highlight'])for(const color of ['__proto__','constructor','#000','red" onclick="evil','url(javascript:evil)',null,undefined,{},['red'],{toString:'bad'}]){
+  const doc={type:'doc',content:[paragraph({type:'text',text:'Unsafe',marks:[{type,attrs:{color}}]})]};
+  assert.equal(f.validRich(doc),false);assert.equal(f.rich(doc),'');
+ }
+ const doc={type:'doc',content:[paragraph({type:'text',text:'<script>bad</script>',marks:[{type:'textColor',attrs:{color:'blue'}},{type:'highlight',attrs:{color:'yellow'}}]})]};
+ assert.match(f.rich(doc),/&lt;script&gt;bad&lt;\/script&gt;/);assert.doesNotMatch(f.rich(doc),/<script>/);
+});

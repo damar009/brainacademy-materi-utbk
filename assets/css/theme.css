@@ -1,3 +1,4 @@
+@import url("rich-content.css?v=1");
 /* Shared color mode and icon-only theme selector. */
 :root{--theme-bg:#f4f9fc;--theme-surface:#fff;--theme-soft:#f5f8fc;--theme-raised:#eef4fa;--theme-ink:#294565;--theme-muted:#6c8199;--theme-border:#d5e1ed;--theme-accent:#2c73b4;--theme-selected:#e1eefc;--theme-danger:#a84b55;--theme-danger-bg:#fff2f2}
 :root[data-theme="dark"]{--theme-bg:#101722;--theme-surface:#192331;--theme-soft:#1d2a3a;--theme-raised:#243347;--theme-ink:#e2eaf5;--theme-muted:#a2b4c9;--theme-border:#34465c;--theme-accent:#8ac5fb;--theme-selected:#2c4665;--theme-danger:#ffafb7;--theme-danger-bg:#422b38;--ink:#dce8f7;--muted:#a2b4c9;--teal:#8ac5fb;--paper:#101722;--line:#34465c;--primary-blue:#c0ddff;--text-dark:#e2eaf5;--card-shadow:0 10px 30px #0003;color-scheme:dark}

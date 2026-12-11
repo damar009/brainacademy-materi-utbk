@@ -199,13 +199,17 @@
     }
     return {value:text.slice(0,start)+marker+marker+text.slice(end),start:start+size,end:start+size};
   }
-  const richMarks={bold:'strong',italic:'em',strike:'del',subscript:'sub',superscript:'sup'};
+  const textColors={black:{label:'Hitam',value:'#000000'},red:{label:'Merah',value:'#b91c1c'},blue:{label:'Biru',value:'#1d4ed8'},green:{label:'Hijau',value:'#166534'},orange:{label:'Oranye',value:'#9a3412'},purple:{label:'Ungu',value:'#7e22ce'}};
+  const highlightColors={yellow:{label:'Kuning',value:'#fef08a'},green:{label:'Hijau',value:'#bbf7d0'},blue:{label:'Biru',value:'#bfdbfe'},pink:{label:'Merah muda',value:'#fbcfe8'},orange:{label:'Oranye',value:'#fed7aa'},purple:{label:'Ungu',value:'#e9d5ff'}};
+  const richMarks={bold:'strong',italic:'em',strike:'del',subscript:'sub',superscript:'sup',textColor:'span',highlight:'mark'};
+  const validMark=mark=>mark&&Object.hasOwn(richMarks,mark.type)&&
+    (['textColor','highlight'].includes(mark.type)?typeof mark.attrs?.color==='string'&&Object.hasOwn(mark.type==='textColor'?textColors:highlightColors,mark.attrs.color):true);
   function validRich(doc){
     if(!doc||doc.type!=='doc')return false;
     let count=0;const children={doc:['paragraph','heading','bulletList','orderedList'],heading:['text','hardBreak','math'],paragraph:['text','hardBreak','math'],listItem:['paragraph','heading','bulletList','orderedList'],bulletList:['listItem'],orderedList:['listItem']};
     const visit=(node,depth=0)=>{
       if(!node||typeof node!=='object'||depth>32||++count>20000)return false;
-      if(node.marks&&(!Array.isArray(node.marks)||node.marks.length>5||!node.marks.every(mark=>mark&&Object.hasOwn(richMarks,mark.type))))return false;
+      if(node.marks&&(!Array.isArray(node.marks)||node.marks.length>7||!node.marks.every(validMark)))return false;
       if(node.type==='text')return typeof node.text==='string';
       if(node.type==='heading'&&node.attrs?.level!==3)return false;
       if(node.type==='hardBreak')return !node.content?.length;
@@ -217,7 +221,7 @@
   }
   function rich(doc,{math}={}){
     if(!validRich(doc))return '';
-    const marked=(html,node)=>(node.marks||[]).reduce((html,mark)=>`<${richMarks[mark.type]}>${html}</${richMarks[mark.type]}>`,html);
+    const marked=(html,node)=>(node.marks||[]).reduce((html,mark)=>mark.type==='textColor'?`<span class="rich-text-color" data-rich-color="${mark.attrs.color}">${html}</span>`:mark.type==='highlight'?`<mark class="rich-highlight" data-rich-highlight="${mark.attrs.color}">${html}</mark>`:`<${richMarks[mark.type]}>${html}</${richMarks[mark.type]}>`,html);
     const render=node=>{
       if(node.type==='text')return marked(escape(node.text),node);
       if(node.type==='hardBreak')return '<br>';
@@ -288,5 +292,5 @@
     if(!root.isConnected)return;
     globalThis.renderMathInElement(root,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false},{left:'$',right:'$',display:false}],throwOnError:false,trust:false,ignoredClasses:['format-literal']});
   }
-  globalThis.contentFormat={escape,inline,clear,plain,edit,blocks,listLine,editLines,listText,continueList,mathAt,validRich,rich,richSource,paragraph,tableCell,renderMath};
+  globalThis.contentFormat={textColors,highlightColors,escape,inline,clear,plain,edit,blocks,listLine,editLines,listText,continueList,mathAt,validRich,rich,richSource,paragraph,tableCell,renderMath};
 })();

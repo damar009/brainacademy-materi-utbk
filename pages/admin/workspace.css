@@ -354,3 +354,32 @@ html.full-preview-open{overflow:hidden}
 .rich-toolbar select[data-rich-numbering]{max-width:145px}
 .rich-surface .tiptap ol[type="a"]{list-style-type:lower-alpha}.rich-surface .tiptap ol[type="A"]{list-style-type:upper-alpha}
 .rich-surface .tiptap ol[type="i"]{list-style-type:lower-roman}.rich-surface .tiptap ol[type="I"]{list-style-type:upper-roman}
+
+/* The writing canvas stays paper-white, including when the surrounding UI is dark. */
+.content-editor-page{--editor-writing-font:Arial,Helvetica,sans-serif}
+html[data-theme] body.content-editor-page #visual-editor :is(.rich-surface .tiptap,.rich-cell-preview,.rich-cell .tiptap){background:#fff!important;color:#000!important;font-family:var(--editor-writing-font);--rich-color-black:#000;--rich-color-red:#b91c1c;--rich-color-blue:#1d4ed8;--rich-color-green:#166534;--rich-color-orange:#9a3412;--rich-color-purple:#7e22ce;caret-color:#000}
+.content-editor-page #visual-editor :is(.rich-surface .tiptap,.rich-cell-preview,.rich-cell .tiptap) :is(p,li,h3,strong,em,s,del,sub,sup){font-family:inherit;letter-spacing:normal;color:inherit!important}
+.content-editor-page #visual-editor :is(.rich-surface .tiptap,.rich-cell-preview,.rich-cell .tiptap) :is(ul,ol,li)::marker{color:inherit}
+html[data-theme] body.content-editor-page #visual-editor .rich-surface .tiptap h3{color:inherit!important}
+html[data-theme] body.content-editor-page #visual-editor [data-path]:not([hidden]){font-family:var(--editor-writing-font);background:#fff!important;color:#000!important;caret-color:#000}
+.content-editor-page .rich-toolbar [data-rich-action="text-color"],.content-editor-page .rich-toolbar [data-rich-action="highlight"]{position:relative;display:inline-flex;align-items:center;justify-content:center;padding-bottom:6px}
+.rich-color-letter{font-family:Arial,Helvetica,sans-serif;font-weight:700;font-size:14px;line-height:1}
+.rich-color-indicator{position:absolute;left:6px;right:6px;bottom:3px;height:3px;border-radius:2px;background:var(--rich-current-color,#000);border:1px solid #94a3b8}
+[data-rich-action="highlight"] .rich-color-indicator{background:var(--rich-current-color,#fef08a)}
+.rich-color-panel{position:absolute;top:42px;right:6px;z-index:10;box-sizing:border-box;width:min(280px,calc(100% - 12px));padding:12px;background:var(--theme-surface,#fff);color:var(--theme-ink,#294565);border:1px solid var(--theme-border,#d5e1ed);border-radius:10px;box-shadow:0 10px 30px #102a4540;font:12px/1.5 Arial,Helvetica,sans-serif}
+.rich-color-panel[hidden]{display:none}
+.rich-color-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.rich-color-panel section+section{border-top:1px solid var(--theme-border,#d5e1ed);padding-top:10px;margin-top:10px}
+.rich-color-panel h4{font:600 12px/1.4 Arial,Helvetica,sans-serif;letter-spacing:0;margin:8px 0;color:var(--theme-ink,#294565)}
+.rich-color-swatches{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.content-editor-page .rich-color-swatches button{display:grid;place-items:center;min-width:0;width:100%;height:32px;padding:3px;border:2px solid transparent;border-radius:7px;background:var(--swatch);box-shadow:inset 0 0 0 1px #0002;color:var(--swatch-check);font:700 18px/1 Arial,Helvetica,sans-serif}
+.rich-color-swatches button span{visibility:hidden}
+.rich-color-swatches button[aria-pressed="true"] span{visibility:visible}
+.content-editor-page .rich-color-swatches button:hover,.content-editor-page .rich-color-swatches button:focus-visible{outline:2px solid var(--theme-accent,#2c73b4);outline-offset:1px}
+.content-editor-page .rich-color-panel .rich-color-reset{width:100%;margin-top:8px;padding:6px 8px;border:1px solid var(--theme-border,#d5e1ed);border-radius:6px;background:var(--theme-soft,#f5f8fc);color:var(--theme-ink,#294565);font:12px/1.5 Arial,Helvetica,sans-serif;text-align:left;cursor:pointer}
+.content-editor-page .rich-color-panel .rich-color-reset[aria-pressed="true"]{background:var(--theme-selected,#e1eefc)}
+.content-editor-page .rich-color-panel [data-rich-action="close-colors"]{padding:2px 7px;border:0;border-radius:5px;background:transparent;color:inherit;font:18px/1.5 Arial,Helvetica,sans-serif}
+
+html[data-theme] body.content-editor-page .rich-color-swatches button,html[data-theme] body.content-editor-page .rich-color-swatches button:hover:enabled{background-color:var(--swatch)!important;color:var(--swatch-check)!important;border-color:transparent!important}
+
+html[data-theme] body.content-editor-page #visual-editor .table-editor-grid td[data-sheet-column],html[data-theme] body.content-editor-page #visual-editor .rich-cell{background:#fff!important;color:#000!important}

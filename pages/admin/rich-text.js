@@ -1,9 +1,10 @@
 /* Rich paragraph UI. The stored document is rendered through a shared allowlist. */
-import {Editor, Node} from '@tiptap/core';
+import {Editor, Node, Mark} from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
 import Subscript from '@tiptap/extension-subscript';
 import Superscript from '@tiptap/extension-superscript';
 import katex from 'katex';
+import {atDocumentTextEdge} from './rich-navigation.js';
 
 const format=globalThis.contentFormat,instances=new Map(),activeCells=new Map();
 const esc=format.escape;
@@ -40,16 +41,28 @@ const MathNode=Node.create({
   renderHTML({node}){return ['span',{'data-rich-math':node.attrs.raw},node.attrs.raw];},
   addNodeView(){return ({node,editor,getPos})=>({dom:mathDOM(node.attrs.raw,()=>formula(editor,getPos(),node.attrs.raw))});},
 });
+function paletteMark(name,attribute,palette,tag,className){
+  return Mark.create({
+    name,
+    addAttributes(){return {color:{default:null}};},
+    parseHTML(){return [{tag:`${tag}[${attribute}]`,getAttrs:element=>{const color=element.getAttribute(attribute);return Object.hasOwn(palette,color)?{color}:false;}}];},
+    renderHTML({mark}){return [tag,{class:className,[attribute]:Object.hasOwn(palette,mark.attrs.color)?mark.attrs.color:Object.keys(palette)[0]},0];},
+  });
+}
+const TextColor=paletteMark('textColor','data-rich-color',format.textColors,'span','rich-text-color');
+const Highlight=paletteMark('highlight','data-rich-highlight',format.highlightColors,'mark','rich-highlight');
 const symbols={
   Logika:['¬','∧','∨','⇒','⇔','∀','∃','∴','∵','⊤','⊥'],
   Matematika:['±','×','÷','≠','≈','≤','≥','∞','√','∈','∉','⊂','⊆','∅','∩','∪','°','→','←','↔'],
   Yunani:['α','β','γ','δ','θ','λ','μ','π','σ','Σ','Ω'],
 };
 const icon=(action,label,body)=>`<button type="button" data-rich-action="${action}" aria-label="${label}" title="${label}"${['bold','italic','strike','subscript','superscript'].includes(action)?' aria-pressed="false"':''}>${body}</button>`;
+function colorTools(){return `<div class="rich-tool-group">${icon('text-color','Warna teks','<span class="rich-color-letter">A</span><span class="rich-color-indicator"></span>')}${icon('highlight','Highlight','<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m13 4 7 7-8 8H5v-7zM5 19l-2 2M10 7l7 7"/></svg><span class="rich-color-indicator"></span>')}</div>`;}
+function colorPanel(){return `<div class="rich-color-panel" role="dialog" aria-label="Warna teks dan highlight" hidden><div class="rich-color-panel-heading"><strong>Warna &amp; highlight</strong>${icon('close-colors','Tutup pilihan warna','×')}</div>${[['textColor','Warna teks',format.textColors,'Otomatis (hitam)'],['highlight','Highlight',format.highlightColors,'Tanpa highlight']].map(([kind,label,palette,reset])=>`<section><h4>${label}</h4><div class="rich-color-swatches">${Object.entries(palette).map(([color,item])=>`<button type="button" data-rich-color-kind="${kind}" data-rich-color-value="${color}" aria-label="${label} ${item.label}" title="${label} ${item.label}" aria-pressed="false" style="--swatch:${item.value};--swatch-check:${kind==='highlight'?'#111':'#fff'}"><span aria-hidden="true">✓</span></button>`).join('')}</div><button type="button" class="rich-color-reset" data-rich-color-kind="${kind}" data-rich-color-value="none" aria-pressed="false">${reset}</button></section>`).join('')}</div>`;}
 function field(label,value,path,richText,{heading=false}={}){
   const id='rich-'+path.replace(/[^a-zA-Z0-9_-]/g,'-');
   // Hidden source keeps the existing save, JSON and full-page undo flows intact.
-  return `<div class="form-field rich-field"${heading?' data-rich-heading':''} data-rich-path="${esc(path)}"><label id="${id}-label">${esc(label)}</label><div class="rich-surface"><div class="rich-toolbar" role="toolbar" aria-label="Format ${esc(label)}"><select data-rich-style aria-label="Format teks"><option value="paragraph">Teks</option><option value="heading">Judul</option></select><select data-rich-numbering aria-label="Jenis daftar"><option value="none">Tanpa daftar</option><option value="bullet">• Poin</option><option value="1">1, 2, 3</option><option value="a">a, b, c</option><option value="A">A, B, C</option><option value="i">i, ii, iii</option><option value="I">I, II, III</option></select><div class="rich-tool-group">${icon('outdent','Kurangi tingkat subpoin','←')}${icon('indent','Jadikan subpoin','→')}</div><div class="rich-tool-group">${icon('bold','Bold','<b>B</b>')}${icon('italic','Italic','<i>I</i>')}${icon('strike','Coret','<s>S</s>')}</div><div class="rich-tool-group">${icon('subscript','Subscript','x<sub>2</sub>')}${icon('superscript','Superscript','x<sup>2</sup>')}</div><div class="rich-tool-group">${icon('symbols','Sisipkan simbol','Ω')}${icon('clear','Hapus format','T<span class="rich-clear-mark">×</span>')}</div></div><div data-rich-host aria-labelledby="${id}-label"></div><div class="rich-symbol-panel" role="dialog" aria-label="Sisipkan simbol" hidden><div><strong>Sisipkan simbol</strong>${icon('close-symbols','Tutup simbol','×')}</div>${Object.entries(symbols).map(([group,items])=>`<section><h4>${group}</h4><div>${items.map(symbol=>`<button type="button" data-rich-symbol="${esc(symbol)}" aria-label="Sisipkan ${esc(symbol)}">${symbol}</button>`).join('')}</div></section>`).join('')}</div></div><textarea data-path="${esc(path)}" data-rich-source hidden>${esc(value)}</textarea><script type="application/json" data-rich-snapshot>${JSON.stringify(richText||null).replace(/</g,'\\u003c')}</script><small class="rich-hint">Format langsung terlihat. Tab / Shift+Tab mengatur tingkat daftar.</small></div>`;
+  return `<div class="form-field rich-field"${heading?' data-rich-heading':''} data-rich-path="${esc(path)}"><label id="${id}-label">${esc(label)}</label><div class="rich-surface"><div class="rich-toolbar" role="toolbar" aria-label="Format ${esc(label)}"><select data-rich-style aria-label="Format teks"><option value="paragraph">Teks</option><option value="heading">Judul</option></select><select data-rich-numbering aria-label="Jenis daftar"><option value="none">Tanpa daftar</option><option value="bullet">• Poin</option><option value="1">1, 2, 3</option><option value="a">a, b, c</option><option value="A">A, B, C</option><option value="i">i, ii, iii</option><option value="I">I, II, III</option></select><div class="rich-tool-group">${icon('outdent','Kurangi tingkat subpoin','←')}${icon('indent','Jadikan subpoin','→')}</div><div class="rich-tool-group">${icon('bold','Bold','<b>B</b>')}${icon('italic','Italic','<i>I</i>')}${icon('strike','Coret','<s>S</s>')}</div><div class="rich-tool-group">${icon('subscript','Subscript','x<sub>2</sub>')}${icon('superscript','Superscript','x<sup>2</sup>')}</div>${colorTools()}<div class="rich-tool-group">${icon('symbols','Sisipkan simbol','Ω')}${icon('clear','Hapus format','T<span class="rich-clear-mark">×</span>')}</div></div><div data-rich-host aria-labelledby="${id}-label"></div>${colorPanel()}<div class="rich-symbol-panel" role="dialog" aria-label="Sisipkan simbol" hidden><div><strong>Sisipkan simbol</strong>${icon('close-symbols','Tutup simbol','×')}</div>${Object.entries(symbols).map(([group,items])=>`<section><h4>${group}</h4><div>${items.map(symbol=>`<button type="button" data-rich-symbol="${esc(symbol)}" aria-label="Sisipkan ${esc(symbol)}">${symbol}</button>`).join('')}</div></section>`).join('')}</div></div><textarea data-path="${esc(path)}" data-rich-source hidden>${esc(value)}</textarea><script type="application/json" data-rich-snapshot>${JSON.stringify(richText||null).replace(/</g,'\\u003c')}</script><small class="rich-hint">Format langsung terlihat. Tab / Shift+Tab mengatur tingkat daftar.</small></div>`;
 }
 function initialContent(source,saved,{heading=false}={}){
   const math=raw=>`<span data-rich-math="${esc(raw)}"></span>`;
@@ -66,7 +79,7 @@ function cell(value,{path,label,tablePath,row,column,richText}){
   return `<div class="rich-cell" data-rich-cell data-table-path="${tablePath}" data-table-row="${row}" data-table-column="${column}" data-cell-label="${esc(label)}"><div data-rich-host><div class="rich-cell-preview" data-rich-pending contenteditable="true" tabindex="0" role="textbox" aria-multiline="true" aria-label="${esc(label)}">${html||'<br>'}</div></div><textarea data-rich-source data-path="${path}" data-table-path="${tablePath}" data-table-row="${row}" data-table-column="${column}" hidden>${esc(value)}</textarea><script type="application/json" data-rich-snapshot>${JSON.stringify(richText||null).replace(/</g,'\\u003c')}</script></div>`;
 }
 function tableToolbar(){
-  return `<div class="rich-table-tools" data-rich-table-toolbar><span class="rich-cell-selection" data-rich-cell-selection>Pilih sel untuk memformat</span><div class="rich-toolbar" role="toolbar" aria-label="Format sel tabel">${['bold','italic','strike','subscript','superscript','symbols','clear'].map((action,i)=>icon(action,['Bold','Italic','Coret','Subscript','Superscript','Sisipkan simbol','Hapus format'][i],['<b>B</b>','<i>I</i>','<s>S</s>','x<sub>2</sub>','x<sup>2</sup>','Ω','T×'][i]).replace('<button ','<button disabled ')).join('')}</div><div class="rich-symbol-panel" role="dialog" aria-label="Sisipkan simbol" hidden><div><strong>Sisipkan simbol</strong>${icon('close-symbols','Tutup simbol','×')}</div>${Object.entries(symbols).map(([group,items])=>`<section><h4>${group}</h4><div>${items.map(symbol=>`<button type="button" data-rich-symbol="${esc(symbol)}" aria-label="Sisipkan ${esc(symbol)}">${symbol}</button>`).join('')}</div></section>`).join('')}</div></div>`;
+  return `<div class="rich-table-tools" data-rich-table-toolbar><span class="rich-cell-selection" data-rich-cell-selection>Pilih sel untuk memformat</span><div class="rich-toolbar" role="toolbar" aria-label="Format sel tabel">${['bold','italic','strike','subscript','superscript','symbols','clear'].map((action,i)=>icon(action,['Bold','Italic','Coret','Subscript','Superscript','Sisipkan simbol','Hapus format'][i],['<b>B</b>','<i>I</i>','<s>S</s>','x<sub>2</sub>','x<sup>2</sup>','Ω','T×'][i]).replace('<button ','<button disabled ')).join('')}${colorTools().replaceAll('<button ','<button disabled ')}</div>${colorPanel()}<div class="rich-symbol-panel" role="dialog" aria-label="Sisipkan simbol" hidden><div><strong>Sisipkan simbol</strong>${icon('close-symbols','Tutup simbol','×')}</div>${Object.entries(symbols).map(([group,items])=>`<section><h4>${group}</h4><div>${items.map(symbol=>`<button type="button" data-rich-symbol="${esc(symbol)}" aria-label="Sisipkan ${esc(symbol)}">${symbol}</button>`).join('')}</div></section>`).join('')}</div></div>`;
 }
 function mount(wrapper){
   const cell=wrapper.matches('[data-rich-cell]'),input=wrapper.querySelector('[data-rich-source]'),host=wrapper.querySelector('[data-rich-host]');
@@ -76,18 +89,23 @@ function mount(wrapper){
     const root=rootFor(wrapper),select=root.querySelector('[data-rich-style]');
     if(select)select.value=editor.isActive('heading')?'heading':'paragraph';
     const numbering=root.querySelector('[data-rich-numbering]');if(numbering)numbering.value=editor.isActive('bulletList')?'bullet':editor.isActive('orderedList')?(editor.getAttributes('orderedList').type||'1'):'none';
-    for(const button of root.querySelectorAll('[aria-pressed]'))button.setAttribute('aria-pressed',String(editor.isActive(button.dataset.richAction)));
+    for(const button of root.querySelectorAll('[data-rich-action][aria-pressed]'))button.setAttribute('aria-pressed',String(editor.isActive(button.dataset.richAction)));
+    for(const [kind,action,palette] of [['textColor','text-color',format.textColors],['highlight','highlight',format.highlightColors]]){
+      const color=editor.getAttributes(kind).color||'none';
+      root.querySelector(`[data-rich-action="${action}"]`).style.setProperty('--rich-current-color',palette[color]?.value||(kind==='textColor'?'#000':'transparent'));
+      for(const button of root.querySelectorAll(`[data-rich-color-kind="${kind}"]`))button.setAttribute('aria-pressed',String(button.dataset.richColorValue===color));
+    }
     if(cell){root.querySelector('[data-rich-cell-selection]').textContent=wrapper.dataset.cellLabel;for(const button of root.querySelectorAll('[data-rich-action]'))button.disabled=false;}
     else {root.querySelector('[data-rich-action="indent"]').disabled=!editor.can().sinkListItem('listItem');root.querySelector('[data-rich-action="outdent"]').disabled=!editor.can().liftListItem('listItem');}
   };
   host.replaceChildren();
   const content=cell?(saved?.version===1&&saved.source===input.value&&format.validRich(saved.doc)?saved.doc:`<p>${format.inline(input.value,{math:raw=>`<span data-rich-math="${esc(raw)}"></span>`})}</p>`):initialContent(input.value,saved,{heading:wrapper.hasAttribute('data-rich-heading')});
-  const editor=new Editor({element:host,extensions:[StarterKit.configure({trailingNode:false,heading:cell?false:{levels:[3]},blockquote:false,code:false,codeBlock:false,link:false,underline:false,horizontalRule:false,...(cell?{bulletList:false,orderedList:false,listItem:false,listKeymap:false}:{})}),Subscript,Superscript,MathNode],content,editorProps:{attributes:{role:'textbox','aria-multiline':'true',...(cell?{'aria-label':wrapper.dataset.cellLabel}:{'aria-labelledby':host.getAttribute('aria-labelledby')}),'data-rich-editor':''},handleKeyDown:(_view,event)=>{
+  const editor=new Editor({element:host,extensions:[StarterKit.configure({trailingNode:false,heading:cell?false:{levels:[3]},blockquote:false,code:false,codeBlock:false,link:false,underline:false,horizontalRule:false,...(cell?{bulletList:false,orderedList:false,listItem:false,listKeymap:false}:{})}),Subscript,Superscript,MathNode,TextColor,Highlight],content,editorProps:{attributes:{role:'textbox','aria-multiline':'true',...(cell?{'aria-label':wrapper.dataset.cellLabel}:{'aria-labelledby':host.getAttribute('aria-labelledby')}),'data-rich-editor':''},handleKeyDown:(_view,event)=>{
     // Native movement handles wrapped lines and selections. Only cross a field
     // boundary when ProseMirror confirms there is no line left in this direction.
     if(['ArrowUp','ArrowDown'].includes(event.key)&&!event.shiftKey&&!event.ctrlKey&&!event.metaKey&&!event.altKey&&!event.isComposing&&editor.state.selection.empty){
       const up=event.key==='ArrowUp';
-      if(_view.endOfTextblock(up?'up':'down')){
+      if(atDocumentTextEdge(editor.state,up?'up':'down')&&_view.endOfTextblock(up?'up':'down')){
         let next;
         if(cell){
           const row=Number(wrapper.dataset.tableRow)+(up?-1:1),column=wrapper.dataset.tableColumn;
@@ -126,8 +144,13 @@ function refresh(root){
 }
 function destroyAll(){for(const editor of instances.values())editor.destroy();instances.clear();activeCells.clear();}
 function closeSymbols(wrapper,focus=false){const root=rootFor(wrapper);root.querySelector('.rich-symbol-panel').hidden=true;root.querySelector('[data-rich-action="symbols"]').setAttribute('aria-expanded','false');if(focus)instances.get(wrapper)?.view.focus();}
+function closeColors(wrapper,focus=false){
+  const root=rootFor(wrapper);root.querySelector('.rich-color-panel').hidden=true;
+  for(const action of ['text-color','highlight'])root.querySelector(`[data-rich-action="${action}"]`).setAttribute('aria-expanded','false');
+  if(focus)instances.get(wrapper)?.view.focus();
+}
 const visual=document.getElementById('visual-editor');
-visual.addEventListener('pointerdown',event=>{if(event.target.closest('[data-rich-action],[data-rich-symbol]'))event.preventDefault();});
+visual.addEventListener('pointerdown',event=>{if(event.target.closest('[data-rich-action],[data-rich-symbol],[data-rich-color-kind]'))event.preventDefault();});
 visual.addEventListener('change',event=>{
   if(!event.target.matches('[data-rich-style],[data-rich-numbering]'))return;
   const editor=instances.get(event.target.closest('.rich-field')),style=event.target.value;if(!editor)return;
@@ -141,11 +164,23 @@ visual.addEventListener('change',event=>{
   chain.run();
 });
 visual.addEventListener('click',event=>{
-  const button=event.target.closest('[data-rich-action],[data-rich-symbol]');if(!button)return;
+  const button=event.target.closest('[data-rich-action],[data-rich-symbol],[data-rich-color-kind]');if(!button)return;
   const {wrapper,root,editor}=contextFor(button);if(!editor)return;
+  if(button.dataset.richColorKind){
+    const kind=button.dataset.richColorKind,color=button.dataset.richColorValue,palette=kind==='textColor'?format.textColors:format.highlightColors;
+    if(color==='none')editor.chain().focus().unsetMark(kind).run();
+    else if(Object.hasOwn(palette,color))editor.chain().focus().setMark(kind,{color}).run();
+    closeColors(wrapper);return;
+  }
   if(button.dataset.richSymbol){editor.chain().focus().insertContent({type:'text',text:button.dataset.richSymbol}).run();closeSymbols(wrapper);return;}
   const action=button.dataset.richAction,chain=editor.chain().focus();
-  if(action==='symbols'){const panel=root.querySelector('.rich-symbol-panel');panel.hidden=!panel.hidden;button.setAttribute('aria-expanded',String(!panel.hidden));return;}
+  if(action==='symbols'){closeColors(wrapper);const panel=root.querySelector('.rich-symbol-panel');panel.hidden=!panel.hidden;button.setAttribute('aria-expanded',String(!panel.hidden));return;}
+  if(action==='text-color'||action==='highlight'){
+    closeSymbols(wrapper);const panel=root.querySelector('.rich-color-panel'),open=panel.hidden||panel.dataset.active!==action;
+    closeColors(wrapper);panel.hidden=!open;panel.dataset.active=action;button.setAttribute('aria-expanded',String(open));
+    if(open){panel.style.top=(button.getBoundingClientRect().bottom-panel.offsetParent.getBoundingClientRect().top+6)+'px';panel.querySelector(`[data-rich-color-kind="${action==='text-color'?'textColor':'highlight'}"][aria-pressed="true"]`)?.focus();}return;
+  }
+  if(action==='close-colors'){closeColors(wrapper,true);return;}
   if(action==='close-symbols'){closeSymbols(wrapper,true);return;}
   if(action==='indent')chain.sinkListItem('listItem');
   else if(action==='outdent')chain.liftListItem('listItem');
@@ -155,8 +190,19 @@ visual.addEventListener('click',event=>{
   else {const command={bold:'toggleBold',italic:'toggleItalic',strike:'toggleStrike'}[action];if(command)chain[command]();}
   chain.run();
 });
-visual.addEventListener('keydown',event=>{if(event.key==='Escape'){const {wrapper,root}=contextFor(event.target);if(wrapper&&!root.querySelector('.rich-symbol-panel').hidden){event.preventDefault();closeSymbols(wrapper,true);}}});
-document.addEventListener('pointerdown',event=>{for(const wrapper of instances.keys())if(!event.target.closest('.rich-symbol-panel,[data-rich-action="symbols"]'))closeSymbols(wrapper);});
+visual.addEventListener('keydown',event=>{
+  if(event.key!=='Escape')return;
+  const {wrapper,root}=contextFor(event.target);if(!wrapper)return;
+  if(!root.querySelector('.rich-color-panel').hidden){event.preventDefault();closeColors(wrapper,true);}
+  else if(!root.querySelector('.rich-symbol-panel').hidden){event.preventDefault();closeSymbols(wrapper,true);}
+});
+document.addEventListener('pointerdown',event=>{
+  for(const wrapper of instances.keys()){
+    const root=rootFor(wrapper);
+    if(!root.contains(event.target)||!event.target.closest('.rich-symbol-panel,[data-rich-action="symbols"]'))closeSymbols(wrapper);
+    if(!root.contains(event.target)||!event.target.closest('.rich-color-panel,[data-rich-action="text-color"],[data-rich-action="highlight"]'))closeColors(wrapper);
+  }
+});
 visual.addEventListener('pointerdown',event=>{
   const wrapper=event.target.closest('[data-rich-cell]');if(!wrapper||instances.has(wrapper)||event.button!==0)return;
   event.preventDefault();const editor=activateCell(wrapper),position=editor.view.posAtCoords({left:event.clientX,top:event.clientY});if(position)editor.commands.setTextSelection(position.pos);editor.view.focus();
