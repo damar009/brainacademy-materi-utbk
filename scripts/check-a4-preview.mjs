@@ -31,7 +31,7 @@ const material={title:'Materi Tabel Panjang',description:'Pengujian tabel dan ga
   {heading:'Baris sangat tinggi',content:[{type:'table',headers:['Nama','Isi panjang'],rows:[['BARIS_TINGGI',words('SEL',1100)],['PENUTUP','Akhir tabel.']]}]}
 ]};
 const diagram='<svg xmlns="http://www.w3.org/2000/svg" width="900" height="360" viewBox="0 0 900 360"><rect width="900" height="360" fill="#f2f8fc"/><path d="M120 280H760L320 60Z" fill="#e0f4f7" stroke="#21436e" stroke-width="5"/><g font-family="Arial" font-size="28" fill="#21436e"><text x="88" y="320">A</text><text x="770" y="300">B</text><text x="307" y="45">C</text><text x="365" y="320">Diagram uji A4</text></g></svg>';
-let context,page,role='admin',status='active',online=false,data=fixture;
+let context,page,role='admin',status='active',online=false,data=fixture,reportedPages;
 const contentCalls=[],errors=[];
 async function setup(){
   context=await browser.newContext({viewport:{width:1280,height:1000}});page=await context.newPage();
@@ -40,6 +40,7 @@ async function setup(){
   await context.route('**/*',async route=>{
     const url=new URL(route.request().url());
     const json=value=>route.fulfill({json:value});
+    if(process.env.A4_PAGINATOR_SOURCE&&url.pathname.endsWith('/assets/js/a4-pagination.js'))return route.fulfill({body:await readFile(process.env.A4_PAGINATOR_SOURCE,'utf8'),contentType:'text/javascript'});
     if(/fonts\.google/.test(url.hostname))return route.fulfill({body:'',contentType:'text/css'});
     if(url.pathname.endsWith('/assets/supabase-config.json'))return json(online?{url:'https://fixture.supabase.co',publishableKey:'fixture'}:{});
     if(url.pathname==='/auth/v1/user')return json({id:'fixture'});
@@ -128,16 +129,36 @@ try{
   await writeFile(resolve(output,'materi-pages.txt'),String(await page.locator('.a4-page').count()));
   await page.screenshot({path:resolve(output,'materi-preview.png'),fullPage:true});
   await page.locator('.a4-page').first().screenshot({path:resolve(output,'materi-preview-page-1.png')});
+  // Optional private reproduction. The reported content stays outside version control.
+  if(process.env.A4_REPORTED_FIXTURE){
+    data=JSON.parse(await readFile(process.env.A4_REPORTED_FIXTURE,'utf8'));
+    await page.goto(url('materi'));await ready();await geometry();
+    const actualText=await page.locator('#a4-pages').innerText();
+    for(const section of data.sections)assert.ok(actualText.includes(section.heading),section.heading);
+    reportedPages=await page.locator('.a4-page').count();
+    await writeFile(resolve(output,'reported-preview-pages.json'),JSON.stringify(await page.locator('.a4-page-content').allTextContents()));
+    await page.pdf({path:resolve(output,'reported.pdf'),preferCSSPageSize:true,printBackground:true});
+    await writeFile(resolve(output,'reported-pages.txt'),String(reportedPages));
+  }
+  // A body can fit A4 by itself while its card heading/padding pushes the card over A4.
+  // It must split safely instead of treating the section as an oversized atomic element.
+  const boundarySection=await page.evaluate(async()=>{
+    const {paginateA4}=await import('/assets/js/a4-pagination.js?v=2');
+    const section=document.createElement('section');section.className='material-section';section.dataset.continuation='Bagian batas halaman';
+    section.innerHTML='<div class="material-section__heading"><h2>Bagian batas halaman</h2></div><div class="material-section__body">'+Array.from({length:39},(_,i)=>`<p style="margin:0;line-height:24px">BATAS_${i}</p>`).join('')+'</div>';
+    const mount=document.getElementById('a4-pages');const sheets=paginateA4([section],mount);
+    return {count:sheets.length,text:mount.innerText};
+  });assert.ok(boundarySection.count>1);for(let i=0;i<39;i++)assert.equal((boundarySection.text.match(new RegExp(`BATAS_${i}(?![0-9])`,'g'))||[]).length,1);await geometry();
   // Exercise rowspan groups larger than a sheet directly against the paginator.
   const merged=await page.evaluate(async()=>{
-    const {paginateA4}=await import('/assets/js/a4-pagination.js?v=1');
+    const {paginateA4}=await import('/assets/js/a4-pagination.js?v=2');
     const wrap=document.createElement('div');wrap.className='a4-table-wrap';
     wrap.innerHTML='<table><thead><tr><th>Kelompok</th><th>Isi</th></tr></thead><tbody>'+Array.from({length:38},(_,i)=>`<tr>${i===0?'<td rowspan="38">SEL_GABUNGAN</td>':''}<td>MERGE_${i} ${'isi '.repeat(80)}</td></tr>`).join('')+'</tbody></table>';
     const mount=document.getElementById('a4-pages');const result=paginateA4([wrap],mount);
     return {count:result.length,text:mount.innerText};
   });assert.ok(merged.count>1);for(let i=0;i<38;i++)assert.ok(merged.text.includes(`MERGE_${i}`));await geometry();
   const longOption=await page.evaluate(async()=>{
-    const {paginateA4}=await import('/assets/js/a4-pagination.js?v=1');
+    const {paginateA4}=await import('/assets/js/a4-pagination.js?v=2');
     const article=document.createElement('article');article.className='a4-question';article.dataset.continuation='Soal 1';
     article.innerHTML='<h2 class="a4-question-label">Soal 1</h2><div class="a4-rich"><p>Pertanyaan dengan opsi panjang.</p></div><div class="a4-options"><div class="a4-option"><strong>A.</strong><div class="a4-rich"><p>'+Array.from({length:1400},(_,i)=>'OPSI'+i).join(' ')+'</p></div></div></div>';
     const mount=document.getElementById('a4-pages');paginateA4([article],mount);
@@ -150,5 +171,5 @@ try{
   // Revoking access after preview is open prevents its print action.
   role='teacher';await page.locator('#a4-print').click();await page.locator('#a4-status.a4-error').waitFor();assert.equal(await page.locator('.a4-page').count(),0);
   assert.deepEqual(errors,[]);
-  console.log(JSON.stringify({passed:true,output,questionPages:count,mergedTablePages:merged.count}));
+  console.log(JSON.stringify({passed:true,output,questionPages:count,mergedTablePages:merged.count,reportedPages}));
 }finally{await context?.close();await browser.close();await new Promise(resolve=>server.close(resolve))}

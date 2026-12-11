@@ -4,6 +4,7 @@ const ATOMIC='img,svg,math,.katex,.katex-display,figure,.material-formula';
 const significant=node=>node.nodeType===1||node.nodeType===3&&node.textContent.trim();
 const children=node=>[...node.childNodes].filter(significant);
 const nonempty=node=>!!node&&(!!node.textContent.trim()||!!node.querySelector?.('img,svg,math'));
+const hasBody=node=>children(node).some(child=>!child.matches?.(HEADING+',.a4-continuation')&&nonempty(child));
 
 function tableGrid(table){
   const rows=[...table.tBodies].flatMap(body=>[...body.rows]),cells=[],occupied=[];
@@ -164,8 +165,10 @@ export function paginateA4(units,mount){
       const availableWidth=childWidth(head,child,width,innerWidth);
       child.remove();
       const remaining=limit-height(head,width);
-      // Prefer whole paragraphs/options on the next sheet; split only oversized blocks.
-      if(force||!nonempty(head)||height(child,availableWidth)>capacity-35){
+      // Heading/padding/continuation labels also consume space. If this fragment has
+      // no body yet, descend into its child even when that child fits A4 on its own.
+      // Otherwise a near-page-size body can never fit inside its enclosing card.
+      if(force||!hasBody(head)||height(child,availableWidth)>capacity-35){
         const result=take(child,remaining,availableWidth,force);
         if(result?.[0]){head.append(result[0]);if(result[1])tail.append(result[1]);stop++}
       }
@@ -174,8 +177,7 @@ export function paginateA4(units,mount){
     for(let i=stop;i<list.length;i++)tail.append(list[i].cloneNode(true));
     // A section heading or question number must accompany actual content.
     while(head.lastElementChild?.matches(HEADING)&&nonempty(tail))tail.prepend(head.lastElementChild);
-    const actualContent=[...head.childNodes].some(child=>!child.matches?.('.a4-continuation')&&nonempty(child));
-    if(!actualContent||height(head,width)>limit)return null;
+    if(!hasBody(head)||height(head,width)>limit)return null;
     if(node.tagName==='OL')tail.start=(node.start||1)+head.children.length;
     if(node.matches('.a4-option')&&nonempty(tail)&&!tail.querySelector(':scope>strong')){
       const letter=node.querySelector(':scope>strong');if(letter)tail.prepend(letter.cloneNode(true));
@@ -211,7 +213,8 @@ export function paginateA4(units,mount){
         const result=take(node,capacity-used-4,pageWidth);
         if(!result){
           if(current.childNodes.length){current=newPage();continue}
-          throw Error('Ada elemen yang tidak muat pada A4. Periksa gambar, rumus, atau header tabel yang sangat besar.');
+          const label=(unit.dataset.continuation||unit.querySelector('h1,h2,h3')?.textContent||'konten').trim().slice(0,120);
+          throw Error(`Pembagian halaman A4 berhenti pada bagian “${label}”. Ada blok yang belum dapat ditata secara aman; konten tetap tersimpan.`);
         }
         current.append(result[0]);node=result[1];if(node)current=newPage();
       }

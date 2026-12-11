@@ -1,4 +1,4 @@
-import {paginateA4} from './a4-pagination.js?v=1';
+import {paginateA4} from './a4-pagination.js?v=2';
 
 export const isA4Account=account=>account?.editorStatus==='active'&&['admin','superadmin'].includes(account.editorRole);
 
