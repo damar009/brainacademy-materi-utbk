@@ -288,19 +288,19 @@ async function loadPageTrash(){
   const subtest=editorSubtest,category=pickerCategory;
   if(!catalog.categories.includes(category))throw new Error('Pilih Materi, Contoh Soal, atau Latihan Soal dahulu.');
   const panel=document.getElementById('page-trash'),list=document.getElementById('page-trash-list');
-  panel.hidden=false;list.textContent='Memuat Sampah halaman...';
+  panel.hidden=false;list.textContent='Memuat arsip lama...';
   try{
     const rows=await window.contentStore.trash(category,subtest);
     if(subtest!==editorSubtest||category!==pickerCategory)return;
     for(const item of rows)pageTitles.set(item.id,item.title||pageName(item.id));
-    list.innerHTML=rows.length?rows.map(item=>`<div class="admin-account"><div><strong>${esc(item.title||pageName(item.id))}</strong><small>${esc(pageName(item.id))}</small></div><div class="account-actions"><button type="button" data-restore-page="${esc(item.id)}">Pulihkan halaman</button><button type="button" class="danger" data-purge-page="${esc(item.id)}">Hapus permanen</button></div></div>`).join(''):'Sampah halaman kosong untuk kategori ini.';
+    list.innerHTML=rows.length?rows.map(item=>`<div class="admin-account"><div><strong>${esc(item.title||pageName(item.id))}</strong><small>${esc(pageName(item.id))}</small></div><div class="account-actions"><button type="button" data-restore-page="${esc(item.id)}">Pulihkan halaman</button><button type="button" class="danger" data-purge-page="${esc(item.id)}">Hapus permanen</button></div></div>`).join(''):'Tidak ada arsip lama untuk kategori ini.';
   }catch(error){list.textContent=error.message;throw error}
 }
 document.getElementById('show-page-trash').addEventListener('click',()=>loadPageTrash().catch(error=>toast(error.message,true)));
 document.getElementById('delete-content-page').addEventListener('click',async()=>{
   const id=selectedId,route=catalog.parse(id);
   if(pageLoading||!data||!catalog.canRemovePage(id)||id!==select.value)return;
-  if(!confirm(`Pindahkan halaman "${data.title}" ke Sampah? Halaman dapat dipulihkan kembali.${dirty?' Perubahan yang belum disimpan akan dibuang.':''}`))return;
+  if(!confirm(`Yakin ingin menghapus permanen laman "${data.title}"? Isi laman tidak dapat dipulihkan.${dirty?' Perubahan yang belum disimpan akan dibuang.':''}`))return;
   editorPanel.inert=true;setEditorLoading(true);
   try{
     await api('/api/pages/'+id,{method:'DELETE'});
@@ -309,7 +309,7 @@ document.getElementById('delete-content-page').addEventListener('click',async()=
     select.value=catalog.pageId(route.subtest,route.category);selectedId=select.value;data=null;visual.innerHTML='';editor.value='';dirty=false;jsonDirty=false;
     const loaded=await loadPage();pickerCategory=route.category;renderPicker();
     document.getElementById('page-trash').hidden=true;
-    if(loaded)message('Halaman dipindahkan ke Sampah.');toast(loaded?'Halaman dipindahkan ke Sampah. Gunakan Sampah halaman untuk memulihkan.':'Halaman sudah dipindahkan ke Sampah, tetapi daftar belum dapat dimuat. Muat ulang editor.',!loaded);
+    if(loaded)message('Laman dihapus permanen.');toast(loaded?'Laman berhasil dihapus permanen.':'Laman sudah dihapus permanen, tetapi daftar belum dapat dimuat. Muat ulang editor.',!loaded);
   }catch(error){message(error.message,true);toast(error.message,true)}finally{editorPanel.inert=false;setEditorLoading(false)}
 });
 document.getElementById('page-trash-list').addEventListener('click',async event=>{

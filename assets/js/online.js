@@ -210,5 +210,5 @@
     if(token) await request('/auth/v1/logout', {method:'POST', token}).catch(()=>{});
     remember(null);
   }
-  window.contentStore = {ready, config, page, resolvedId, summaries, editor, navigation, login, loginUrl, postLoginDestination, acceptInvite, save, trash, remove:id=>archivePage(id), restore:id=>archivePage(id,true), purge, upload, imageUrl, logout, accessToken, request};
+  window.contentStore = {ready, config, page, resolvedId, summaries, editor, navigation, login, loginUrl, postLoginDestination, acceptInvite, save, trash, remove:purge, restore:id=>archivePage(id,true), purge, upload, imageUrl, logout, accessToken, request};
 })();

@@ -86,17 +86,17 @@ Online memakai bucket `materi-images`; lokal memakai `pages/<id>/images/`. Nama 
 
 `imageUrl()` membatasi gambar ke path statis yang dikenali atau bucket pada origin Supabase yang dikonfigurasi. URL internet sembarang tidak otomatis tampil. Dalam mode lokal yang menonaktifkan Supabase, gambar remote Storage produksi tidak otomatis mendapat dukungan preview; gunakan gambar lokal untuk fixture.
 
-## Sampah dan penghapusan
+## Penghapusan dan arsip lama
 
-Sampah hanya untuk halaman isi `page-N`. Beranda, daftar kategori, dan pengenalan dilindungi. Online menggunakan `deleted_at`, lokal memindahkan JSON ke `.data/deleted-pages/`. Daftar siswa tidak memasukkan halaman di Sampah. Pemulihan mengembalikan halaman dengan identitas semula.
+Arsip lama hanya memuat laman isi dari alur hapus sebelumnya. Beranda, daftar kategori, dan pengenalan dilindungi. Arsip online ditandai `deleted_at`; arsip lokal berada di `.data/deleted-pages/`. Daftar siswa tidak menampilkan arsip. Pemulihan arsip lama mengembalikan laman dengan identitas semula. Penghapusan baru tidak membuat arsip.
 
-Hapus permanen hanya berlaku setelah masuk Sampah, membutuhkan konfirmasi UI, dan tidak menghapus gambar yang mungkin dipakai halaman lain. ID yang dipurge dapat dialokasikan ulang. Memulihkan commit Git tidak memulihkan konten yang telah dipurge di Supabase; gunakan cadangan data yang sesuai.
+Hapus laman langsung permanen setelah satu konfirmasi UI, tanpa masuk Sampah. Gambar yang mungkin dipakai halaman lain tetap disimpan. ID yang dipurge dapat dialokasikan ulang. Memulihkan commit Git tidak memulihkan konten yang telah dipurge di Supabase; gunakan cadangan data yang sesuai.
 
 ## Judul halaman, hapus, dan akses pembahasan
 
 Halaman baru memakai slug judul, misalnya `pu/materi/silogisme-kategoris`, dengan URL `pages/belajar/index.html?subtes=pu&kategori=materi&halaman=silogisme-kategoris`. Judul yang sama memperoleh akhiran acak pendek, bukan nomor urut. Slug tetap stabil ketika judul disunting agar tautan yang sudah dibagikan tetap berlaku. Migrasi judul menyimpan peta URL lama tanpa salinan isi; membuka URL `page-20` lama mengarah ke URL judul. Kartu pemilih dan judul editor tidak menampilkan ID nomor.
 
-**Hapus halaman** memindahkan isi ke Sampah dengan satu konfirmasi. Dari **Sampah halaman**, **Pulihkan** mengembalikan halaman langsung; **Hapus permanen** memakai satu konfirmasi tanpa mengetik frasa. Purge menghapus baris halaman, alias, serta salinan di tabel cadangan migrasi yang diketahui. Gambar tetap disimpan karena dapat digunakan halaman lain. Cadangan layanan/ekspor di luar aplikasi memiliki siklus retensi tersendiri.
+**Hapus halaman** langsung menghapus permanen setelah satu konfirmasi yang menyebut judul laman. Batal tidak mengirim permintaan. **Arsip lama** hanya untuk laman yang diarsipkan sebelum perubahan alur ini; masih dapat dipulihkan atau dihapus permanen. Purge menghapus baris laman aktif/arsip, alias, referensi urutan kategori, serta salinan di tabel cadangan migrasi yang diketahui dalam satu transaksi. Gambar tetap disimpan karena dapat digunakan halaman lain. Cadangan layanan/ekspor di luar aplikasi memiliki siklus retensi tersendiri.
 
 Pada halaman latihan, buka **Informasi halaman → Role yang mendapat penilaian dan pembahasan**. Hanya admin dan superadmin yang dapat mengubah pilihan. Pilih role penerima atau kosongkan semua. Aturannya berlaku per halaman. Pengelola konten tetap bisa melihat sumber soal di editor; laman belajar mengikuti role pembacanya. Pembaca yang tidak diizinkan tidak menerima field `answer`/`explanation` dalam response API. Pengaturan lama `showAnswerReview: true` tetap berarti semua role hingga pilihan khusus ditetapkan.
 

@@ -112,3 +112,9 @@ Validasi kode dengan `npm run check`; uji SQL secara terisolasi dengan `npm run 
 ### Catatan penerapan produksi · 10 Desember 2026
 
 `upgrade-title-pages-review.sql` telah dijalankan melalui SQL Editor pada proyek yang ditetapkan di konfigurasi situs. Pemeriksaan sebelum/sesudah: 137 halaman (136 aktif, 1 Sampah); sidik isi dan status penghapusan identik (`44e1ae68feec07097fa7a2597599c3eb`). Sebanyak 132 ID nomor diubah menjadi slug dan 132 alias dibuat; ID nomor pada tabel halaman menjadi 0. Alias `pu/materi/page-20` menunjuk ke `pu/materi/silogisme-kategoris`. Snapshot migrasi berkurang dari 154 menjadi 135 baris setelah 19 salinan halaman terhapus permanen dibersihkan; snapshot konten yatim menjadi 0. Tidak ada halaman aktif/Sampah yang dihapus oleh migrasi.
+
+## Hapus langsung permanen
+
+Jalankan [upgrade-direct-page-delete.sql](../supabase/upgrade-direct-page-delete.sql) setelah migrasi slug/judul dan sebelum frontend hapus langsung. Migrasi mengganti `purge_page` agar menerima laman aktif dan arsip lama dengan perlindungan role/halaman sistem yang sama. Penghapusan konten, alias, referensi urutan kategori, dan snapshot migrasi berjalan dalam satu transaksi. Tidak ada data laman yang dihapus saat migrasi dipasang; satu arsip lama tetap dikelola secara eksplisit melalui editor.
+
+Verifikasi dengan `npm run check` dan `npm run check:database`. Tes database memakai PostgreSQL lokal terisolasi, mencakup role yang diizinkan/ditolak, laman sistem, laman aktif/arsip, alias, urutan, dan cadangan migrasi. Jangan menguji dengan menghapus konten produksi.

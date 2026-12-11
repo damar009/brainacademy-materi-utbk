@@ -85,13 +85,19 @@ test('local editor saves beyond 20 pages and metadata stays isolated between sub
     const pk=await invoke('/api/summaries?subtest=pk&section=materi');assert.equal(pk.result.length,1);assert.doesNotMatch(JSON.stringify(pk.result),/ISI PRIVAT/);
     assert.equal((await invoke('/api/summaries?subtest=pu&section=materi')).result.length,0);
     assert.equal((await invoke('/api/pages/pk/materi/page-21',{cookie})).result.sections[0].content[0].text,'ISI PRIVAT');
-    assert.equal((await invoke('/api/pages/pk/materi',{method:'PUT',cookie,body:{title:'Daftar PK',description:'Daftar dinamis'}})).status,200);
+    assert.equal((await invoke('/api/pages/pk/materi',{method:'PUT',cookie,body:{title:'Daftar PK',description:'Daftar dinamis',pageOrder:['pk/materi/page-21','pk/materi/lain']}})).status,200);
     assert.equal(Object.hasOwn((await invoke('/api/pages/pk/materi/page-21',{cookie})).result,'number'),false);
     assert.equal((await invoke('/api/pages/pk/materi/page-21',{method:'DELETE'})).status,401);
     for(const id of ['beranda','pk/materi','pk/materi/pengenalan'])assert.equal((await invoke('/api/pages/'+id,{method:'DELETE',cookie})).status,403);
     assert.equal((await invoke('/api/pages/pk/materi/page-21',{method:'DELETE',cookie})).status,200);
     assert.equal((await invoke('/api/summaries?subtest=pk&section=materi')).result.length,0);
     assert.equal((await invoke('/api/pages/pk/materi/page-21',{cookie})).status,404);
+    assert.deepEqual((await invoke('/api/pages/pk/materi',{cookie})).result.pageOrder,['pk/materi/lain']);
+    assert.equal((await invoke('/api/trash?subtest=pk&section=materi',{cookie})).result.length,0);
+    assert.equal((await invoke('/api/pages/pk/materi/page-21',{method:'PATCH',cookie,body:{restore:true}})).status,404);
+    // Seed an archive from the retired workflow to verify recovery compatibility.
+    await fs.mkdir(path.join(dir,'.data/deleted-pages/pk/materi/page-21'),{recursive:true});
+    await fs.writeFile(path.join(dir,'.data/deleted-pages/pk/materi/page-21/file.json'),JSON.stringify(content));
     const trash=await invoke('/api/trash?subtest=pk&section=materi',{cookie});
     assert.equal(trash.status,200);assert.equal(trash.result[0].id,'pk/materi/page-21');
     assert.equal((await invoke('/api/trash?subtest=ppu&section=materi',{cookie})).result.length,0);
@@ -101,9 +107,7 @@ test('local editor saves beyond 20 pages and metadata stays isolated between sub
     assert.equal((await invoke('/api/pages/pk/materi/page-21',{cookie})).result.sections[0].content[0].text,'ISI PRIVAT');
     assert.equal((await invoke('/api/trash?subtest=pk&section=materi',{cookie})).result.length,0);
     assert.equal((await invoke('/api/pages/pk/materi/page-21',{method:'POST',body:{action:'purge'}})).status,401);
-    assert.equal((await invoke('/api/pages/pk/materi/page-21',{method:'POST',cookie,body:{action:'purge'}})).status,409);
     for(const id of ['beranda','pk/materi','pk/materi/pengenalan'])assert.equal((await invoke('/api/pages/'+id,{method:'POST',cookie,body:{action:'purge'}})).status,403);
-    assert.equal((await invoke('/api/pages/pk/materi/page-21',{method:'DELETE',cookie})).status,200);
     const images=path.join(dir,'pages/pk/materi/page-21/images');await fs.mkdir(images,{recursive:true});await fs.writeFile(path.join(images,'shared.png'),'shared fixture');
     assert.equal((await invoke('/api/pages/pk/materi/page-21',{method:'POST',cookie,body:{action:'invalid'}})).status,400);
     assert.equal((await invoke('/api/pages/pk/materi/page-21',{method:'POST',cookie,body:{action:'purge'}})).status,200);
@@ -151,7 +155,7 @@ test('online trash obeys role boundaries, protects system pages, and keeps archi
     for(const id of ['beranda','pk/materi','pk/materi/pengenalan']){await assert.rejects(store.remove(id),/Halaman sistem/);await assert.rejects(store.purge(id),/Halaman sistem/);}
     const allowed=status==='active'&&['superadmin','admin','teacher_admin'].includes(role);
     if(allowed){
-      await store.remove('pk/materi/page-87');assert.ok(JSON.parse(calls.at(-1).options.body).deleted_at);
+      await store.remove('pk/materi/page-87');assert.match(calls.at(-1).url,/rpc\/purge_page$/);assert.equal(JSON.parse(calls.at(-1).options.body).page_id,'pk/materi/page-87');assert.equal(calls.some(call=>call.options.method==='PATCH'),false);
       await store.restore('pk/materi/page-87');assert.equal(JSON.parse(calls.at(-1).options.body).deleted_at,null);
       await store.trash('materi','pk');assert.match(calls.at(-1).url,/deleted_at=not.is.null/);
       await store.purge('pk/materi/page-87');assert.match(calls.at(-1).url,/rpc\/purge_page$/);assert.equal(JSON.parse(calls.at(-1).options.body).page_id,'pk/materi/page-87');

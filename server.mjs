@@ -55,8 +55,19 @@ async function archiveLocalPage(id,restore=false){
 }
 async function purgeLocalPage(id){
   if(!catalog.canRemovePage(id))return {status:403,error:'Halaman sistem tidak dapat dihapus permanen.'};
-  try{await stat(join(root,'pages',id,'file.json'));return {status:409,error:'Pindahkan halaman ke Sampah terlebih dahulu.'}}catch(error){if(error.code!=='ENOENT')throw error}
-  try{await unlink(join(root,'.data','deleted-pages',id,'file.json'));pageAliases=Object.fromEntries(Object.entries(pageAliases).filter(([,target])=>target!==id));await writeFile(join(root,'.data/page-aliases.json'),JSON.stringify(pageAliases),{mode:0o600});return {status:200,ok:true}}catch(error){if(error.code==='ENOENT')return {status:404,error:'Halaman tidak ditemukan di Sampah.'};throw error}
+  const oldIds=[id,...Object.entries(pageAliases).filter(([,target])=>target===id).map(([alias])=>alias)];
+  let removed=false;
+  for(const base of ['pages','.data/deleted-pages'])try{await unlink(join(root,base,id,'file.json'));removed=true}catch(error){if(error.code!=='ENOENT')throw error}
+  if(!removed)return {status:404,error:'Laman tidak ditemukan. Muat ulang daftar.'};
+  pageAliases=Object.fromEntries(Object.entries(pageAliases).filter(([,target])=>target!==id));
+  await mkdir(join(root,'.data'),{recursive:true});
+  await writeFile(join(root,'.data/page-aliases.json'),JSON.stringify(pageAliases),{mode:0o600});
+  const route=catalog.parse(id),overview=join(root,'pages',catalog.pageId(route.subtest,route.category),'file.json');
+  try{
+    const hub=JSON.parse(await readFile(overview,'utf8'));
+    if(Array.isArray(hub.pageOrder)){hub.pageOrder=hub.pageOrder.filter(value=>!oldIds.includes(value));const temp=overview+'.'+randomBytes(6).toString('hex')+'.tmp';await writeFile(temp,JSON.stringify(hub,null,2)+'\n',{flag:'wx'});await rename(temp,overview);}
+  }catch(error){if(error.code!=='ENOENT')throw error}
+  return {status:200,ok:true};
 }
 const sessions = new Map();
 const mime = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.ico':'image/x-icon','.woff2':'font/woff2','.woff':'font/woff','.ttf':'font/ttf'};
@@ -149,6 +160,6 @@ let previous=null;try{previous=await localPage(match[1])}catch(error){if(error.c
 if(JSON.stringify(catalog.reviewRoles(previous))!==JSON.stringify(catalog.reviewRoles(data)))return send(res,403,{error:'Hanya admin dan superadmin dapat mengatur pembahasan.'});
 }
 if(req.headers['x-create-page']==='true'){try{await stat(file);return send(res,409,{error:'Judul halaman sudah digunakan. Coba tambahkan lagi.'})}catch(error){if(error.code!=='ENOENT')throw error}}
-const error=validate(match[1],data);if(error)return send(res,400,{error});await mkdir(join(root,'pages',match[1]),{recursive:true});const temp=`${file}.${randomBytes(6).toString('hex')}.tmp`;await writeFile(temp,JSON.stringify(data,null,2)+'\n',{flag:'wx'});await rename(temp,file);return send(res,200,{ok:true})}if(req.method==='POST'){if(!sameOrigin(req))return send(res,403,{error:'Asal permintaan tidak valid.'});if(!['superadmin','admin','teacher_admin'].includes(user.role))return send(res,403,{error:'Peran ini tidak dapat menghapus halaman permanen.'});if((await bodyJSON(req)).action!=='purge')return send(res,400,{error:'Aksi tidak valid.'});const result=await purgeLocalPage(match[1]);return send(res,result.status,result)}if(req.method==='DELETE'||req.method==='PATCH'){if(!sameOrigin(req))return send(res,403,{error:'Asal permintaan tidak valid.'});if(req.method==='PATCH'&&(await bodyJSON(req)).restore!==true)return send(res,400,{error:'Aksi tidak valid.'});const result=await archiveLocalPage(match[1],req.method==='PATCH');return send(res,result.status,result)}return send(res,405,{error:'Metode tidak didukung.'})}if(req.method!=='GET'&&req.method!=='HEAD')return send(res,405,{error:'Metode tidak didukung.'});if(path.startsWith('/.')||path.includes('/.'))return send(res,403,{error:'Akses ditolak.'});return await serve(req,res,path)}catch(error){console.error(error);send(res,400,{error:error instanceof SyntaxError?'Format JSON tidak valid.':error.message||'Permintaan gagal.'})}});
+const error=validate(match[1],data);if(error)return send(res,400,{error});await mkdir(join(root,'pages',match[1]),{recursive:true});const temp=`${file}.${randomBytes(6).toString('hex')}.tmp`;await writeFile(temp,JSON.stringify(data,null,2)+'\n',{flag:'wx'});await rename(temp,file);return send(res,200,{ok:true})}if(req.method==='POST'){if(!sameOrigin(req))return send(res,403,{error:'Asal permintaan tidak valid.'});if(!['superadmin','admin','teacher_admin'].includes(user.role))return send(res,403,{error:'Peran ini tidak dapat menghapus halaman permanen.'});if((await bodyJSON(req)).action!=='purge')return send(res,400,{error:'Aksi tidak valid.'});const result=await purgeLocalPage(match[1]);return send(res,result.status,result)}if(req.method==='DELETE'||req.method==='PATCH'){if(!sameOrigin(req))return send(res,403,{error:'Asal permintaan tidak valid.'});if(req.method==='PATCH'&&(await bodyJSON(req)).restore!==true)return send(res,400,{error:'Aksi tidak valid.'});const result=await (req.method==='DELETE'?purgeLocalPage(match[1]):archiveLocalPage(match[1],true));return send(res,result.status,result)}return send(res,405,{error:'Metode tidak didukung.'})}if(req.method!=='GET'&&req.method!=='HEAD')return send(res,405,{error:'Metode tidak didukung.'});if(path.startsWith('/.')||path.includes('/.'))return send(res,403,{error:'Akses ditolak.'});return await serve(req,res,path)}catch(error){console.error(error);send(res,400,{error:error instanceof SyntaxError?'Format JSON tidak valid.':error.message||'Permintaan gagal.'})}});
 await initAccounts();
 server.listen(port,host,()=>console.log(`Nalar UTBK berjalan di http://${host}:${port}`));

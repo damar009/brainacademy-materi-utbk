@@ -42,9 +42,54 @@ await asRole('anon');await assert.rejects(db.query('select * from get_page($1)',
 await asRole('admin');await assert.rejects(db.query('select purge_page($1)',[rows[0].id]));
 await db.query('update pages set deleted_at=now() where id=$1',[rows[0].id]);await db.query('select purge_page($1)',[rows[0].id]);
 await db.exec('reset role');assert.equal((await db.query('select * from page_aliases where alias=$1',['pu/materi/page-20'])).rows.length,0);assert.equal((await db.query('select * from migration_backups.pu_assets_before_20261208 where id=$1',['pu/materi/page-20'])).rows.length,0);
+// Upgrade direct deletion without changing existing rows, then exercise the role matrix.
+const directMigration=await readFile(process.cwd()+'/supabase/upgrade-direct-page-delete.sql','utf8');
+const before=(await db.query('select count(*)::int as n from pages')).rows[0].n;
+await db.exec(directMigration);await db.exec(directMigration);
+assert.equal((await db.query('select count(*)::int as n from pages')).rows[0].n,before);
+for(const role of ['superadmin','admin','teacher_admin','teacher','user','anon']){
+ await db.exec('reset role');
+ const id='pk/materi/hapus-'+role.replaceAll('_','-');
+ await db.query('insert into pages(id,content) values($1,$2)',[id,content]);
+ await db.query('insert into page_aliases(alias,page_id) values($1,$2)',['pk/materi/alias-'+role.replaceAll('_','-'),id]);
+ await db.query('insert into migration_backups.pu_assets_before_20261208(id,content) values($1,$2)',['pk/materi/alias-'+role.replaceAll('_','-'),content]);
+ await db.query("insert into pages(id,content) values('pk/materi',$1) on conflict(id) do update set content=excluded.content",[{title:'Materi PK',description:'Kept',pageOrder:[id,'pk/materi/alias-'+role.replaceAll('_','-'),'pk/materi/keep']}]);
+ await asRole(role);
+ if(['superadmin','admin','teacher_admin'].includes(role)){
+  await db.query('select purge_page($1)',[id]);
+  await assert.rejects(db.query('select purge_page($1)',[id]),/tidak ditemukan/);
+  for(const protectedId of ['beranda','pk/materi','pk/materi/pengenalan'])await assert.rejects(db.query('select purge_page($1)',[protectedId]),/Halaman sistem/);
+  await db.exec('reset role');
+  assert.equal((await db.query('select * from pages where id=$1',[id])).rows.length,0);
+  assert.equal((await db.query('select * from page_aliases where page_id=$1',[id])).rows.length,0);
+  assert.equal((await db.query('select * from migration_backups.pu_assets_before_20261208 where id=$1',['pk/materi/alias-'+role.replaceAll('_','-')])).rows.length,0);
+  assert.deepEqual((await db.query("select content->'pageOrder' as ids from pages where id='pk/materi'")).rows[0].ids,['pk/materi/keep']);
+ }else{
+  await assert.rejects(db.query('select purge_page($1)',[id]));
+  await db.exec('reset role');assert.equal((await db.query('select * from pages where id=$1',[id])).rows.length,1);
+ }
+}
+// Any cleanup failure must roll back the page, aliases, and order together.
+await db.exec('reset role');
+await db.query('insert into pages(id,content) values($1,$2)',['pk/materi/atomic-delete',content]);
+await db.query('insert into page_aliases(alias,page_id) values($1,$2)',['pk/materi/atomic-alias','pk/materi/atomic-delete']);
+await db.query('insert into migration_backups.pu_assets_before_20261208(id,content) values($1,$2)',['pk/materi/atomic-alias',content]);
+await db.query("update pages set content=$1 where id='pk/materi'",[{title:'Materi PK',pageOrder:['pk/materi/atomic-delete']}]);
+await db.exec(`create function migration_backups.reject_fixture_delete() returns trigger language plpgsql as $$begin raise exception 'fixture cleanup failure';end;$$;
+ create trigger reject_fixture_delete before delete on migration_backups.pu_assets_before_20261208 for each row execute function migration_backups.reject_fixture_delete();`);
+await asRole('admin');await assert.rejects(db.query('select purge_page($1)',['pk/materi/atomic-delete']),/fixture cleanup failure/);
+await db.exec('reset role');
+assert.equal((await db.query("select * from pages where id='pk/materi/atomic-delete'")).rows.length,1);
+assert.equal((await db.query("select * from page_aliases where alias='pk/materi/atomic-alias'")).rows.length,1);
+assert.deepEqual((await db.query("select content->'pageOrder' as ids from pages where id='pk/materi'")).rows[0].ids,['pk/materi/atomic-delete']);
+await db.exec('drop trigger reject_fixture_delete on migration_backups.pu_assets_before_20261208;drop function migration_backups.reject_fixture_delete();');
+// Previously archived rows remain explicitly manageable; migration never purges them in bulk.
+await db.query('insert into pages(id,content,deleted_at) values($1,$2,now())',['pk/materi/arsip-lama',content]);
+await asRole('admin');await db.query('select purge_page($1)',['pk/materi/arsip-lama']);
+await db.exec('reset role');assert.equal((await db.query("select * from pages where id='pk/materi/arsip-lama'")).rows.length,0);
 await db.exec(await readFile(process.cwd()+'/supabase/seed-dummy-subtests.sql','utf8'));
 assert.equal((await db.query("select count(*)::int as n from pages where id like '%-dummy-%'")).rows[0].n,90);
 await db.exec(await readFile(process.cwd()+'/supabase/seed-dummy-subtests.sql','utf8'));
 assert.equal((await db.query("select count(*)::int as n from pages where id like '%-dummy-%'")).rows[0].n,90);
-console.log('PostgreSQL integration passed: migrations, duplicate titles, aliases, role matrix, direct API restrictions, teacher-admin guard, purge + migration backup cleanup.');
+console.log('PostgreSQL integration passed: migrations, duplicate titles, aliases, role matrix, direct API restrictions, teacher-admin guard, direct active/archived deletion, order/alias/migration-backup cleanup.');
 await db.close();

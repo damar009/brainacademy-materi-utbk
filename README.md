@@ -203,15 +203,15 @@ Formulir ganti email dan sandi baru dipasang saat tombol Ubah email/Ubah sandi d
 Superadmin dapat membuka **Pulihkan akun** di Kelola semua role. Daftar hanya memuat akun yang masih ada di Supabase Auth tetapi tidak memiliki baris akses di public.editors. Pilih role, nama lengkap (wajib untuk user), dan pengelola aktif dengan role lebih tinggi. Pemulihan mempertahankan ID Auth, mengembalikan sandi default role, dan memberi status pending sampai pemilik membuat sandi pribadi. Akun yang sudah memiliki role ditolak; pengelolaan akun normal tetap digunakan. Teacher/admin tidak dapat memanggil fitur ini melalui UI maupun API. Jika pembaruan sandi gagal, baris akses yang baru dibuat dibatalkan. Deploy Edge Function editor-management sebelum website; tidak memerlukan migrasi database.
 
 
-### Hapus halaman dan field number
+### Hapus laman permanen
 
-Teacher admin, admin, dan superadmin dapat memindahkan halaman isi `page-N` ke **Sampah halaman**, lalu memulihkannya melalui pemilih halaman. Beranda, daftar kategori, dan pengenalan subtes dilindungi. Isi dan gambar tetap disimpan, daftar publik tidak menampilkan halaman di Sampah, dan ID tidak digunakan ulang ketika menambah halaman baru.
+Teacher admin, admin, dan superadmin aktif dapat memilih **Hapus halaman**. Satu popup menampilkan judul laman dan meminta konfirmasi. Batal tidak mengirim permintaan; setuju langsung menghapus konten permanen tanpa memindahkannya ke Sampah. Beranda, daftar kategori, dan pengenalan subtes tetap dilindungi.
 
-Field `number` pada root JSON tidak diperlukan. Nomor navigasi berasal dari ID/rute `page-N`; nomor soal, jawaban numerik, dan gaya daftar `number` tetap berlaku. Editor menghapus field root lama saat memuat/menyimpan, generator menghasilkan JSON tanpa field tersebut, dan migrasi membersihkan field itu dari data online.
+Jalankan [supabase/upgrade-direct-page-delete.sql](supabase/upgrade-direct-page-delete.sql) setelah `upgrade-title-pages-review.sql` sebelum menerbitkan frontend baru. Migrasi hanya memasang fungsi; tidak menghapus laman apa pun saat dijalankan. Fungsi menghapus baris laman, alias URL, referensi pada urutan kategori, dan salinan konten pada tabel cadangan migrasi yang diketahui dalam satu transaksi. Gambar tetap disimpan karena dapat digunakan laman lain. Cadangan layanan/ekspor di luar aplikasi mengikuti retensinya sendiri.
 
-Sebelum menerbitkan kode ini pada proyek yang sudah berjalan, jalankan `supabase/upgrade-page-trash.sql` di SQL Editor. Instalasi baru memakai `setup.sql` yang sudah mencakup migrasi ini. Server lokal mengarsipkan JSON ke `.data/deleted-pages/` dan mempertahankan folder gambar; restart server setelah memperbarui kode. Jangan jalankan ulang migrasi indeks/role lama setelah migrasi Sampah halaman karena kebijakan baca dan fungsi daftar telah diperbarui.
+**Arsip lama** tetap menyediakan pemulihan dan hapus permanen untuk laman yang sudah diarsipkan sebelum alur ini berubah. Migrasi tidak membersihkan arsip lama secara massal. Server lokal menghapus JSON aktif/arsip dan referensi urutannya secara langsung, dengan perlindungan halaman sistem dan gambar bersama yang sama.
 
-Opsi **Hapus permanen** tersedia hanya di Sampah halaman untuk teacher_admin, admin, dan superadmin aktif. Konfirmasi meminta pengguna mengetik `HAPUS PERMANEN`. Backend hanya menghapus JSON halaman yang sudah diarsipkan, tetap melindungi halaman sistem, dan mempertahankan gambar yang mungkin digunakan halaman lain. Isi halaman yang dihapus permanen tidak dapat dipulihkan; ID-nya dapat dipakai kembali oleh alokasi halaman baru. Jalankan `supabase/upgrade-page-purge.sql` setelah migrasi Sampah halaman sebelum menerbitkan fitur ini. Migrasi hanya memasang fungsi, tanpa menghapus halaman.
+Field `number` pada root JSON tidak diperlukan. Identitas laman memakai slug judul; nomor soal, jawaban numerik, dan gaya daftar `number` tetap berlaku.
 
 ### Editor dengan daftar bagian
 

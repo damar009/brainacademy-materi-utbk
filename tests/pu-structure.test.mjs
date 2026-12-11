@@ -106,8 +106,8 @@ test('local legacy and canonical APIs share the same content, images and trash l
   assert.equal((await invoke('/api/summaries?subtest=pu&section=materi')).data[0].id,'pu/materi/page-1');
   assert.equal((await invoke('/api/pages/materi/page-1','DELETE')).status,200);
   assert.equal((await invoke('/api/pages/pu/materi/page-1')).status,404);
-  assert.equal((await invoke('/api/trash?subtest=pu&section=materi')).data[0].id,'pu/materi/page-1');
-  assert.equal((await invoke('/api/pages/materi/page-1','PATCH',{restore:true})).status,200);
-  assert.equal((await invoke('/api/pages/materi/page-1')).data.sections[0].content[0].src,src);
+  assert.equal((await invoke('/api/trash?subtest=pu&section=materi')).data.length,0);
+  assert.equal((await invoke('/api/pages/materi/page-1','PATCH',{restore:true})).status,404);
+  assert.equal((await invoke('/'+src)).data.toString(),'image bytes');
  });
 });

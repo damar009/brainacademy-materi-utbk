@@ -46,7 +46,7 @@ function trashEditor({id='pk/materi/page-7',rejectDelete=false}={}){
   return {c,el,calls,notices};
 }
 const catalogSource=await readFile(new URL('../assets/js/catalog.js',import.meta.url),'utf8');
-test('delete editor action switches to the category and restore keeps the same page ID',async()=>{
+test('direct permanent delete switches to the category while old archives can still be restored',async()=>{
   const {c,el,calls}=trashEditor();
   await el('delete-content-page').handler();
   assert.equal(calls[0].options.method,'DELETE');assert.equal(c.selectedId,'pk/materi');
@@ -68,10 +68,10 @@ test('failed deletion retains current data and system pages never issue a delete
 test('permanent deletion uses one confirmation and cancellation sends no request',async()=>{
   for(const accept of [false,true]){
     const {c,el,calls}=trashEditor();let confirmations=0;c.confirm=()=>{confirmations++;return accept};c.window.contentStore.trash=async()=>[];
-    await el('page-trash-list').handler({target:{closest:()=>({dataset:{purgePage:'pk/materi/page-7'}})}});
+    await el('delete-content-page').handler();
     assert.equal(confirmations,1);assert.equal(calls.length,accept?1:0);
-    if(accept){assert.equal(calls[0].options.method,'POST');assert.equal(JSON.parse(calls[0].options.body).action,'purge');}
-    assert.equal(c.data.title,'Selected');assert.equal(c.editorPanel.inert,false);
+    if(accept){assert.equal(calls[0].options.method,'DELETE');assert.equal(c.pageIds.includes('pk/materi/page-7'),false);}
+    assert.equal(c.data.title,accept?'Category':'Selected');assert.equal(c.editorPanel.inert,false);
   }
   const failed=trashEditor({rejectDelete:true});
   await failed.el('page-trash-list').handler({target:{closest:()=>({dataset:{purgePage:'pk/materi/page-7'}})}});
