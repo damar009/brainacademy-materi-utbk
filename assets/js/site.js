@@ -279,6 +279,7 @@ async function start(){
     if(current!=='beranda'&&!slot)data.items=await window.contentStore.summaries(current,subtestId);
     document.title=current==='beranda'?'Bahan Ajar UTBK-SNBT · Brain Academy':isDetail?`${data.title} · ${sectionName(current)} · Brain Academy`:`${data.title} · Brain Academy`;
     app.innerHTML=renderLearningPage(data);
+    globalThis.siteTheme?.mount();
     await renderMath(app);
     initPageInteractions(data);
     if(account?.editorStatus==='active'){

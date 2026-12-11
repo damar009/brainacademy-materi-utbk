@@ -162,3 +162,13 @@ Header dan isi tabel memakai editor visual. Pilih sel lalu seleksi teksnya untuk
 **Enter** membuat baris baru di dalam sel; **Tab/Shift+Tab** berpindah ke sel berikutnya/sebelumnya. Tinggi baris menyesuaikan isi dan seluruh tinggi area nomor baris tetap bisa diklik. Grid hanya mengaktifkan editor lengkap saat sel digunakan, sehingga tabel besar tidak perlu memuat editor untuk seluruh sel sekaligus.
 
 Format disimpan bersama sel dan ikut berpindah saat baris/kolom digeser, disisipkan, atau dihapus. Paste rentang Sheets tetap tersedia: sel dalam rentang diganti, sementara isi dan format di luarnya dipertahankan. Paste rentang dapat dibatalkan sekali melalui **Urungkan**. Pembaca dan pratinjau memakai renderer format yang sama. Lebar kolom pengunjung tetap melalui input px; drag lebar grid hanya mengubah tampilan editor.
+
+### Judul menyatu dengan Paragraf
+
+**Subjudul (H3)** tidak lagi menjadi pilihan terpisah di Jenis konten. Gunakan **Paragraf**, lalu pilih **Judul** pada menu **Format teks** di toolbar. Judul menghasilkan H3 pada laman belajar; judul bagian tetap H2. Satu blok dapat memuat judul dan paragraf biasa. Konten Subjudul lama dibuka sebagai Judul dan baru disimpan dalam blok Paragraf berformat setelah disunting, tanpa menghapus teksnya.
+
+### Tema terang dan gelap
+
+Pilih ikon **matahari** atau **bulan** pada header editor atau navigasi halaman belajar. Tombol hanya berisi ikon, dengan tooltip dan label aksesibilitas. Pilihan disimpan di browser dan berlaku pada kedua tampilan, termasuk tab lain pada situs yang sama. Tanpa pilihan tersimpan, tema mengikuti preferensi sistem. Pergantian memakai transisi warna, indikator aktif yang bergeser, dan animasi ikon; preferensi mengurangi gerakan tetap dihormati. Pengaturan ini tidak mengubah konten atau memerlukan migrasi SQL.
+
+Area unggah gambar memiliki padding 16 px pada desktop dan 14 px pada layar kecil, dengan jarak konsisten antara pratinjau, tombol, keterangan, dan input.

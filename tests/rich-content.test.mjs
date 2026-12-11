@@ -22,3 +22,9 @@ test('math loading can supply safe atomic nodes without changing existing reader
  const math=raw=>'<span data-math="'+f.escape(raw)+'"></span>';
  assert.equal(f.blocks('**$P$:**\n\n- $Q$',{math}),'<p><strong><span data-math="$P$"></span>:</strong></p><ul class="material-list"><li><span data-math="$Q$"></span></li></ul>');assert.equal(f.inline('$P$'),'$P$');
 });
+test('the paragraph title option is a safe H3 and round-trips alongside text and lists',()=>{
+ const doc={type:'doc',content:[paragraph(text('Sebelum')),{type:'heading',attrs:{level:3},content:[text('Judul ',['italic']),{type:'math',attrs:{raw:'$P$'}}]},paragraph(text('Sesudah'))]};
+ assert.equal(f.validRich(doc),true);assert.equal(f.rich(doc),'<p>Sebelum</p><h3 class="material-subheading"><em>Judul </em>$P$</h3><p>Sesudah</p>');
+ assert.match(f.richSource(doc),/Sebelum\n\n\*Judul \*\$P\$\n\nSesudah/);
+ const bad=structuredClone(doc);bad.content[1].attrs.level=1;assert.equal(f.validRich(bad),false);
+});

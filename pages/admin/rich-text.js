@@ -46,14 +46,14 @@ const symbols={
   Yunani:['α','β','γ','δ','θ','λ','μ','π','σ','Σ','Ω'],
 };
 const icon=(action,label,body)=>`<button type="button" data-rich-action="${action}" aria-label="${label}" title="${label}"${['bold','italic','strike','subscript','superscript'].includes(action)?' aria-pressed="false"':''}>${body}</button>`;
-function field(label,value,path,richText){
+function field(label,value,path,richText,{heading=false}={}){
   const id='rich-'+path.replace(/[^a-zA-Z0-9_-]/g,'-');
   // Hidden source keeps the existing save, JSON and full-page undo flows intact.
-  return `<div class="form-field rich-field" data-rich-path="${esc(path)}"><label id="${id}-label">${esc(label)}</label><div class="rich-surface"><div class="rich-toolbar" role="toolbar" aria-label="Format ${esc(label)}"><select data-rich-style aria-label="Format paragraf"><option value="paragraph">Teks biasa</option><option value="bullet">• Poin</option><option value="number">1. Angka</option><option value="letter">a. Huruf</option></select><div class="rich-tool-group">${icon('outdent','Kurangi tingkat subpoin','←')}${icon('indent','Jadikan subpoin','→')}</div><div class="rich-tool-group">${icon('bold','Bold','<b>B</b>')}${icon('italic','Italic','<i>I</i>')}${icon('strike','Coret','<s>S</s>')}</div><div class="rich-tool-group">${icon('subscript','Subscript','x<sub>2</sub>')}${icon('superscript','Superscript','x<sup>2</sup>')}</div><div class="rich-tool-group">${icon('symbols','Sisipkan simbol','Ω')}${icon('formula','Sisipkan rumus','ƒ')}${icon('clear','Hapus format','T<span class="rich-clear-mark">×</span>')}</div></div><div data-rich-host aria-labelledby="${id}-label"></div><div class="rich-symbol-panel" role="dialog" aria-label="Sisipkan simbol" hidden><div><strong>Sisipkan simbol</strong>${icon('close-symbols','Tutup simbol','×')}</div>${Object.entries(symbols).map(([group,items])=>`<section><h4>${group}</h4><div>${items.map(symbol=>`<button type="button" data-rich-symbol="${esc(symbol)}" aria-label="Sisipkan ${esc(symbol)}">${symbol}</button>`).join('')}</div></section>`).join('')}</div></div><textarea data-path="${esc(path)}" data-rich-source hidden>${esc(value)}</textarea><script type="application/json" data-rich-snapshot>${JSON.stringify(richText||null).replace(/</g,'\\u003c')}</script><small class="rich-hint">Format langsung terlihat. Tab / Shift+Tab mengatur tingkat daftar.</small></div>`;
+  return `<div class="form-field rich-field"${heading?' data-rich-heading':''} data-rich-path="${esc(path)}"><label id="${id}-label">${esc(label)}</label><div class="rich-surface"><div class="rich-toolbar" role="toolbar" aria-label="Format ${esc(label)}"><select data-rich-style aria-label="Format teks"><option value="paragraph">Paragraf</option><option value="heading">Judul</option><option value="bullet">• Poin</option><option value="number">1. Angka</option><option value="letter">a. Huruf</option></select><div class="rich-tool-group">${icon('outdent','Kurangi tingkat subpoin','←')}${icon('indent','Jadikan subpoin','→')}</div><div class="rich-tool-group">${icon('bold','Bold','<b>B</b>')}${icon('italic','Italic','<i>I</i>')}${icon('strike','Coret','<s>S</s>')}</div><div class="rich-tool-group">${icon('subscript','Subscript','x<sub>2</sub>')}${icon('superscript','Superscript','x<sup>2</sup>')}</div><div class="rich-tool-group">${icon('symbols','Sisipkan simbol','Ω')}${icon('formula','Sisipkan rumus','ƒ')}${icon('clear','Hapus format','T<span class="rich-clear-mark">×</span>')}</div></div><div data-rich-host aria-labelledby="${id}-label"></div><div class="rich-symbol-panel" role="dialog" aria-label="Sisipkan simbol" hidden><div><strong>Sisipkan simbol</strong>${icon('close-symbols','Tutup simbol','×')}</div>${Object.entries(symbols).map(([group,items])=>`<section><h4>${group}</h4><div>${items.map(symbol=>`<button type="button" data-rich-symbol="${esc(symbol)}" aria-label="Sisipkan ${esc(symbol)}">${symbol}</button>`).join('')}</div></section>`).join('')}</div></div><textarea data-path="${esc(path)}" data-rich-source hidden>${esc(value)}</textarea><script type="application/json" data-rich-snapshot>${JSON.stringify(richText||null).replace(/</g,'\\u003c')}</script><small class="rich-hint">Format langsung terlihat. Tab / Shift+Tab mengatur tingkat daftar.</small></div>`;
 }
-function initialContent(source,saved){
+function initialContent(source,saved,{heading=false}={}){
   const math=raw=>`<span data-rich-math="${esc(raw)}"></span>`;
-  return saved?.version===1&&saved.source===source&&format.validRich(saved.doc)?saved.doc:format.blocks(source,{math})||'<p></p>';
+  return saved?.version===1&&saved.source===source&&format.validRich(saved.doc)?saved.doc:heading?'<h3>'+format.inline(source,{math})+'</h3>':format.blocks(source,{math})||'<p></p>';
 }
 function rootFor(wrapper){return wrapper.matches('[data-rich-cell]')?wrapper.closest('.table-editor').querySelector('[data-rich-table-toolbar]'):wrapper;}
 function contextFor(element){
@@ -74,14 +74,14 @@ function mount(wrapper){
   const sync=({editor})=>{
     if(cell&&activeCells.get(wrapper.closest('.table-editor'))!==wrapper)return;
     const root=rootFor(wrapper),select=root.querySelector('[data-rich-style]');
-    if(select)select.value=editor.isActive('bulletList')?'bullet':editor.isActive('orderedList')?(['a','A'].includes(editor.getAttributes('orderedList').type)?'letter':'number'):'paragraph';
+    if(select)select.value=editor.isActive('heading')?'heading':editor.isActive('bulletList')?'bullet':editor.isActive('orderedList')?(['a','A'].includes(editor.getAttributes('orderedList').type)?'letter':'number'):'paragraph';
     for(const button of root.querySelectorAll('[aria-pressed]'))button.setAttribute('aria-pressed',String(editor.isActive(button.dataset.richAction)));
     if(cell){root.querySelector('[data-rich-cell-selection]').textContent=wrapper.dataset.cellLabel;for(const button of root.querySelectorAll('[data-rich-action]'))button.disabled=false;}
     else {root.querySelector('[data-rich-action="indent"]').disabled=!editor.can().sinkListItem('listItem');root.querySelector('[data-rich-action="outdent"]').disabled=!editor.can().liftListItem('listItem');}
   };
   host.replaceChildren();
-  const content=cell?(saved?.version===1&&saved.source===input.value&&format.validRich(saved.doc)?saved.doc:`<p>${format.inline(input.value,{math:raw=>`<span data-rich-math="${esc(raw)}"></span>`})}</p>`):initialContent(input.value,saved);
-  const editor=new Editor({element:host,extensions:[StarterKit.configure({trailingNode:false,heading:false,blockquote:false,code:false,codeBlock:false,link:false,underline:false,horizontalRule:false,...(cell?{bulletList:false,orderedList:false,listItem:false,listKeymap:false}:{})}),Subscript,Superscript,MathNode],content,editorProps:{attributes:{role:'textbox','aria-multiline':'true',...(cell?{'aria-label':wrapper.dataset.cellLabel}:{'aria-labelledby':host.getAttribute('aria-labelledby')}),'data-rich-editor':''},handleKeyDown:(_view,event)=>{
+  const content=cell?(saved?.version===1&&saved.source===input.value&&format.validRich(saved.doc)?saved.doc:`<p>${format.inline(input.value,{math:raw=>`<span data-rich-math="${esc(raw)}"></span>`})}</p>`):initialContent(input.value,saved,{heading:wrapper.hasAttribute('data-rich-heading')});
+  const editor=new Editor({element:host,extensions:[StarterKit.configure({trailingNode:false,heading:cell?false:{levels:[3]},blockquote:false,code:false,codeBlock:false,link:false,underline:false,horizontalRule:false,...(cell?{bulletList:false,orderedList:false,listItem:false,listKeymap:false}:{})}),Subscript,Superscript,MathNode],content,editorProps:{attributes:{role:'textbox','aria-multiline':'true',...(cell?{'aria-label':wrapper.dataset.cellLabel}:{'aria-labelledby':host.getAttribute('aria-labelledby')}),'data-rich-editor':''},handleKeyDown:(_view,event)=>{
     if(!cell)return false;
     if(event.key==='Tab'){
       const cells=[...wrapper.closest('.table-editor').querySelectorAll('[data-rich-cell]')],next=cells[cells.indexOf(wrapper)+(event.shiftKey?-1:1)];
@@ -116,7 +116,8 @@ visual.addEventListener('change',event=>{
   if(!event.target.matches('[data-rich-style]'))return;
   const editor=instances.get(event.target.closest('.rich-field')),style=event.target.value;if(!editor)return;
   const chain=editor.chain().focus();
-  if(style==='paragraph'){if(editor.isActive('bulletList'))chain.toggleBulletList();else if(editor.isActive('orderedList'))chain.toggleOrderedList();}
+  if(style==='heading')chain.clearNodes().setHeading({level:3});
+  else if(style==='paragraph'){if(editor.isActive('heading'))chain.setParagraph();else if(editor.isActive('bulletList'))chain.toggleBulletList();else if(editor.isActive('orderedList'))chain.toggleOrderedList();}
   else if(style==='bullet'){if(!editor.isActive('bulletList'))chain.toggleBulletList();}
   else {if(!editor.isActive('orderedList'))chain.toggleOrderedList();chain.updateAttributes('orderedList',{type:style==='letter'?'a':'1'});}
   chain.run();

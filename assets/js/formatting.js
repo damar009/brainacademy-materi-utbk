@@ -202,11 +202,12 @@
   const richMarks={bold:'strong',italic:'em',strike:'del',subscript:'sub',superscript:'sup'};
   function validRich(doc){
     if(!doc||doc.type!=='doc')return false;
-    let count=0;const children={doc:['paragraph','bulletList','orderedList'],paragraph:['text','hardBreak','math'],listItem:['paragraph','bulletList','orderedList'],bulletList:['listItem'],orderedList:['listItem']};
+    let count=0;const children={doc:['paragraph','heading','bulletList','orderedList'],heading:['text','hardBreak','math'],paragraph:['text','hardBreak','math'],listItem:['paragraph','heading','bulletList','orderedList'],bulletList:['listItem'],orderedList:['listItem']};
     const visit=(node,depth=0)=>{
       if(!node||typeof node!=='object'||depth>32||++count>20000)return false;
       if(node.marks&&(!Array.isArray(node.marks)||node.marks.length>5||!node.marks.every(mark=>mark&&Object.hasOwn(richMarks,mark.type))))return false;
       if(node.type==='text')return typeof node.text==='string';
+      if(node.type==='heading'&&node.attrs?.level!==3)return false;
       if(node.type==='hardBreak')return !node.content?.length;
       if(node.type==='math')return typeof node.attrs?.raw==='string'&&node.attrs.raw.length<20000&&!node.content?.length;
       if(!Object.hasOwn(children,node.type)||!Array.isArray(node.content)&&node.content!==undefined)return false;
@@ -224,6 +225,7 @@
       const body=(node.content||[]).map(render).join('');
       if(node.type==='doc')return body;
       if(node.type==='paragraph')return '<p>'+body+'</p>';
+      if(node.type==='heading')return '<h3 class="material-subheading">'+body+'</h3>';
       if(node.type==='listItem')return '<li>'+body+'</li>';
       const tag=node.type==='bulletList'?'ul':'ol',type=node.attrs?.type==='a'?'a':node.attrs?.type==='A'?'A':null;
       const start=Number.isInteger(node.attrs?.start)&&node.attrs.start>0&&node.attrs.start<=1000000?node.attrs.start:1;
@@ -241,7 +243,7 @@
       return (node.content||[]).map(line).join('');
     };
     const block=(node,depth=0)=>{
-      if(node.type==='paragraph')return line(node);
+      if(node.type==='paragraph'||node.type==='heading')return line(node);
       if(node.type==='bulletList'||node.type==='orderedList')return (node.content||[]).map((item,i)=>{
         const marker=node.type==='bulletList'?'-':node.attrs?.type==='a'||node.attrs?.type==='A'?String.fromCharCode((node.attrs.type==='A'?65:97)+(i+(node.attrs.start||1)-1)%26)+'.':(i+(node.attrs?.start||1))+'.';
         return (item.content||[]).map((child,j)=>child.type==='paragraph'?(j===0?'  '.repeat(depth)+marker+' ':'  '.repeat(depth+1))+line(child).replace(/\n/g,'\n'+'  '.repeat(depth+1)):block(child,depth+1)).join('\n');
